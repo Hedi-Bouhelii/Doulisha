@@ -11,7 +11,7 @@ import { ReportButton } from '@/components/doulisha/safety';
 import { resolveLocale } from '@/i18n/locale';
 import { getSession } from '@/server/auth';
 import { api } from '@/trpc/server';
-import { externalImageUrl } from '@/lib/media';
+import { sharePreview, shareText } from '@/lib/share-metadata';
 
 const loadOrganizer = cache(async (slug: string) => {
   try {
@@ -28,12 +28,21 @@ export async function generateMetadata({
   const locale = await resolveLocale(params);
   const { slug } = await params;
   const organizer = await loadOrganizer(slug);
-  const ogImage = externalImageUrl(organizer.coverMedia, organizer.coverUrl);
+  const t = await getTranslations({ locale, namespace: 'Share' });
+  const description = shareText(organizer.bio) || t('organizerLine');
+  const path = `/${locale}/organizers/${slug}`;
   return {
     title: organizer.name,
-    description: organizer.bio?.slice(0, 160),
-    alternates: { canonical: `/${locale}/organizers/${slug}` },
-    openGraph: ogImage ? { images: [ogImage] } : undefined,
+    description,
+    alternates: { canonical: path },
+    ...sharePreview({
+      locale,
+      title: organizer.name,
+      description,
+      url: path,
+      image: `/api/og/page?for=organizer&slug=${encodeURIComponent(slug)}&locale=${locale}`,
+      alt: organizer.name,
+    }),
   };
 }
 

@@ -310,11 +310,15 @@
     "download": "تنزيل",
     "message": "{title} · {date} على دوليشة",
     "cardInvited": "أنت مدعو",
-    "cardBook": "احجز على doulisha.tn",
+    "cardBook": "احجز على {site}",
     "cardFree": "مجاني",
     "imagesShareHint": "اضغط «مشاركة» ثم اختر إنستغرام أو تيك توك أو واتساب. أضف رابط الفعالية بملصق «رابط».",
     "imagesDownloadHint": "نزّل الصورة وانشرها من هاتفك. يُنسخ رابط الفعالية في الوقت نفسه.",
-    "shareImage": "مشاركة"
+    "shareImage": "مشاركة",
+    "siteTitle": "ماذا تفعل في تونس؟",
+    "siteLine": "رحلات وخرجات وفعاليات قريبة منك",
+    "organizerLine": "فعالياته القادمة على دوليشة",
+    "inviteLine": "افتح الرابط لرؤية التفاصيل والرد."
   },
   "Checkout": {
     "title": "الحجز: {title}",

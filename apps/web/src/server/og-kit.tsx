@@ -153,3 +153,37 @@ export function Line({
     </div>
   );
 }
+
+/** WhatsApp shows no picture, or a tiny one, above about 300 KB. */
+const PREVIEW_MAX_BYTES = 280 * 1024;
+
+/**
+ * Answers with a drawn image as JPEG. It is rendered fully first, so an error
+ * becomes a clean 500 instead of a stream that breaks halfway. For a link
+ * preview, a busy photo is compressed more until apps accept it.
+ */
+export async function jpegResponse(
+  image: Response,
+  { linkPreview, downloadName }: { linkPreview?: boolean; downloadName?: string | undefined },
+): Promise<Response> {
+  try {
+    const png = Buffer.from(await image.arrayBuffer());
+    let jpeg: Buffer | undefined;
+    for (const quality of linkPreview ? [82, 70, 55, 40] : [82]) {
+      jpeg = await sharp(png).jpeg({ quality, mozjpeg: true }).toBuffer();
+      if (jpeg.byteLength <= PREVIEW_MAX_BYTES) break;
+    }
+    return new Response(new Uint8Array(jpeg!), {
+      headers: {
+        'content-type': 'image/jpeg',
+        'cache-control': 'public, max-age=300, s-maxage=3600',
+        ...(downloadName
+          ? { 'content-disposition': `attachment; filename="${downloadName}"` }
+          : {}),
+      },
+    });
+  } catch (error) {
+    console.error('Share image failed', error);
+    return new Response('Image generation failed', { status: 500 });
+  }
+}
