@@ -26,8 +26,10 @@ import { resolveLocale } from '@/i18n/locale';
 import { Link } from '@/i18n/navigation';
 import { absoluteUrl } from '@/lib/site';
 import { api } from '@/trpc/server';
+import { getSenders } from '@/server/messages';
 
 import { SourceBars } from '../../source-bars';
+import { ChangeNotice } from './change-notice';
 import { EventActions } from './event-actions';
 import { ManagePanel } from './manage-panel';
 
@@ -58,6 +60,8 @@ export default async function ManageEventPage({
   const { event } = data;
   const present = attendees.filter((a) => a.checkedInAt).length;
   const shareable = event.status !== 'draft' && event.visibility !== 'private';
+  const { delivers } = getSenders();
+  const canNotify = delivers.sms || delivers.email;
   const locked = event.status === 'cancelled' || event.status === 'completed';
   const fill = event.capacity ? Math.min(1, event.placesTaken / event.capacity) : null;
 
@@ -187,6 +191,8 @@ export default async function ManageEventPage({
           </div>
         </header>
       </div>
+
+      {event.announced && !locked && canNotify ? <ChangeNotice eventId={event.id} /> : null}
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
         <ManagePanel

@@ -22,7 +22,13 @@ const schema = z
     BETTER_AUTH_URL: z.url().optional(),
     /** Development and tests always use mocks (CLAUDE.md). Real providers arrive in Phase 6. */
     SMS_PROVIDER: z.enum(['mock']).default('mock'),
-    EMAIL_PROVIDER: z.enum(['mock']).default('mock'),
+    /** E-mail (F-05). Defaults to Resend when its key is set. */
+    EMAIL_PROVIDER: z.enum(['mock', 'resend']).optional(),
+    RESEND_API_KEY: optional,
+    /** Sender, e.g. "Doulisha <bonjour@doulisha.tn>", on a domain verified with SPF and DKIM. */
+    EMAIL_FROM: optional,
+    /** Lets Vercel Cron, and nobody else, start the daily job. */
+    CRON_SECRET: optional.pipe(z.string().min(16).optional()),
     /** Online payments: the simulated gateway until Konnect/Flouci (Phase 6). */
     PAYMENT_PROVIDER: z.enum(['mock']).default('mock'),
     /** Payments are offline (docs/decisions.md D1). `true` shows the simulated gateway, never in production. */
@@ -72,8 +78,17 @@ const schema = z
           'Cloudinary needs NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME, NEXT_PUBLIC_CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET.',
       });
     }
+    const email = env.EMAIL_PROVIDER ?? (env.RESEND_API_KEY ? 'resend' : 'mock');
+    if (email === 'resend' && !(env.RESEND_API_KEY && env.EMAIL_FROM)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['EMAIL_PROVIDER'],
+        message: 'Resend needs RESEND_API_KEY and EMAIL_FROM.',
+      });
+    }
     return {
       ...env,
+      EMAIL_PROVIDER: email,
       STORAGE_PROVIDER: storage,
       BETTER_AUTH_URL: env.BETTER_AUTH_URL ?? env.NEXT_PUBLIC_APP_URL,
     };

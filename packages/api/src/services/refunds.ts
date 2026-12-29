@@ -8,6 +8,7 @@ import { refundAmount } from '../domain/refund-policy';
 import type { ServiceDeps } from '../deps';
 import { AppError } from '../errors';
 import type { Actor } from '../permissions';
+import { inBackground, notifyBuyer } from './notices';
 import { getOwnOrder, organizerKey } from './payments';
 import { lockEventStock, movePlaces, offerFreedPlaces, orderBookings } from './stock';
 
@@ -219,16 +220,17 @@ export async function decideRefund(
 
 /**
  * The organizer cancels the whole event: every booking is cancelled and
- * everyone is owed a full refund (approved automatically). Guests are notified
- * in Phase 6 (COM-01).
+ * everyone is owed a full refund (approved automatically). Buyers are told,
+ * with the amount the organizer owes them (F-05).
  */
 export async function cancelEvent(
+  db: Executor,
   deps: ServiceDeps,
   organizerId: string,
   eventId: string,
   now = new Date(),
 ) {
-  const refundIds = await deps.transaction(async (tx) => {
+  const cancelled = await deps.transaction(async (tx) => {
     const stock = await lockEventStock(tx, eventId);
     if (!stock) throw new AppError('NOT_FOUND', 'errors.notFound');
     if (stock.event.status === 'cancelled') return [];
@@ -242,10 +244,12 @@ export async function cancelEvent(
         ),
       )
       .for('update');
-    const ids: string[] = [];
+    const ids: { orderId: string; refundId: string | null; refundMillimes: number }[] = [];
     for (const order of orders) {
-      const { refundId } = await cancelOrderInTransaction(tx, stock, order, organizerId, true, now);
-      if (refundId) ids.push(refundId);
+      ids.push({
+        orderId: order.id,
+        ...(await cancelOrderInTransaction(tx, stock, order, organizerId, true, now)),
+      });
     }
     await tx
       .update(schema.events)
@@ -253,6 +257,15 @@ export async function cancelEvent(
       .where(eq(schema.events.id, eventId));
     return ids;
   });
+  const refundIds = cancelled.flatMap((c) => (c.refundId ? [c.refundId] : []));
   for (const id of refundIds) await decideRefund(deps, organizerId, id, true, now);
+  await inBackground(deps, async () => {
+    for (const { orderId, refundMillimes } of cancelled) {
+      await notifyBuyer(db, deps, orderId, {
+        kind: 'event_cancelled',
+        amountMillimes: refundMillimes,
+      });
+    }
+  });
   return { refunds: refundIds.length };
 }

@@ -4,6 +4,18 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: messages to buyers (F-05, ADR 0028, 2026-12-30)
+
+- E-mails go out through Resend when `RESEND_API_KEY` and `EMAIL_FROM` are set, in the three languages, right to left in Arabic. Confirmations and reminders carry the QR codes.
+- Buyers are told when a booking is confirmed, reserved (amount and deadline) or on the waitlist, when the event is cancelled (with the amount owed), and the day before it starts.
+- When the date or place of a published event changes, the organizer sees "Tell participants"; the daily job does it the next morning otherwise.
+- `GET /api/cron/daily`, once a day (`apps/web/vercel.json`, `CRON_SECRET`), also frees the places of lapsed reservations.
+- Migration `0008_messages.sql`, additive: table `notification_log`, column `events.announced`.
+
+### Fixed: sign-in codes and phone numbers no longer reach the production logs (2026-12-30)
+
+- Without a provider, production logs that a message was not sent, without its content or recipient.
+
 ### Added: error reports and funnel statistics (F-04, ADR 0027, 2026-12-30)
 
 - Unexpected errors of the site, the API and the browser go to Sentry when `NEXT_PUBLIC_SENTRY_DSN` is set, without names, contacts, links' tokens or query strings.

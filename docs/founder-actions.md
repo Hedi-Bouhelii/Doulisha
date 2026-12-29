@@ -4,13 +4,14 @@ Things only the founder can do. Until then, each feature runs on a mock or stays
 
 ## Blocking the pilot
 
-| #   | Action                                                                                                | Unblocks                                                      |
-| --- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| 1   | Review `develop` on its Vercel preview, then merge it into `main`                                     | Every fix reaches the live site                               |
-| 2   | Buy the domain (F-08)                                                                                 | Sending e-mail, final links                                   |
-| 3   | Create an account with an e-mail provider, add its DNS records (SPF, DKIM) to the domain, set the key | Sign-in codes by e-mail, booking confirmations (J1, J3, F-05) |
-| 4   | Choose an SMS provider for Tunisia                                                                    | Sign-in codes by phone (J1)                                   |
-| 5   | Test J1 to J7 on an Android phone and an iPhone                                                       | F-03                                                          |
+| #   | Action                                                                                                                                                           | Unblocks                                                             |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| 1   | Review `develop` on its Vercel preview, then merge it into `main`                                                                                                | Every fix reaches the live site                                      |
+| 2   | Buy the domain (F-08)                                                                                                                                            | Sending e-mail, final links                                          |
+| 3   | Create a Resend account, add its DNS records (SPF, DKIM) to the domain, set `RESEND_API_KEY` and `EMAIL_FROM`; name Resend in the Privacy page first (action 10) | Sign-in codes by e-mail, booking confirmations (J1, J3, F-05), ready |
+| 3b  | Set `CRON_SECRET` (`openssl rand -base64 32`) for Production, and check that the project's Root Directory on Vercel is `apps/web`                                | Reminders the day before, expired reservations (F-05), ready         |
+| 4   | Choose an SMS provider for Tunisia                                                                                                                               | Sign-in codes by phone (J1)                                          |
+| 5   | Test J1 to J7 on an Android phone and an iPhone                                                                                                                  | F-03                                                                 |
 
 ### Check the place counts once, after merging
 

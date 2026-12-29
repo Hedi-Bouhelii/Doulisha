@@ -595,7 +595,12 @@
     "noSources": "Once people book, you will see here where they came from.",
     "noWaitlist": "Nobody on the waitlist",
     "thanksTitle": "Great experiences bring people together",
-    "thanksHint": "Thank you for organizing with Doulisha."
+    "thanksHint": "Thank you for organizing with Doulisha.",
+    "changeTitle": "Your participants do not know about this change yet",
+    "changeHint": "You changed the date or the place. Tell them now, or Doulisha will tomorrow morning.",
+    "changeSend": "Tell participants",
+    "changeSent": "Participants told.",
+    "changeUnreached": "{count, plural, one {# participant left no address we can write to: call them.} other {# participants left no address we can write to: call them.}} The others have been told."
   },
   "Wizard": {
     "newTitle": "What are you organizing?",
@@ -962,12 +967,27 @@
     "verifyNow": "Verify now"
   },
   "Notify": {
-    "payment_confirmed": "Doulisha: payment received for {event} ({reference}). Your ticket and QR code: {url}",
+    "payment_confirmed": "Doulisha: payment received for {event} ({reference}). {when}. Your ticket and QR code are ready.",
     "payment_confirmedSubject": "Your ticket for {event}",
-    "receipt_rejected": "Doulisha: your receipt for {event} ({reference}) was refused: {reason}. {note} Send a new one within 24 hours: {url}",
+    "receipt_rejected": "Doulisha: your receipt for {event} ({reference}) was refused: {reason}. {note} Send a new one within 24 hours.",
     "receipt_rejectedSubject": "Receipt refused for {event}",
-    "reservation_cancelled": "Doulisha: your reservation {reference} for {event} was cancelled by the organizer (payment not received). {url}",
-    "reservation_cancelledSubject": "Reservation cancelled for {event}"
+    "reservation_cancelled": "Doulisha: your reservation {reference} for {event} was cancelled by the organizer (payment not received).",
+    "reservation_cancelledSubject": "Reservation cancelled for {event}",
+    "booking_confirmed": "Doulisha: your place for {event} is confirmed ({reference}). {when}. {place}",
+    "booking_confirmedSubject": "Your ticket for {event}",
+    "booking_reserved": "Doulisha: reservation {reference} saved for {event}. Send {amount} before {deadline}, then add your receipt from your ticket.",
+    "booking_reservedSubject": "Reservation {reference} for {event}",
+    "booking_waitlisted": "Doulisha: {event} is full and you are on the waitlist ({reference}). We will write to you if a place opens up.",
+    "booking_waitlistedSubject": "Waitlist for {event}",
+    "reminder": "Doulisha: reminder, {event} is tomorrow. {when}. {place}",
+    "reminderSubject": "Tomorrow: {event}",
+    "event_changed": "Doulisha: the date or place of {event} has changed. It is now: {when}. {place}",
+    "event_changedSubject": "Change to {event}",
+    "event_cancelled": "Doulisha: {event} ({reference}) was cancelled by the organizer.",
+    "event_cancelledSubject": "{event} is cancelled",
+    "event_cancelled_refund": "Doulisha: {event} ({reference}) was cancelled by the organizer, who owes you a refund of {amount}.",
+    "event_cancelled_refundSubject": "{event} is cancelled",
+    "open": "See my booking"
   },
   "Account": {
     "title": "My account",

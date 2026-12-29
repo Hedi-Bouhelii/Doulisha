@@ -1,17 +1,17 @@
 import 'server-only';
 
 import { createAuth, EXPO_DEV_ORIGINS, MOBILE_APP_ORIGIN, type Auth } from '@doulisha/auth';
-import { mockEmailSender, mockSmsSender } from '@doulisha/notifications';
 import { headers } from 'next/headers';
 import { cache } from 'react';
 
 import { configuredSocialProviders, getServerEnv } from '@/env';
 
 import { getDb } from './db';
+import { getSenders } from './messages';
 
 let auth: Auth | undefined;
 
-/** Better Auth instance (ACC-01). SMS and email are mocks until Phase 6. */
+/** Better Auth instance (ACC-01). Codes go out through the configured senders. */
 export function getAuth(): Auth {
   if (auth) return auth;
   const env = getServerEnv();
@@ -19,8 +19,8 @@ export function getAuth(): Auth {
     db: getDb(),
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
-    sms: mockSmsSender,
-    email: mockEmailSender,
+    sms: getSenders().sms,
+    email: getSenders().email,
     social: configuredSocialProviders(env),
     rateLimit: env.NODE_ENV === 'production',
     adminEmails: env.ADMIN_EMAILS?.split(',') ?? [],

@@ -1,21 +1,30 @@
 import type { Executor } from '@doulisha/db';
 import { schema } from '@doulisha/db';
 import { isPlaceholderEmail } from '@doulisha/validators';
-import { and, asc, eq, isNotNull } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 
 import type { BuyerNotice, ServiceDeps } from '../deps';
 
+export type NoticeDeps = Pick<ServiceDeps, 'notify' | 'background' | 'channels'>;
+
 /**
- * Where to reach the buyer of an order: the phone or email they gave for
- * themselves at checkout, else their account's verified phone or email.
+ * What a message to the buyer of an order needs, and where to reach them: the
+ * phone or e-mail they gave for themselves at checkout, else their account's
+ * verified phone or e-mail.
  */
 export async function buyerContact(db: Executor, orderId: string) {
   const [row] = await db
     .select({
-      buyerId: schema.orders.buyerId,
       locale: schema.orders.locale,
       reference: schema.orders.reference,
-      eventTitle: schema.events.title,
+      event: {
+        title: schema.events.title,
+        startsAt: schema.events.startsAt,
+        venueName: schema.events.venueName,
+        address: schema.events.address,
+        city: schema.events.city,
+        hidden: schema.events.locationHiddenUntilBooking,
+      },
       userPhone: schema.users.phoneNumber,
       userEmail: schema.users.email,
     })
@@ -24,17 +33,37 @@ export async function buyerContact(db: Executor, orderId: string) {
     .innerJoin(schema.events, eq(schema.events.id, schema.orders.eventId))
     .where(eq(schema.orders.id, orderId));
   if (!row) return null;
-  const [self] = await db
-    .select({ phone: schema.attendees.phone, email: schema.attendees.email })
+  const people = await db
+    .select({
+      userId: schema.attendees.userId,
+      fullName: schema.attendees.fullName,
+      phone: schema.attendees.phone,
+      email: schema.attendees.email,
+      ticketCode: schema.attendees.ticketCode,
+      status: schema.bookings.status,
+    })
     .from(schema.attendees)
     .innerJoin(schema.bookings, eq(schema.bookings.id, schema.attendees.bookingId))
-    .where(and(eq(schema.bookings.orderId, orderId), isNotNull(schema.attendees.userId)))
-    .orderBy(asc(schema.attendees.createdAt))
-    .limit(1);
+    .where(eq(schema.bookings.orderId, orderId))
+    .orderBy(asc(schema.attendees.createdAt));
+  const self = people.find((p) => p.userId !== null);
+  const { event } = row;
+  // An address hidden until booking is for confirmed places only.
+  const exact = !event.hidden || people.some((p) => p.status === 'confirmed');
   return {
     locale: row.locale,
     reference: row.reference,
-    eventTitle: row.eventTitle,
+    eventTitle: event.title,
+    startsAt: event.startsAt,
+    place: (exact ? [event.venueName, event.address, event.city] : [event.city])
+      .filter(Boolean)
+      .join(', '),
+    // A code opens the door: only confirmed places have one to show (ADR 0018).
+    tickets: people.flatMap((p) =>
+      p.status === 'confirmed' && p.ticketCode
+        ? [{ fullName: p.fullName, ticketCode: p.ticketCode }]
+        : [],
+    ),
     to: {
       phone: self?.phone ?? row.userPhone ?? null,
       email:
@@ -43,22 +72,73 @@ export async function buyerContact(db: Executor, orderId: string) {
   };
 }
 
+/** Whether a working channel leads to this person: many guests give only a phone number. */
+export function canReach(deps: NoticeDeps, to: BuyerNotice['to']): boolean {
+  const { sms, email } = deps.channels ?? { sms: true, email: true };
+  return Boolean(deps.notify && ((sms && to.phone) || (email && to.email)));
+}
+
+type Notice = Pick<BuyerNotice, 'kind' | 'amountMillimes' | 'reason' | 'note' | 'deadline'>;
+
 /**
  * Tells the buyer what happened to their booking. Messaging never makes the
- * organizer's action fail: errors are logged and swallowed.
+ * action fail: errors are logged and swallowed. Returns false when the message
+ * could not be sent and is worth another try.
  */
 export async function notifyBuyer(
   db: Executor,
-  deps: Pick<ServiceDeps, 'notify'>,
+  deps: NoticeDeps,
   orderId: string,
-  notice: Pick<BuyerNotice, 'kind' | 'amountMillimes' | 'reason' | 'note'>,
-) {
-  if (!deps.notify) return;
+  notice: Notice,
+): Promise<boolean> {
+  if (!deps.notify) return true;
   try {
     const contact = await buyerContact(db, orderId);
-    if (!contact || (!contact.to.phone && !contact.to.email)) return;
+    if (!contact || !canReach(deps, contact.to)) return true;
     await deps.notify({ ...contact, ...notice });
+    return true;
   } catch (error) {
     console.error('Buyer notification failed', error);
+    return false;
   }
+}
+
+/** Runs `work` after the answer when the app can, so nobody waits for the messages. */
+export async function inBackground(deps: NoticeDeps, work: () => Promise<void>) {
+  if (deps.background) deps.background(work);
+  else await work();
+}
+
+/** Sends a scheduled message at most once; a failed one is tried again by the next run. */
+export async function notifyOnce(
+  db: Executor,
+  deps: NoticeDeps,
+  key: string,
+  orderId: string,
+  notice: Notice,
+): Promise<boolean> {
+  // Nobody can be told yet: leave it for when a channel works.
+  if (!deps.notify) return false;
+  const [claimed] = await db
+    .insert(schema.notificationLog)
+    .values({ key, orderId })
+    .onConflictDoNothing()
+    .returning();
+  if (!claimed) return false;
+  if (await notifyBuyer(db, deps, orderId, notice)) return true;
+  await db.delete(schema.notificationLog).where(eq(schema.notificationLog.key, key));
+  return false;
+}
+
+/** Orders of an event whose bookings are in one of `statuses`. */
+export async function ordersOf(
+  db: Executor,
+  eventId: string,
+  statuses: (typeof schema.bookings.$inferSelect)['status'][],
+): Promise<string[]> {
+  const rows = await db
+    .selectDistinct({ orderId: schema.bookings.orderId })
+    .from(schema.bookings)
+    .where(and(eq(schema.bookings.eventId, eventId), inArray(schema.bookings.status, statuses)));
+  return rows.map((row) => row.orderId);
 }

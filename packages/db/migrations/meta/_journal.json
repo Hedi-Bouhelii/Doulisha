@@ -57,6 +57,13 @@
       "when": 1791471138415,
       "tag": "0007_media_cloudinary",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798587304349,
+      "tag": "0008_messages",
+      "breakpoints": true
     }
   ]
 }

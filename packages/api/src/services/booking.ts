@@ -13,6 +13,7 @@ import type { ServiceDeps } from '../deps';
 import { AppError } from '../errors';
 import type { Actor } from '../permissions';
 import { track } from './analytics';
+import { notifyBuyer } from './notices';
 import { startPayment } from './payments';
 import { HOLD_MINUTES, lockEventStock, releaseExpired, movePlaces } from './stock';
 
@@ -113,6 +114,20 @@ export async function createBooking(
     });
     return { reference: created.reference, status: 'awaiting_payment', redirectUrl };
   }
+  await notifyBuyer(
+    db,
+    deps,
+    created.orderId,
+    created.status === 'waitlisted'
+      ? { kind: 'booking_waitlisted' }
+      : created.status === 'confirmed' || created.payment === 'cash'
+        ? { kind: 'booking_confirmed' }
+        : {
+            kind: 'booking_reserved',
+            amountMillimes: created.dueMillimes,
+            deadline: created.deadline,
+          },
+  );
   track(deps, {
     name: created.status === 'confirmed' ? 'booking_confirmed' : null,
     by: { userId: actor.userId },
@@ -303,6 +318,10 @@ async function bookInTransaction(
   }
 
   return {
+    orderId: order.id,
+    payment,
+    dueMillimes: due,
+    deadline: holdExpiresAt,
     reference,
     status: (waitlisted
       ? 'waitlisted'

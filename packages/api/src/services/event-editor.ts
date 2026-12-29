@@ -16,6 +16,7 @@ import type {
 import { and, asc, desc, eq, inArray, isNull, notInArray, or } from 'drizzle-orm';
 import type { z } from 'zod';
 
+import { pendingAnnouncement } from '../domain/announce';
 import { publishProblems, type PublishProblem } from '../domain/publish';
 import { makeSlug } from '../domain/slug';
 import type { ServiceDeps } from '../deps';
@@ -208,9 +209,15 @@ export async function updateEvent(
   const coverMediaId = await attachableMedia(db, actor, newCover, 'cover');
   // A new cover (or none) replaces any cover uploaded before MED.
   const cover = coverMediaId === undefined ? {} : { coverMediaId, coverUrl: null };
+  const announced = pendingAnnouncement(event, {
+    startsAt: rest.startsAt ?? event.startsAt,
+    venueName: rest.venueName === undefined ? event.venueName : rest.venueName,
+    address: rest.address === undefined ? event.address : rest.address,
+    city: rest.city === undefined ? event.city : rest.city,
+  });
   await db
     .update(schema.events)
-    .set({ ...rest, ...cover, details })
+    .set({ ...rest, ...cover, details, ...(announced === undefined ? {} : { announced }) })
     .where(eq(schema.events.id, eventId));
   if (coverMediaId) {
     await db.update(schema.media).set({ eventId }).where(eq(schema.media.id, coverMediaId));

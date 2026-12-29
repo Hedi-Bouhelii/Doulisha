@@ -31,6 +31,7 @@ One file per important decision, numbered in order. An ADR is never edited after
 | 0025 | [Design system v2: one surface, shape, elevation and status system for every screen](0025-design-system-v2.md)                 | Accepted                           |
 | 0026 | [Images and payment proofs on Cloudinary (module MED)](0026-media-on-cloudinary.md)                                            | Accepted                           |
 | 0027 | [Error reports and statistics without personal data](0027-errors-and-statistics.md)                                            | Accepted                           |
+| 0028 | [Messages to buyers](0028-buyer-messages.md)                                                                                   | Accepted                           |
 
 ## Template
 

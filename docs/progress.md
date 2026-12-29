@@ -11,7 +11,7 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | P1-03 | F-01 + MED: T10 test, provider check script for T1 and T2, crop screen (T7) | done   |
 | P1-04 | F-02: guard so demo data can never reach production                         | done   |
 | P1-05 | F-04: Sentry and PostHog helpers, no-op without keys                        | done   |
-| P1-06 | F-05: real e-mail provider, all booking messages, scheduled jobs            | todo   |
+| P1-06 | F-05: real e-mail provider, all booking messages, scheduled jobs            | done   |
 | P1-07 | F-06: share previews for events, invitations and organizers                 | todo   |
 | P1-08 | J1: hide sign-in methods that cannot deliver a code                         | todo   |
 | P1-09 | J4: message to all attendees, WhatsApp group link (COM-02)                  | todo   |
@@ -60,3 +60,10 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 
 - New dependency: `@sentry/nextjs`, loaded only when its address is set. PostHog needs none (one HTTP call from the server).
 - Tested by pointing the app at a receiver on this computer, causing a database-style error with planted names, phone and tokens, and running the booking journey: every funnel step arrived and none of the planted data did.
+
+### P1-06 Messages to buyers (done 2026-12-30)
+
+- Plan: a Resend sender without a new dependency, one notice per booking step, one daily job (the free Vercel plan allows no more), and a "Tell participants" button for changes, because the editor saves while typing.
+- Tests: `messages.int.test.ts` (each message once, retry after a failure, hidden address, unreachable guests), `email.test.ts`, `announce.test.ts`, `jobs.test.ts`, and the browser journey `messages.spec.ts`.
+- Not tested against Resend itself: it needs the founder's account (founder action 3).
+- Waitlist offers are not announced yet (P1-11). Until SMS works, guests who gave only a phone number hear nothing about a cancellation either: the cancel screen should list them, as the change notice counts them (P1-09).

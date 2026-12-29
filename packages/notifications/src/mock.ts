@@ -31,7 +31,8 @@ export const mockSmsSender: SmsSender = {
 
 export const mockEmailSender: EmailSender = {
   send(message: EmailMessage) {
-    push({ channel: 'email', sentAt: new Date().toISOString(), ...message });
+    const { images: _images, ...rest } = message;
+    push({ channel: 'email', sentAt: new Date().toISOString(), ...rest });
     console.warn(`[mock email] to ${message.to}: ${message.subject}\n${message.text}`);
     return Promise.resolve();
   },
