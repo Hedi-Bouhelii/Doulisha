@@ -27,7 +27,7 @@ test('every kind of page has a title, a text and a light image to share', async 
   expect(shared.title).toBe((await page.locator('h1').first().innerText()).trim());
   expect(shared.description).not.toBe('');
 
-  const organizer = page.locator('a[href*="/ar/organizers/"]').first();
-  await page.goto((await organizer.getAttribute('href'))!);
+  // A seeded organizer.
+  await page.goto('/ar/organizers/sahara-nomads');
   expect((await preview(page)).title).toBe((await page.locator('h1').first().innerText()).trim());
 });

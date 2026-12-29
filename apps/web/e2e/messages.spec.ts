@@ -10,8 +10,8 @@ import {
 
 const PHONE = '+21655123456';
 
-/** F-05: the buyer hears about the booking, a new meeting place, and a cancellation. */
-test('a guest is told about the booking, a change and the cancellation', async ({
+/** F-05: the buyer hears about the booking and a new meeting place. */
+test('a guest is told about the booking and a new meeting place', async ({
   page,
   browser,
 }, info) => {
