@@ -9,7 +9,7 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | P1-01 | CI green again: typecheck without secrets, formatting                       | todo   |
 | P1-02 | D1: switch online payment off, on the server and on screen                  | todo   |
 | P1-03 | F-01 + MED: T10 test, provider check script for T1 and T2, crop screen (T7) | todo   |
-| P1-04 | F-02: guard so demo data can never reach production                         | todo   |
+| P1-04 | F-02: guard so demo data can never reach production                         | done   |
 | P1-05 | F-04: Sentry and PostHog helpers, no-op without keys                        | todo   |
 | P1-06 | F-05: real e-mail provider, all booking messages, scheduled jobs            | todo   |
 | P1-07 | F-06: share previews for events, invitations and organizers                 | todo   |
@@ -33,3 +33,7 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | P1-25 | ADM-02: KPI page                                                            | todo   |
 
 ## Task notes
+
+### P1-04 Demo-data guard (done 2026-12-29)
+
+The seed erased any database when `NEON_BRANCH` was missing, and production with `--force`. Both are refused now (`packages/db/src/seed/guard.ts`). Unit tests, plus the command run against refused settings.

@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Changed: demo data can never reach production (F-02, 2026-12-29)
+
+- `pnpm db:seed` refuses production even with `--force`, refuses a hosted database when `NEON_BRANCH` is not set, and asks for `--force` before erasing accounts that are not demo data.
+
 ### Added: local database with Docker (2026-12-29)
 
 - `docker-compose.yml` runs Postgres 18 with PostGIS and a local Neon proxy, as an alternative to a Neon branch for development. `packages/db` uses the proxy only when the connection string's host is `db.localtest.me`.

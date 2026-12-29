@@ -3,8 +3,9 @@
  * payments in every state, enough to demo every screen (BUILD_PROMPT section 7).
  *
  * Usage: pnpm --filter @doulisha/db db:seed [--force]
- * The seed wipes the database first. It refuses to run on the `production`
- * Neon branch unless --force is passed.
+ * The seed wipes the database first. It never runs on production, nor on a
+ * hosted database without NEON_BRANCH; --force is needed to erase real accounts
+ * on another branch (guard.ts).
  *
  * Arabic content needs review by a native speaker. TODO(i18n-review)
  */
@@ -14,13 +15,20 @@ import { createPoolDb, type PoolDb } from '../client';
 import { loadRootEnv, requireEnv } from '../load-env';
 import { ensureReferenceData } from '../reference-data';
 import * as s from '../schema';
+import { realAccountsRefusal, seedRefusal } from './guard';
 import { dt, nextWeekday, orderReference, ticketCode, tunisDate } from './helpers';
 
 loadRootEnv();
 
 const force = process.argv.includes('--force');
-if (process.env.NEON_BRANCH === 'production' && !force) {
-  console.error('Refusing to seed the production branch. Pass --force if you really mean it.');
+const databaseUrl = requireEnv('DATABASE_URL_UNPOOLED');
+const refusal = seedRefusal({
+  url: databaseUrl,
+  branch: process.env.NEON_BRANCH,
+  vercelEnv: process.env.VERCEL_ENV,
+});
+if (refusal) {
+  console.error(refusal);
   process.exit(1);
 }
 
@@ -981,9 +989,16 @@ async function seed(tx: Tx) {
   return { events: eventRows.length, users: userRows.length + 1 };
 }
 
-const { db, pool } = createPoolDb(requireEnv('DATABASE_URL_UNPOOLED'));
+const { db, pool } = createPoolDb(databaseUrl);
 try {
   const result = await db.transaction(async (tx) => {
+    const accounts = await tx.select({ email: s.users.email }).from(s.users);
+    const stop = realAccountsRefusal(
+      databaseUrl,
+      accounts.map((a) => a.email),
+      force,
+    );
+    if (stop) throw new Error(stop);
     await wipe(tx);
     return seed(tx);
   });
