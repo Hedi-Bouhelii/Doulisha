@@ -140,8 +140,8 @@ function CropEditor({
         aria-label={t('cropArea')}
         style={{ aspectRatio: `${ratio[0]} / ${ratio[1]}` }}
         className={cn(
-          'relative mx-auto w-full cursor-grab touch-none overflow-hidden bg-muted select-none focus-visible:ring-4 focus-visible:ring-ring/40 focus-visible:outline-none active:cursor-grabbing',
-          round ? 'max-w-64 rounded-full' : 'rounded-2xl',
+          'relative mx-auto w-full cursor-grab rounded-2xl touch-none overflow-hidden bg-muted select-none focus-visible:ring-4 focus-visible:ring-ring/40 focus-visible:outline-none active:cursor-grabbing',
+          round && 'max-w-64',
         )}
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -174,6 +174,13 @@ function CropEditor({
             transform: `translate(${(-crop.x / size.width) * 100}%, ${(-crop.y / size.height) * 100}%)`,
           }}
         />
+        {/* Logos are drawn as a circle in lists and as a square on the profile page. */}
+        {round ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 rounded-full shadow-[0_0_0_9999px_rgb(0_0_0/0.35)] ring-2 ring-white/80"
+          />
+        ) : null}
       </div>
       <label className="block space-y-2 text-sm font-medium">
         <span>{t('zoom')}</span>
