@@ -46,6 +46,24 @@ echo "BETTER_AUTH_SECRET=$(openssl rand -base64 32)" >> .env.local
 
 Other variables are listed in [`.env.example`](.env.example). Development uses mocks for SMS, payments and email, so no other credentials are needed.
 
+#### Local database with Docker (no Neon account)
+
+Instead of the Neon steps above, run Postgres and a local Neon proxy (`docker-compose.yml`):
+
+```sh
+docker compose up -d --wait
+```
+
+Put these in `.env.local`, with the auth secret above:
+
+```sh
+DATABASE_URL=postgresql://postgres:postgres@db.localtest.me:4444/Doulisha
+DATABASE_URL_UNPOOLED=postgresql://postgres:postgres@db.localtest.me:4444/Doulisha
+NEON_BRANCH=local-docker
+```
+
+`docker compose down` stops it and keeps the data; adding `-v` deletes the data.
+
 ### 4. Database
 
 ```sh

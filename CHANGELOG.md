@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: local database with Docker (2026-12-29)
+
+- `docker-compose.yml` runs Postgres 18 with PostGIS and a local Neon proxy, as an alternative to a Neon branch for development. `packages/db` uses the proxy only when the connection string's host is `db.localtest.me`.
+
 ### Changed: payment proofs and share images on Cloudinary (MED-05, Q10, 2026-11-28)
 
 - **Payment proofs** (D17 screenshots, transfer receipts) are uploaded as originals to private storage through `media.sign` and `media.confirm`, like covers. iPhone HEIC screenshots are accepted. `booking.attachProof` takes the upload's `mediaId` and refuses a file the buyer did not upload as a proof.

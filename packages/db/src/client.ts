@@ -1,4 +1,4 @@
-import { neon, Pool } from '@neondatabase/serverless';
+import { neon, neonConfig, Pool } from '@neondatabase/serverless';
 import { drizzle as drizzleHttp } from 'drizzle-orm/neon-http';
 import { drizzle as drizzlePool } from 'drizzle-orm/neon-serverless';
 import type { ExtractTablesWithRelations } from 'drizzle-orm';
@@ -9,11 +9,24 @@ import * as schema from './schema';
 /** Column names are snake_case in Postgres and camelCase in TypeScript. */
 const options = { schema, casing: 'snake_case' } as const;
 
+/** Host name in the connection strings of the Docker database (docker-compose.yml). */
+const LOCAL_HOST = 'db.localtest.me';
+const LOCAL_PROXY = 'localhost:4444';
+
+/** Sends the Neon driver to the local proxy for the Docker database; other URLs are untouched. */
+function useLocalProxy(url: string) {
+  if (!URL.canParse(url) || new URL(url).hostname !== LOCAL_HOST) return;
+  neonConfig.fetchEndpoint = `http://${LOCAL_PROXY}/sql`;
+  neonConfig.wsProxy = () => `${LOCAL_PROXY}/v2`;
+  neonConfig.useSecureWebSocket = false;
+}
+
 /**
  * HTTP driver: one round trip per query, no connection to keep.
  * Use it for simple reads and single writes.
  */
 export function createHttpDb(url: string) {
+  useLocalProxy(url);
   return drizzleHttp({ client: neon(url), ...options });
 }
 
@@ -23,6 +36,7 @@ export function createHttpDb(url: string) {
  * Create it per request in serverless functions and close it with `pool.end()`.
  */
 export function createPoolDb(url: string) {
+  useLocalProxy(url);
   const pool = new Pool({ connectionString: url });
   return { db: drizzlePool({ client: pool, ...options }), pool };
 }

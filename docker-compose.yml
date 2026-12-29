@@ -1,0 +1,36 @@
+# Local database, an alternative to a Neon branch (README, "Local database with Docker").
+# The app speaks Neon's HTTP and WebSocket protocols, so a proxy sits in front of Postgres.
+# Development only: the password is public and ports listen on this computer only.
+name: doulisha
+
+services:
+  postgres:
+    image: postgis/postgis:18-3.6
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: Doulisha
+      # The proxy hashes the password on every query; the default 4096 rounds cost ~300 ms each.
+      POSTGRES_INITDB_ARGS: '-c scram_iterations=1'
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U postgres -d Doulisha']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  neon-proxy:
+    image: ghcr.io/timowilhelm/local-neon-http-proxy:main
+    restart: unless-stopped
+    environment:
+      PG_CONNECTION_STRING: postgres://postgres:postgres@postgres:5432/Doulisha
+    ports:
+      - '127.0.0.1:4444:4444'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
