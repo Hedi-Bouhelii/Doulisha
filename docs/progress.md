@@ -12,8 +12,8 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | P1-04 | F-02: guard so demo data can never reach production                         | done   |
 | P1-05 | F-04: Sentry and PostHog helpers, no-op without keys                        | done   |
 | P1-06 | F-05: real e-mail provider, all booking messages, scheduled jobs            | done   |
-| P1-07 | F-06: share previews for events, invitations and organizers                 | todo   |
-| P1-08 | J1: hide sign-in methods that cannot deliver a code                         | todo   |
+| P1-07 | F-06: share previews for events, invitations and organizers                 | done   |
+| P1-08 | J1: hide sign-in methods that cannot deliver a code                         | done   |
 | P1-09 | J4: message to all attendees, WhatsApp group link (COM-02)                  | todo   |
 | P1-10 | J5: QR scanning on iPhone, check-in by name                                 | todo   |
 | P1-11 | J6: tell people about waitlist offers                                       | todo   |
@@ -67,3 +67,16 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - Tests: `messages.int.test.ts` (each message once, retry after a failure, hidden address, unreachable guests), `email.test.ts`, `announce.test.ts`, `jobs.test.ts`, and the browser journey `messages.spec.ts`.
 - Not tested against Resend itself: it needs the founder's account (founder action 3).
 - Waitlist offers are not announced yet (P1-11). Until SMS works, guests who gave only a phone number hear nothing about a cancellation either: the cancel screen should list them, as the change notice counts them (P1-09).
+
+### P1-07 Share previews (F-06, done 2026-12-30)
+
+- Plan: one helper for the preview of every public page, with an image for the site, organizers and invitations, which had none.
+- Descriptions start with the date and city, so events without a text have one too. Link images stay under 280 KB, because WhatsApp drops heavier ones. An invitation shows its title only, never its date or place.
+- The images named doulisha.tn, which is not bought yet: they now show the site's own address.
+- Tests: `share-metadata.test.ts`, `share-preview.spec.ts`. The apps themselves can only be checked on the live address (founder action 5).
+
+### P1-08 Sign-in methods that work (J1, done 2026-12-30)
+
+- Plan: the server says which channels deliver codes; the forms offer only those. A password still works with a phone number or an e-mail.
+- Today on the live site that leaves Google and Facebook. E-mail codes appear by themselves once Resend is set (founder action 3).
+- Checked on a production build without providers.

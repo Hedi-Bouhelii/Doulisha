@@ -9,6 +9,7 @@ import {
   type AccountType,
   authErrorKey,
   CodeField,
+  CodesOffNote,
   DevOutboxNote,
   FormError,
   IdentifierField,
@@ -34,9 +35,12 @@ export function SignUpForm({
   initialType,
   socialProviders,
   socialError,
+  codeMethods,
   showDevOutbox,
 }: {
   next: string;
+  /** Where a code can be delivered (J1). */
+  codeMethods: Method[];
   initialType: AccountType;
   socialProviders: SocialProvider[];
   /** `?error=` from a failed Google or Facebook sign-up. */
@@ -48,7 +52,7 @@ export function SignUpForm({
   const router = useRouter();
   const locale = useLocale();
   const [type, setType] = useState<AccountType>(initialType);
-  const [method, setMethod] = useState<Method>('phone');
+  const [method, setMethod] = useState<Method>(codeMethods[0] ?? 'email');
   const [identifier, setIdentifier] = useState('');
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [code, setCode] = useState('');
@@ -105,6 +109,7 @@ export function SignUpForm({
     }
   }
 
+  const byCode = codeMethods.length > 0;
   if (sentTo) {
     return (
       <form onSubmit={(e) => void verify(e)} className="space-y-4">
@@ -150,21 +155,33 @@ export function SignUpForm({
         <legend className="mb-2 text-sm font-medium">{t('accountTypeLabel')}</legend>
         <AccountTypeCards value={type} onChange={setType} />
       </fieldset>
-      <MethodSwitch
-        value={method}
-        onChange={(m) => {
-          setMethod(m);
-          setIdentifier('');
-          setError(null);
-        }}
-      />
-      <IdentifierField method={method} value={identifier} onChange={setIdentifier} />
+      {byCode ? (
+        <>
+          <MethodSwitch
+            methods={codeMethods}
+            value={method}
+            onChange={(m) => {
+              setMethod(m);
+              setIdentifier('');
+              setError(null);
+            }}
+          />
+          <IdentifierField method={method} value={identifier} onChange={setIdentifier} />
+        </>
+      ) : (
+        <CodesOffNote />
+      )}
       <FormError message={error} />
-      <Button type="submit" className="w-full" disabled={busy} data-testid="send-code">
-        {t('sendCode')}
-      </Button>
-      <p className="text-center text-xs text-muted-foreground">{t('codeExplainer')}</p>
+      {byCode ? (
+        <>
+          <Button type="submit" className="w-full" disabled={busy} data-testid="send-code">
+            {t('sendCode')}
+          </Button>
+          <p className="text-center text-xs text-muted-foreground">{t('codeExplainer')}</p>
+        </>
+      ) : null}
       <SocialButtons
+        alone={!byCode}
         providers={socialProviders}
         disabled={busy}
         onSelect={(provider) => void social(provider)}

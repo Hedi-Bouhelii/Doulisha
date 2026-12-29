@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { AuthCard } from '@/components/auth/auth-parts';
 import { resolveLocale } from '@/i18n/locale';
 import { Link } from '@/i18n/navigation';
+import { codeMethods } from '@/server/messages';
 
 import { ResetForm } from './reset-form';
 
@@ -30,7 +31,10 @@ export default async function ForgotPasswordPage({
         </Link>
       }
     >
-      <ResetForm showDevOutbox={process.env.NODE_ENV !== 'production'} />
+      <ResetForm
+        codeMethods={codeMethods()}
+        showDevOutbox={process.env.NODE_ENV !== 'production'}
+      />
     </AuthCard>
   );
 }

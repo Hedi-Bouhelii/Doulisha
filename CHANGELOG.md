@@ -4,6 +4,15 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Changed: sign-in offers only what works (J1, 2026-12-30)
+
+- Phone and e-mail codes appear only when the site can deliver them. Before, the live site promised a code that never came.
+
+### Added: share previews for every public page (F-06, 2026-12-30)
+
+- Organizer pages, invitations and the site itself have their own preview image (`/api/og/page`); events without a description show their date and city.
+- Preview images stay under 280 KB, and name the site's real address.
+
 ### Added: messages to buyers (F-05, ADR 0028, 2026-12-30)
 
 - E-mails go out through Resend when `RESEND_API_KEY` and `EMAIL_FROM` are set, in the three languages, right to left in Arabic. Confirmations and reminders carry the QR codes.

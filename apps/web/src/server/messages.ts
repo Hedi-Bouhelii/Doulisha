@@ -44,6 +44,12 @@ export function getSenders(): Senders {
   return senders;
 }
 
+/** Where a sign-in code can be delivered (J1): the forms offer nothing else. */
+export function codeMethods(): ('phone' | 'email')[] {
+  const { sms, email } = getSenders().delivers;
+  return [...(sms ? (['phone'] as const) : []), ...(email ? (['email'] as const) : [])];
+}
+
 /**
  * Buyer messages (F-05, ADR 0018) in the language of the booking, on every
  * channel that works and the buyer gave. The e-mail carries the QR codes: a
