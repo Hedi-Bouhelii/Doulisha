@@ -48,6 +48,10 @@ const schema = z
     FACEBOOK_CLIENT_SECRET: optional,
     APPLE_CLIENT_ID: optional,
     APPLE_CLIENT_SECRET: optional,
+    /** Error reports and funnel statistics (F-04). Both are off without their value. */
+    NEXT_PUBLIC_SENTRY_DSN: optional,
+    NEXT_PUBLIC_POSTHOG_KEY: optional,
+    NEXT_PUBLIC_POSTHOG_HOST: z.url().default('https://eu.i.posthog.com'),
     /** Comma-separated verified emails that become admins on sign-in (ADR 0020). */
     ADMIN_EMAILS: optional,
   })

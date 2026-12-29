@@ -8,6 +8,8 @@ import { useLocale } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import superjson from 'superjson';
 
+import { visitId } from '@/lib/visit';
+
 export const { TRPCProvider, useTRPC } = createTRPCContext<AppRouter>();
 
 function makeQueryClient() {
@@ -37,7 +39,10 @@ export function TRPCReactProvider({ children }: { children: ReactNode }) {
         httpBatchLink({
           url: '/api/trpc',
           transformer: superjson,
-          headers: () => ({ 'x-doulisha-locale': locale }),
+          headers: () => {
+            const visit = visitId();
+            return { 'x-doulisha-locale': locale, ...(visit && { 'x-doulisha-visit': visit }) };
+          },
         }),
       ],
     }),

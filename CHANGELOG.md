@@ -4,6 +4,11 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: error reports and funnel statistics (F-04, ADR 0027, 2026-12-30)
+
+- Unexpected errors of the site, the API and the browser go to Sentry when `NEXT_PUBLIC_SENTRY_DSN` is set, without names, contacts, links' tokens or query strings.
+- Funnel steps go to PostHog when `NEXT_PUBLIC_POSTHOG_KEY` is set: event created and published, link opened, booking started and confirmed, proof validated, ticket scanned. They are sent by the server, without cookies or visitor addresses.
+
 ### Added: crop for logos and covers (MED T7, 2026-12-30)
 
 - Organizer logos and event covers have a "Crop" button: drag, zoom, or use the arrow keys. `media.setCrop` stores coordinates of the original (rule Q2), so no file is made again and the crop can be changed at any time. Zoom stops before the image would look blurry.

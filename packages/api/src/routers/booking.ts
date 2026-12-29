@@ -1,6 +1,7 @@
 import { createBookingSchema } from '@doulisha/validators';
 import { z } from 'zod';
 
+import { readVisit } from '../services/analytics';
 import { createBooking, getCheckoutOptions, onlineEnabled } from '../services/booking';
 import { acceptOffer, attachProof, changeManualMethod, payOnline } from '../services/payments';
 import { cancelOwnBooking } from '../services/refunds';
@@ -23,7 +24,17 @@ export const bookingRouter = router({
   /** Books places (or joins the waitlist). Returns the reference and, for online payment, the gateway URL. */
   create: publicProcedure
     .input(createBookingSchema)
-    .mutation(({ ctx, input }) => createBooking(ctx.db, ctx.deps, ctx.actor, input, ctx.locale)),
+    .mutation(({ ctx, input }) =>
+      createBooking(
+        ctx.db,
+        ctx.deps,
+        ctx.actor,
+        input,
+        ctx.locale,
+        new Date(),
+        readVisit(ctx.headers),
+      ),
+    ),
 
   /** The buyer's orders. */
   mine: publicProcedure.query(({ ctx }) => listMyOrders(ctx.db, ctx.actor)),

@@ -7,6 +7,7 @@ import type { z } from 'zod';
 import type { ServiceDeps } from '../deps';
 import { AppError } from '../errors';
 import type { Actor } from '../permissions';
+import { track } from './analytics';
 import { randomCode } from './booking';
 import { loadManagedEvent } from './event-editor';
 import { recordManualPayment } from './payments';
@@ -261,6 +262,7 @@ export async function checkIn(
     .update(schema.attendees)
     .set({ checkedInAt: now, checkedInById: actor.userId })
     .where(eq(schema.attendees.id, row.attendee.id));
+  track(deps, { name: 'ticket_scanned', by: { userId: actor.userId }, eventId });
   return {
     status: 'checked_in',
     fullName: row.attendee.fullName,

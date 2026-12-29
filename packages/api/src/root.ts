@@ -1,5 +1,6 @@
 import { accountRouter } from './routers/account';
 import { adminRouter } from './routers/admin';
+import { analyticsRouter } from './routers/analytics';
 import { bookingRouter } from './routers/booking';
 import { chatRouter } from './routers/chat';
 import { editorRouter } from './routers/editor';
@@ -36,6 +37,7 @@ export const appRouter = router({
   uploads: uploadsRouter,
   media: mediaRouter,
   admin: adminRouter,
+  analytics: analyticsRouter,
 });
 
 export type AppRouter = typeof appRouter;

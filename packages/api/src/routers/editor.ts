@@ -43,7 +43,7 @@ export const editorRouter = router({
       }),
     )
     .mutation(({ ctx, input }) =>
-      createDraft(ctx.db, ctx.actor, {
+      createDraft(ctx.db, ctx.deps, ctx.actor, {
         templateKey: input.templateKey,
         organizerProfileId: input.organizerProfileId,
         language: input.language ?? ctx.locale,
@@ -85,7 +85,7 @@ export const editorRouter = router({
   /** Publishes the draft, or returns what is missing. */
   publish: protectedProcedure
     .input(eventId)
-    .mutation(({ ctx, input }) => publishEvent(ctx.db, ctx.actor, input.eventId)),
+    .mutation(({ ctx, input }) => publishEvent(ctx.db, ctx.deps, ctx.actor, input.eventId)),
 
   /** Copies an event as a new draft (EVT-08). */
   duplicate: protectedProcedure

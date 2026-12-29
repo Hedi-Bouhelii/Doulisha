@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
 import { EmptyState } from '@/components/doulisha/empty-state';
+import { TrackVisit } from '@/components/doulisha/track-visit';
 import { Button } from '@/components/ui/button';
 import { resolveLocale } from '@/i18n/locale';
 import { Link } from '@/i18n/navigation';
@@ -46,19 +47,22 @@ export default async function BookPage({ params }: PageProps<'/[locale]/events/[
   }
 
   return (
-    <CheckoutFlow
-      event={{
-        id: event.id,
-        slug: event.slug,
-        title: event.title,
-        startsAt: event.startsAt,
-        city: event.city,
-        coverUrl: event.coverUrl,
-        coverMedia: event.coverMedia,
-        cancellationPolicy: event.cancellationPolicy,
-      }}
-      options={options}
-      buyer={me && !me.isAnonymous ? { name: me.name, phone: me.phoneNumber } : null}
-    />
+    <>
+      <TrackVisit name="booking_started" eventId={event.id} />
+      <CheckoutFlow
+        event={{
+          id: event.id,
+          slug: event.slug,
+          title: event.title,
+          startsAt: event.startsAt,
+          city: event.city,
+          coverUrl: event.coverUrl,
+          coverMedia: event.coverMedia,
+          cancellationPolicy: event.cancellationPolicy,
+        }}
+        options={options}
+        buyer={me && !me.isAnonymous ? { name: me.name, phone: me.phoneNumber } : null}
+      />
+    </>
   );
 }

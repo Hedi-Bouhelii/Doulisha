@@ -22,6 +22,29 @@ export interface ServiceDeps {
    * renders the text in the buyer's language. Optional: tests and scripts skip it.
    */
   notify?: (notice: BuyerNotice) => Promise<void>;
+  /** Records a funnel step (F-04). Returns at once; absent when statistics are off. */
+  track?: ((event: TrackedEvent) => void) | undefined;
+}
+
+/** A funnel step. Never a name, phone, e-mail, address or free text. */
+export interface TrackedEvent {
+  name:
+    | 'event_created'
+    | 'event_published'
+    | 'link_opened'
+    | 'booking_started'
+    | 'booking_confirmed'
+    | 'proof_validated'
+    | 'ticket_scanned'
+    /** Only joins `visit` with the account. */
+    | null;
+  /** The account, or the random id of a browser tab for visitors. */
+  by: { userId: string } | { visit: string };
+  eventId: string;
+  /** `utm_source` of the shared link. */
+  source?: string;
+  /** The tab in which this account just booked. */
+  visit?: string;
 }
 
 /** What happened to a booking, for the message sent to its buyer (ADR 0018). */

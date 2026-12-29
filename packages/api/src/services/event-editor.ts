@@ -21,6 +21,7 @@ import { makeSlug } from '../domain/slug';
 import type { ServiceDeps } from '../deps';
 import { AppError } from '../errors';
 import { assertCanManageEvent, type Actor } from '../permissions';
+import { track } from './analytics';
 import { attachableMedia } from './media';
 import { loadMediaRefs, pickMedia } from './media-refs';
 
@@ -77,6 +78,7 @@ async function assertOwnsOrganizer(db: Executor, actor: Actor, organizerProfileI
  */
 export async function createDraft(
   db: Executor,
+  deps: Pick<ServiceDeps, 'track'>,
   actor: Actor,
   input: { templateKey: string; organizerProfileId?: string | null | undefined; language: Locale },
   now = new Date(),
@@ -117,6 +119,7 @@ export async function createDraft(
       priceMillimes: 0,
     });
   }
+  track(deps, { name: 'event_created', by: { userId: actor.userId }, eventId: event!.id });
   return event!;
 }
 
@@ -365,6 +368,7 @@ export async function setQuestions(
  */
 export async function publishEvent(
   db: Executor,
+  deps: Pick<ServiceDeps, 'track'>,
   actor: Actor,
   eventId: string,
   now = new Date(),
@@ -395,6 +399,7 @@ export async function publishEvent(
   await db
     .insert(schema.occurrences)
     .values({ eventId, startsAt: event.startsAt, endsAt: event.endsAt });
+  track(deps, { name: 'event_published', by: { userId: actor.userId }, eventId });
   return { slug, problems: [] };
 }
 
