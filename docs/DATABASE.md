@@ -62,7 +62,7 @@ Template definitions live in code (`packages/templates`). After changing one, `p
 
 ## Seed
 
-`pnpm db:seed` wipes the database (TRUNCATE … CASCADE) and inserts demo data in one transaction. It refuses to run when `NEON_BRANCH=production` unless `--force` is given. Dates are relative to the day it runs, so demo events stay upcoming.
+`pnpm db:seed` wipes the database (TRUNCATE … CASCADE) and inserts demo data in one transaction. It never runs on production (`NEON_BRANCH=production`, `--force` or not), nor on a hosted database without `NEON_BRANCH`. On another hosted branch that holds accounts other than the demo ones, it needs `--force`. Dates are relative to the day it runs, so demo events stay upcoming.
 
 Contents: 8 categories and 9 templates; 14 members (admin `+21620000001`, 5 organizers, 1 provider, 7 participants) and 1 guest; 5 organizer profiles and 2 provider listings; 13 events (hikes, a concert, workshops, sports, desert trips, a full show, a past event, a draft, a private birthday with invitations and RSVPs); orders in every payment state (paid, deposit with a D17 proof, cash pending, refunded) with bookings, attendees, payments, a proof and a refund; a small social graph. Event places counters include demo bookings that are not seeded one by one.
 
