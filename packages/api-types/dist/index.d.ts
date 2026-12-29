@@ -15161,7 +15161,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                     id: string;
                     eventId: string;
                     label: string;
-                    type: "number" | "select" | "text";
+                    type: "number" | "text" | "select";
                     options: string[];
                     required: boolean;
                     sort: number;
@@ -15262,7 +15262,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 eventId: string;
                 questions: {
                     label: string;
-                    type?: "number" | "select" | "text" | undefined;
+                    type?: "number" | "text" | "select" | undefined;
                     options?: string[] | undefined;
                     required?: boolean | undefined;
                 }[];
@@ -15330,7 +15330,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 questions: {
                     id: string;
                     label: string;
-                    type: "number" | "select" | "text";
+                    type: "number" | "text" | "select";
                     options: string[];
                     required: boolean;
                 }[];
@@ -15580,10 +15580,11 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 coverMediaId?: string | null | undefined;
             };
             output: {
-                name: string;
                 id: string;
                 createdAt: Date;
                 updatedAt: Date;
+                deletedAt: Date | null;
+                name: string;
                 slug: string;
                 ownerUserId: string;
                 logoUrl: string | null;
@@ -15604,7 +15605,6 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                     accountHolder?: string;
                 };
                 verifiedAt: Date | null;
-                deletedAt: Date | null;
             };
             meta: object;
         }>;
@@ -16387,7 +16387,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
     }, _trpc_server.TRPCDecorateCreateRouterOptions<{
         report: _trpc_server.TRPCMutationProcedure<{
             input: {
-                targetType: "event" | "organizer" | "user" | "post" | "comment" | "message";
+                targetType: "organizer" | "user" | "post" | "comment" | "event" | "message";
                 targetId: string;
                 reason: "other" | "spam" | "harassment" | "inappropriate" | "scam";
                 details?: string | null | undefined;
@@ -16553,6 +16553,19 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 id: string;
                 media: MediaRef;
             };
+            meta: object;
+        }>;
+        setCrop: _trpc_server.TRPCMutationProcedure<{
+            input: {
+                key: string;
+                crop: {
+                    x: number;
+                    y: number;
+                    w: number;
+                    h: number;
+                } | null;
+            };
+            output: MediaRef;
             meta: object;
         }>;
     }>>;

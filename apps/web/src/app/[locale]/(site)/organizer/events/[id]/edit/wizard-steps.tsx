@@ -25,6 +25,7 @@ import { useRef, useState, type ReactNode } from 'react';
 
 import { HillsBackdrop } from '@/components/doulisha/decor';
 import { Field, NativeSelect } from '@/components/doulisha/form-field';
+import { CropDialog } from '@/components/doulisha/crop-dialog';
 import { MediaImage } from '@/components/doulisha/media-image';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -276,7 +277,7 @@ function CoverUpload({
             </>
           )}
         </div>
-        <div className="space-y-3 px-1 pb-1 sm:p-0">
+        <div className="flex flex-col items-start gap-3 px-1 pb-1 sm:p-0">
           <p className="text-xs text-muted-foreground">{tHost('coverFormats')}</p>
           <input
             ref={input}
@@ -298,6 +299,9 @@ function CoverUpload({
             <Upload aria-hidden="true" />
             {hasCover ? t('changeCover') : t('uploadCover')}
           </Button>
+          {cover.media ? (
+            <CropDialog media={cover.media} shape="cover" onSaved={onUploaded} />
+          ) : null}
         </div>
       </div>
       {error ? (

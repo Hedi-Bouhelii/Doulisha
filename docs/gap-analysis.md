@@ -63,14 +63,14 @@ Fixed in code on 28 November 2026 (ADR 0026). Demo covers and the home photo sti
 
 ### Media tests T1 to T10
 
-| Test       | Status      | Note                                                                                                        |
-| ---------- | ----------- | ----------------------------------------------------------------------------------------------------------- |
-| T1, T2     | partial     | Size and SHA-256 are recorded and the size is compared; no end-to-end check against Cloudinary (needs keys) |
-| T3, T4, T6 | partial     | Automated on local storage; to repeat with Cloudinary keys                                                  |
-| T5, T9     | not checked | Needs a person and real apps                                                                                |
-| T7         | missing     | The crop is stored and delivered, but there is no crop screen                                               |
-| T8         | partial     | HEIC accepted up to 10 MB; the 12 MB case is excluded by OPEN_QUESTIONS Q30                                 |
-| T10        | partial     | Permission check exists; needs an automated test and a check with Cloudinary                                |
+| Test       | Status      | Note                                                                                    |
+| ---------- | ----------- | --------------------------------------------------------------------------------------- |
+| T1, T2     | ready       | `media-provider.spec.ts` runs once the Cloudinary keys are in `.env.local`              |
+| T3, T4, T6 | partial     | Automated on local storage; to repeat with Cloudinary keys                              |
+| T5, T9     | not checked | Needs a person and real apps                                                            |
+| T7         | done        | Crop dialog for logos and event covers; `media.spec.ts`                                 |
+| T8         | partial     | HEIC accepted up to 10 MB; the 12 MB case is excluded by OPEN_QUESTIONS Q30             |
+| T10        | partial     | Tested for the app's route (`payments.spec.ts`); the Cloudinary part runs with the keys |
 
 ## Journeys
 

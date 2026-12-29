@@ -4,6 +4,11 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: crop for logos and covers (MED T7, 2026-12-30)
+
+- Organizer logos and event covers have a "Crop" button: drag, zoom, or use the arrow keys. `media.setCrop` stores coordinates of the original (rule Q2), so no file is made again and the crop can be changed at any time. Zoom stops before the image would look blurry.
+- Tests: strangers cannot open a payment receipt (T10); `media-provider.spec.ts` checks originals and private files on the real Cloudinary account, and is skipped without keys (T1, T2).
+
 ### Changed: demo data can never reach production (F-02, 2026-12-29)
 
 - `pnpm db:seed` refuses production even with `--force`, refuses a hosted database when `NEON_BRANCH` is not set, and asks for `--force` before erasing accounts that are not demo data.

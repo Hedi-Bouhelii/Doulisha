@@ -11,7 +11,8 @@ import {
   type MediaUploadAnswer,
   type MediaUploadKind,
 } from '@doulisha/storage';
-import { and, eq } from 'drizzle-orm';
+import type { MediaCrop } from '@doulisha/storage/delivery';
+import { and, eq, isNull } from 'drizzle-orm';
 
 import type { ServiceDeps } from '../deps';
 import { AppError } from '../errors';
@@ -156,6 +157,48 @@ export async function confirmMediaUpload(
     })
     .returning();
   return { id: row!.id, media: toMediaRef(row!) };
+}
+
+/** Whether a crop lies inside the image. Phones may store a portrait photo sideways, so either way round. */
+export function cropFits(
+  crop: MediaCrop,
+  { width, height }: { width: number | null; height: number | null },
+): boolean {
+  if (!width || !height) return false;
+  const right = crop.x + crop.w;
+  const bottom = crop.y + crop.h;
+  return (right <= width && bottom <= height) || (right <= height && bottom <= width);
+}
+
+/**
+ * MED rule Q2: stores which part of an image to show, as coordinates of the
+ * original (null shows it whole). Only its uploader may; the file is not touched.
+ */
+export async function setMediaCrop(
+  db: Executor,
+  actor: Actor | null,
+  input: { key: string; crop: MediaCrop | null },
+) {
+  if (!actor || actor.isAnonymous) throw new AppError('UNAUTHORIZED', 'errors.signInRequired');
+  const [row] = await db
+    .select()
+    .from(schema.media)
+    .where(
+      and(
+        eq(schema.media.key, input.key),
+        eq(schema.media.ownerId, actor.userId),
+        eq(schema.media.bucket, 'public'),
+        isNull(schema.media.deletedAt),
+      ),
+    );
+  if (!row) throw new AppError('FORBIDDEN', 'errors.forbidden');
+  if (input.crop && !cropFits(input.crop, row)) throw new AppError('BAD_REQUEST', 'errors.generic');
+  const [saved] = await db
+    .update(schema.media)
+    .set({ crop: input.crop })
+    .where(eq(schema.media.id, row.id))
+    .returning();
+  return toMediaRef(saved!);
 }
 
 /**

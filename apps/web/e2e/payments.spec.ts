@@ -105,6 +105,19 @@ test('D17: reserved without a QR code, receipt refused with a reason, then confi
   let item = page.locator(`[data-testid="payment-item"][data-reference="${reference}"]`);
   await expect(item.getByTestId('receipt-preview')).toBeVisible();
   await expect(item.getByTestId('expected-amount')).toContainText('30');
+
+  // T10: the receipt opens for the organizer and its sender, and for nobody else.
+  const proofUrl = (await item.getByTestId('receipt-preview').getAttribute('src'))!;
+  expect((await page.request.get(proofUrl)).status()).toBe(200);
+  expect((await guest.request.get(proofUrl)).status()).toBe(200);
+  const outsider = await browser.newContext({ baseURL: 'http://localhost:3000' });
+  expect((await outsider.request.get(proofUrl)).status()).toBe(401);
+  const member = await outsider.newPage();
+  await signInWithPhone(member, 'fr', '22000004');
+  await expect(member.getByTestId('user-menu')).toBeVisible();
+  expect((await member.request.get(proofUrl)).status()).toBe(404);
+  await outsider.close();
+
   let since = Date.now() - 1000;
   await item.getByTestId('reject-proof').click();
   await page.getByTestId('reason-unreadable').click();
