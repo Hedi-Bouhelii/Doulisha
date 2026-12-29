@@ -1,5 +1,6 @@
 import { mediaSources, type MediaRef, type ResponsiveSlotName } from '@doulisha/storage/delivery';
 import Image from 'next/image';
+import type { CSSProperties } from 'react';
 
 import { cloudName } from '@/lib/media';
 import { cn } from '@/lib/utils';
@@ -17,6 +18,18 @@ interface MediaImageProps {
   className?: string;
   /** Above the fold: load at once and with high priority. */
   priority?: boolean;
+}
+
+/** Local storage serves originals only: development shows the crop in CSS. Cloudinary cuts it itself. */
+function localCrop({ provider, crop, width, height }: MediaRef): CSSProperties | undefined {
+  if (provider !== 'local' || !crop) return undefined;
+  const sides = [
+    crop.y / height,
+    1 - (crop.x + crop.w) / width,
+    1 - (crop.y + crop.h) / height,
+    crop.x / width,
+  ];
+  return { objectViewBox: `inset(${sides.map((s) => `${s * 100}%`).join(' ')})` } as CSSProperties;
 }
 
 /**
@@ -45,6 +58,7 @@ export function MediaImage({
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : 'auto'}
         decoding="async"
+        style={localCrop(media)}
         className={cn('absolute inset-0 size-full', className)}
       />
     );

@@ -16546,6 +16546,19 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
             };
             meta: object;
         }>;
+        setCrop: _trpc_server.TRPCMutationProcedure<{
+            input: {
+                key: string;
+                crop: {
+                    x: number;
+                    y: number;
+                    w: number;
+                    h: number;
+                } | null;
+            };
+            output: MediaRef;
+            meta: object;
+        }>;
     }>>;
     admin: _trpc_server.TRPCBuiltRouter<{
         ctx: Context;

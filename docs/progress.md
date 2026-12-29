@@ -8,7 +8,7 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | ----- | --------------------------------------------------------------------------- | ------ |
 | P1-01 | CI green again: typecheck without secrets, formatting                       | todo   |
 | P1-02 | D1: switch online payment off, on the server and on screen                  | todo   |
-| P1-03 | F-01 + MED: T10 test, provider check script for T1 and T2, crop screen (T7) | todo   |
+| P1-03 | F-01 + MED: T10 test, provider check script for T1 and T2, crop screen (T7) | doing  |
 | P1-04 | F-02: guard so demo data can never reach production                         | todo   |
 | P1-05 | F-04: Sentry and PostHog helpers, no-op without keys                        | todo   |
 | P1-06 | F-05: real e-mail provider, all booking messages, scheduled jobs            | todo   |
@@ -33,3 +33,9 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | P1-25 | ADM-02: KPI page                                                            | todo   |
 
 ## Task notes
+
+### P1-03 Images: T1, T2, T7, T10
+
+- Plan: a crop dialog that stores coordinates only, for logos (square) and event covers (16:9); the receipt permission test; a test against the real Cloudinary account that skips without keys.
+- The organizer page banner keeps the whole image, so it has no crop.
+- Left for the founder: the Cloudinary keys in `.env.local` (founder action 6), then `pnpm --filter @doulisha/web exec playwright test media-provider`.

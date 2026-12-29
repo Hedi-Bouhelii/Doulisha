@@ -1112,6 +1112,14 @@
     "seeMyPage": "See my page"
   },
   "Media": {
-    "lowResolution": "This image is only {width} px wide and may look blurry. A photo at least 1,200 px wide will look sharper."
+    "lowResolution": "This image is only {width} px wide and may look blurry. A photo at least 1,200 px wide will look sharper.",
+    "crop": "Crop",
+    "cropTitle": "Crop the image",
+    "cropHint": "Move the image and zoom. The original is kept, so you can change the crop later.",
+    "cropArea": "Visible part of the image. Move it with the arrow keys.",
+    "zoom": "Zoom",
+    "zoomLimit": "This image is too small to zoom in without blurring it.",
+    "cropReset": "Reset",
+    "cropSave": "Save the crop"
   }
 }

@@ -4,6 +4,11 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: crop for logos and covers (MED T7, 2026-12-30)
+
+- Organizer logos and event covers have a "Crop" button: drag, zoom, or use the arrow keys. `media.setCrop` stores coordinates of the original (rule Q2), so no file is made again and the crop can be changed at any time. Zoom stops before the image would look blurry.
+- Tests: strangers cannot open a payment receipt (T10); `media-provider.spec.ts` checks originals and private files on the real Cloudinary account, and is skipped without keys (T1, T2).
+
 ### Added: local database with Docker (2026-12-29)
 
 - `docker-compose.yml` runs Postgres 18 with PostGIS and a local Neon proxy, as an alternative to a Neon branch for development. `packages/db` uses the proxy only when the connection string's host is `db.localtest.me`.

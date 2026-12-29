@@ -79,3 +79,52 @@ test('a narrow cover gets a warning and a file over 10 MB is refused (Q8)', asyn
   });
   await expect(page.getByText('Ce fichier dépasse 10 Mo.')).toBeVisible();
 });
+
+test('a logo is cropped without a new file, and the crop can be changed later (T7)', async ({
+  page,
+}) => {
+  const uploads: string[] = [];
+  page.on('request', (request) => {
+    if (/media\.sign|api\/media\/upload|api\.cloudinary\.com/.test(request.url())) {
+      uploads.push(request.url());
+    }
+  });
+  const openLogo = async () => {
+    await page.goto('/fr/organizer/profile');
+    await page.getByTestId('edit-profile').click();
+  };
+  const frame = page.getByTestId('crop-frame');
+  const placed = () => frame.locator('img').evaluate((img) => (img as HTMLElement).style.cssText);
+
+  await signInWithPhone(page, 'fr', SAMI);
+  await expect(page.getByTestId('user-menu')).toBeVisible();
+  await openLogo();
+  await page
+    .locator('input[type="file"]')
+    .nth(1)
+    .setInputFiles(await photo(3000, 2000));
+  await expect(page.getByTestId('crop-logo')).toBeVisible();
+  await page.getByTestId('profile-save').click();
+  await expect(page.getByTestId('edit-profile')).toBeVisible();
+  const sent = uploads.length;
+  expect(sent).toBeGreaterThan(0);
+
+  await openLogo();
+  await page.getByTestId('crop-logo').click();
+  const whole = await placed();
+  await page.getByTestId('crop-zoom').fill('2');
+  await frame.focus();
+  await page.keyboard.press('ArrowRight');
+  const chosen = await placed();
+  expect(chosen).not.toBe(whole);
+  const saved = page.waitForResponse((r) => r.url().includes('media.setCrop'));
+  await page.getByTestId('crop-save').click();
+  // 1,000 px of the original for a logo drawn at most 96 px wide: sharp at 2x.
+  expect((await saved).request().postData()).toContain('"w":1000,"h":1000');
+  await expect(frame).toHaveCount(0);
+
+  await openLogo();
+  await page.getByTestId('crop-logo').click();
+  await expect.poll(placed).toBe(chosen);
+  expect(uploads.length).toBe(sent);
+});

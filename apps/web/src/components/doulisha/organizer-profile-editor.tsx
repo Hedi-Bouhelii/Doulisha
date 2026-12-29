@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils';
 import { useTRPC } from '@/trpc/client';
 import type { RouterOutputs } from '@/trpc/types';
 
+import { CropDialog } from './crop-dialog';
 import { MediaImage } from './media-image';
 import { socialNetworks } from './social-icons';
 
@@ -222,6 +223,10 @@ export function OrganizerProfileEditor({
                 image={form.logo}
                 onUploaded={(u) => set({ logo: { mediaId: u.id, media: u.media, url: null } })}
                 onRemove={() => set({ logo: { mediaId: null, media: null, url: null } })}
+                onCropped={(media) => {
+                  set({ logo: { ...form.logo, media } });
+                  router.refresh();
+                }}
               />
               <Field id="org-name" label={tOrg('name')}>
                 <Input
@@ -448,6 +453,7 @@ function ImagePicker({
   wide = false,
   onUploaded,
   onRemove,
+  onCropped,
 }: {
   label: string;
   kind: 'organizer-logo' | 'organizer-cover';
@@ -456,6 +462,8 @@ function ImagePicker({
   wide?: boolean;
   onUploaded: (uploaded: UploadedMedia) => void;
   onRemove: () => void;
+  /** Logos can be cropped to their square; the crop is saved at once. */
+  onCropped?: (media: MediaRef) => void;
 }) {
   const t = useTranslations('OrganizerProfile');
   const tMedia = useTranslations('Media');
@@ -514,7 +522,7 @@ function ImagePicker({
             if (file) void pick(file);
           }}
         />
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             type="button"
             variant="outline"
@@ -528,6 +536,9 @@ function ImagePicker({
             )}
             {hasImage ? t('change') : t('upload')}
           </Button>
+          {onCropped && image.media ? (
+            <CropDialog media={image.media} shape="logo" onSaved={onCropped} />
+          ) : null}
           {hasImage ? (
             <Button
               type="button"

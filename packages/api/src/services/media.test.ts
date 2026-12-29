@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { AppError } from '../errors';
 import type { Actor } from '../permissions';
-import { assertValidAnswer, requireUploader, toMediaRef, type MediaRow } from './media';
+import { assertValidAnswer, cropFits, requireUploader, toMediaRef, type MediaRow } from './media';
 
 const member: Actor = { userId: 'user-1', roles: ['participant'], isAnonymous: false };
 const guest: Actor = { userId: 'guest-1', roles: [], isAnonymous: true };
@@ -102,5 +102,15 @@ describe('media references', () => {
       height: 4032,
       crop: { x: 0, y: 500, w: 3024, h: 3024 },
     });
+  });
+});
+
+describe('crop (Q2, T7)', () => {
+  it('must lie inside the original, whichever way a phone stored it', () => {
+    const photo = { width: 3000, height: 2000 };
+    expect(cropFits({ x: 0, y: 0, w: 3000, h: 2000 }, photo)).toBe(true);
+    expect(cropFits({ x: 0, y: 1000, w: 2000, h: 2000 }, photo)).toBe(true);
+    expect(cropFits({ x: 1500, y: 0, w: 2000, h: 1000 }, photo)).toBe(false);
+    expect(cropFits({ x: 0, y: 0, w: 10, h: 10 }, { width: null, height: null })).toBe(false);
   });
 });

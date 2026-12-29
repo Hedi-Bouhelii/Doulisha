@@ -1,7 +1,7 @@
 import { mediaUploadKinds } from '@doulisha/storage';
 import { z } from 'zod';
 
-import { confirmMediaUpload, signMediaUpload } from '../services/media';
+import { confirmMediaUpload, setMediaCrop, signMediaUpload } from '../services/media';
 import { publicProcedure, router } from '../trpc';
 
 const kind = z.enum(mediaUploadKinds);
@@ -46,4 +46,21 @@ export const mediaRouter = router({
       }),
     )
     .mutation(({ ctx, input }) => confirmMediaUpload(ctx.db, ctx.deps, ctx.actor, input)),
+
+  /** Which part of an own image to show, in pixels of the original (T7). */
+  setCrop: publicProcedure
+    .input(
+      z.object({
+        key: z.string().min(1).max(300),
+        crop: z
+          .object({
+            x: z.number().int().min(0),
+            y: z.number().int().min(0),
+            w: z.number().int().positive(),
+            h: z.number().int().positive(),
+          })
+          .nullable(),
+      }),
+    )
+    .mutation(({ ctx, input }) => setMediaCrop(ctx.db, ctx.actor, input)),
 });

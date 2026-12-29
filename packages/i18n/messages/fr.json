@@ -1112,6 +1112,14 @@
     "seeMyPage": "Voir ma page"
   },
   "Media": {
-    "lowResolution": "Cette image ne fait que {width} px de large et risque d’être floue. Une photo d’au moins 1 200 px de large sera plus nette."
+    "lowResolution": "Cette image ne fait que {width} px de large et risque d’être floue. Une photo d’au moins 1 200 px de large sera plus nette.",
+    "crop": "Recadrer",
+    "cropTitle": "Recadrer l'image",
+    "cropHint": "Déplacez l'image et zoomez. L'original est conservé : vous pourrez changer le cadrage plus tard.",
+    "cropArea": "Zone visible de l'image. Déplacez-la avec les flèches du clavier.",
+    "zoom": "Zoom",
+    "zoomLimit": "Cette image est trop petite pour zoomer sans la rendre floue.",
+    "cropReset": "Réinitialiser",
+    "cropSave": "Enregistrer le cadrage"
   }
 }
