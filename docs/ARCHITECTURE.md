@@ -115,15 +115,15 @@ flowchart LR
   D -->|wizard auto-save| D
   D -->|editor.publish, no problems| P[Published]
   P -->|booking.create| B{Places left?}
-  B -->|yes, online| H[Held 15 min] -->|mock or gateway webhook| C[Confirmed + QR]
-  B -->|yes, cash / D17 / transfer| M[Confirmed, payment pending] -->|markPaid or proof approved| C
+  B -->|yes, D17 or transfer| H[Held until the payment deadline] -->|markPaid or proof approved| C[Confirmed + QR]
+  B -->|yes, cash| M[Confirmed + QR, payment pending] -->|cash collected at check-in| C
   M -->|organizer.checkIn, flagged unpaid| I
-  B -->|no| W[Waitlist] -->|place freed| O[Offered 24 h] --> H
+  B -->|no| W[Waitlist] -->|place freed| O[Offered 24 h] -->|booking.acceptOffer| H
   C -->|organizer.checkIn| I[Checked in]
 ```
 
 - **Stock:** every change locks the event row first (ADR 0011). Expired holds and offers are released at the start of the next locked transaction.
-- **Payments:** providers behind one interface, a double-entry ledger, idempotent webhooks (ADR 0012).
+- **Payments:** offline only (decision D1): D17, bank transfer, cash. The simulated gateway needs `ONLINE_PAYMENTS_ENABLED=true` outside production. Providers behind one interface, a double-entry ledger, idempotent webhooks (ADR 0012).
 - **Private events** (model C) skip the wizard: `/host/new` creates them with a link invitation; guests answer at `/invite/{token}` without an account.
 - **Sharing:** share links carry `utm_source`; the booking stores the first UTM seen in the session, and organizers see bookings by source (SHR-04). Share images are generated per event (ADR 0013).
 

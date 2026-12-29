@@ -15161,7 +15161,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                     id: string;
                     eventId: string;
                     label: string;
-                    type: "number" | "text" | "select";
+                    type: "number" | "select" | "text";
                     options: string[];
                     required: boolean;
                     sort: number;
@@ -15262,7 +15262,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 eventId: string;
                 questions: {
                     label: string;
-                    type?: "number" | "text" | "select" | undefined;
+                    type?: "number" | "select" | "text" | undefined;
                     options?: string[] | undefined;
                     required?: boolean | undefined;
                 }[];
@@ -15330,7 +15330,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 questions: {
                     id: string;
                     label: string;
-                    type: "number" | "text" | "select";
+                    type: "number" | "select" | "text";
                     options: string[];
                     required: boolean;
                 }[];
@@ -15399,6 +15399,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 totalMillimes: number;
                 paidMillimes: number;
                 dueMillimes: number;
+                payNowMillimes: number;
                 balanceDueAt: Date | null;
                 holdExpiresAt: Date | null;
                 offerExpiresAt: Date | null;
@@ -15489,6 +15490,14 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
             };
             meta: object;
         }>;
+        acceptOffer: _trpc_server.TRPCMutationProcedure<{
+            input: {
+                reference: string;
+                method: "d17" | "cash" | "bank_transfer" | null;
+            };
+            output: void;
+            meta: object;
+        }>;
         changeMethod: _trpc_server.TRPCMutationProcedure<{
             input: {
                 reference: string;
@@ -15571,11 +15580,10 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 coverMediaId?: string | null | undefined;
             };
             output: {
+                name: string;
                 id: string;
                 createdAt: Date;
                 updatedAt: Date;
-                deletedAt: Date | null;
-                name: string;
                 slug: string;
                 ownerUserId: string;
                 logoUrl: string | null;
@@ -15596,6 +15604,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                     accountHolder?: string;
                 };
                 verifiedAt: Date | null;
+                deletedAt: Date | null;
             };
             meta: object;
         }>;
@@ -16378,7 +16387,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
     }, _trpc_server.TRPCDecorateCreateRouterOptions<{
         report: _trpc_server.TRPCMutationProcedure<{
             input: {
-                targetType: "organizer" | "user" | "post" | "comment" | "event" | "message";
+                targetType: "event" | "organizer" | "user" | "post" | "comment" | "message";
                 targetId: string;
                 reason: "other" | "spam" | "harassment" | "inappropriate" | "scam";
                 details?: string | null | undefined;

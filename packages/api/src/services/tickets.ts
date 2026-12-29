@@ -53,6 +53,7 @@ export async function getMyOrder(
   actor: Actor | null,
   reference: string,
   now = new Date(),
+  gateway = false,
 ) {
   const order = await getOwnOrder(db, actor, reference);
   const [event] = await db.select().from(schema.events).where(eq(schema.events.id, order.eventId!));
@@ -140,6 +141,9 @@ export async function getMyOrder(
     totalMillimes: order.totalMillimes,
     paidMillimes: order.paidMillimes,
     dueMillimes: Math.max(0, order.totalMillimes - order.paidMillimes),
+    /** What the chosen offline payment asks for now: the deposit first, then the balance. */
+    payNowMillimes:
+      pendingManual?.amountMillimes ?? Math.max(0, order.totalMillimes - order.paidMillimes),
     balanceDueAt: order.balanceDueAt,
     holdExpiresAt: bookings.find((b) => b.booking.status === 'held')?.booking.holdExpiresAt ?? null,
     offerExpiresAt:
@@ -153,7 +157,7 @@ export async function getMyOrder(
      */
     payTo: payToFor(pendingManual?.method ?? null, organizer),
     /** Methods the event accepts, for "Pay differently". */
-    paymentMethods: allowedPayments(event.registrationType),
+    paymentMethods: allowedPayments(event.registrationType, gateway),
     organizer: organizer ? { name: organizer.name, slug: organizer.slug } : null,
     proofStatus: lastProof?.status ?? null,
     /** The organizer's reason when the latest receipt was rejected. */
