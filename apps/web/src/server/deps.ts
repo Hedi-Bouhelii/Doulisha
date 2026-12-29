@@ -15,7 +15,7 @@ import {
   type MediaStorage,
 } from '@doulisha/storage';
 
-import { getServerEnv } from '@/env';
+import { getServerEnv, onlinePaymentsEnabled } from '@/env';
 
 /**
  * Secrets for the mock gateway and local uploads, derived from the auth secret
@@ -35,10 +35,12 @@ export function getServiceDeps(): ServiceDeps {
   deps = {
     transaction: (fn) => withTransaction(env.DATABASE_URL, fn),
     payments: {
-      mock: createMockProvider({
-        secret: derivedSecret('mock-payments'),
-        gatewayUrl: (input, providerRef) =>
-          `${appUrl}/${input.locale}/checkout/mock-pay?payment=${input.paymentId}&ref=${encodeURIComponent(providerRef)}&amount=${input.amountMillimes}&order=${input.orderReference}`,
+      ...(onlinePaymentsEnabled(env) && {
+        mock: createMockProvider({
+          secret: derivedSecret('mock-payments'),
+          gatewayUrl: (input, providerRef) =>
+            `${appUrl}/${input.locale}/checkout/mock-pay?payment=${input.paymentId}&ref=${encodeURIComponent(providerRef)}&amount=${input.amountMillimes}&order=${input.orderReference}`,
+        }),
       }),
       manual: manualProvider,
     },

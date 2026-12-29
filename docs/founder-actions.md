@@ -12,6 +12,18 @@ Things only the founder can do. Until then, each feature runs on a mock or stays
 | 4   | Choose an SMS provider for Tunisia                                                                    | Sign-in codes by phone (J1)                                   |
 | 5   | Test J1 to J7 on an Android phone and an iPhone                                                       | F-03                                                          |
 
+### Check the place counts once, after merging
+
+An expired waitlist offer could free a place on the wrong event (fixed on `develop`, 2026-12-29). This read-only query, in the Neon SQL editor on the `production` branch, lists events whose count is wrong. No rows means nothing to do; otherwise send the result to Claude before changing anything.
+
+```sql
+select e.id, e.title, e.capacity, e.places_taken,
+       coalesce(sum(b.places) filter (where b.status in ('held', 'offered', 'confirmed')), 0) as real_places
+from events e left join bookings b on b.event_id = e.id
+group by e.id
+having e.places_taken <> coalesce(sum(b.places) filter (where b.status in ('held', 'offered', 'confirmed')), 0);
+```
+
 ## Before inviting organizers
 
 | #   | Action                                                                                                                                        | Unblocks                                                |

@@ -482,7 +482,9 @@
     "rejectedBecause": "Votre reçu a été refusé : {reason}.",
     "qrAfterPayment": "Votre QR code apparaît ici dès que l’organisateur confirme votre paiement.",
     "expiredHint": "Cette réservation a expiré : le paiement n’est pas arrivé à temps. Vous pouvez réserver à nouveau s’il reste des places.",
-    "writeReference": "Indiquez votre référence {reference} dans le message du paiement, pour que l’organisateur le retrouve."
+    "writeReference": "Indiquez votre référence {reference} dans le message du paiement, pour que l’organisateur le retrouve.",
+    "confirmPlace": "Confirmer ma place",
+    "chooseMethod": "Comment allez-vous payer ?"
   },
   "Organizer": {
     "title": "Espace organisateur",

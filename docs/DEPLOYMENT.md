@@ -82,5 +82,5 @@ To undo, put the `dev` values back and redeploy. Do this before inviting any rea
 - Turborepo runs in strict mode: a variable reaches `next build` only if it is listed in the `env` of the `build` task in `turbo.json`. When you add a variable to `env.ts` and `.env.example`, add it there too, or the Vercel build fails with "Invalid environment variables".
 - **Files:** set the Cloudinary variables (above). The local disk provider does not survive serverless deployments (OPEN_QUESTIONS Q19, ADR 0026).
 - `NEXT_PUBLIC_APP_URL` must be the public origin: it builds share links, `sitemap.xml`, canonical URLs and share-image URLs.
-- The mock payment page (`/checkout/mock-pay`) returns 404 in production.
+- Payments are offline (decision D1). The simulated gateway (`/checkout/mock-pay` and its webhook) returns 404 unless `ONLINE_PAYMENTS_ENABLED=true`, and always in production.
 - Auth rate limiting turns on automatically in production (in-memory; a shared store is needed with several instances).

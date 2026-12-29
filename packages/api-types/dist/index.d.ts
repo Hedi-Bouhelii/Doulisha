@@ -15399,6 +15399,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 totalMillimes: number;
                 paidMillimes: number;
                 dueMillimes: number;
+                payNowMillimes: number;
                 balanceDueAt: Date | null;
                 holdExpiresAt: Date | null;
                 offerExpiresAt: Date | null;
@@ -15487,6 +15488,14 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 refundMillimes: number;
                 refundId: string | null;
             };
+            meta: object;
+        }>;
+        acceptOffer: _trpc_server.TRPCMutationProcedure<{
+            input: {
+                reference: string;
+                method: "d17" | "cash" | "bank_transfer" | null;
+            };
+            output: void;
             meta: object;
         }>;
         changeMethod: _trpc_server.TRPCMutationProcedure<{

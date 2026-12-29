@@ -482,7 +482,9 @@
     "rejectedBecause": "Your receipt was refused: {reason}.",
     "qrAfterPayment": "Your QR code appears here as soon as the organizer confirms your payment.",
     "expiredHint": "This reservation expired: the payment did not arrive before the deadline. You can book again if places are left.",
-    "writeReference": "Write your reference {reference} in the payment message, so the organizer can find it."
+    "writeReference": "Write your reference {reference} in the payment message, so the organizer can find it.",
+    "confirmPlace": "Confirm my place",
+    "chooseMethod": "How will you pay?"
   },
   "Organizer": {
     "title": "Organizer space",

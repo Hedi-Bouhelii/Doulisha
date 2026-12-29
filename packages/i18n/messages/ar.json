@@ -482,7 +482,9 @@
     "rejectedBecause": "رُفض وصلك: {reason}.",
     "qrAfterPayment": "يظهر رمز QR هنا بمجرد أن يؤكد المنظّم دفعك.",
     "expiredHint": "انتهت صلاحية هذا الحجز: لم يصل الدفع في الوقت المحدد. يمكنك الحجز من جديد إذا بقيت أماكن.",
-    "writeReference": "اكتب مرجعك {reference} في رسالة الدفع ليتعرّف عليه المنظّم."
+    "writeReference": "اكتب مرجعك {reference} في رسالة الدفع ليتعرّف عليه المنظّم.",
+    "confirmPlace": "أكّد مكاني",
+    "chooseMethod": "كيف ستدفع؟"
   },
   "Organizer": {
     "title": "فضاء المنظّم",

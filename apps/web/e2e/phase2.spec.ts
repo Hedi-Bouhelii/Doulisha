@@ -5,7 +5,7 @@ import { createPublishedHike, signInWithPhone } from './helpers';
 /**
  * Phase 2 acceptance (BUILD_PROMPT section 8), in the three languages:
  * an organizer creates a hike and publishes it, shares it, a guest books with
- * the mock payment, the organizer sees the payment and checks the guest in,
+ * D17, the organizer confirms the money received and checks the guest in,
  * and the guest's ticket shows its QR code.
  */
 
@@ -15,7 +15,7 @@ test.describe.configure({ mode: 'serial' });
 const ORGANIZER_PHONE = '22000001';
 
 for (const locale of ['fr', 'ar', 'en'] as const) {
-  test(`hike: create, publish, share, book with mock payment, check in (${locale})`, async ({
+  test(`hike: create, publish, share, book with D17, check in (${locale})`, async ({
     page,
     browser,
   }, testInfo) => {
@@ -41,7 +41,7 @@ for (const locale of ['fr', 'ar', 'en'] as const) {
     expect(image.status()).toBe(200);
     expect(image.headers()['content-type']).toBe('image/jpeg');
 
-    // --- A guest (no account) books from the WhatsApp link and pays -------------
+    // --- A guest (no account) books from the WhatsApp link, by D17 -------------
     const { viewport, userAgent, isMobile, hasTouch, deviceScaleFactor } = testInfo.project.use;
     const guestContext = await browser.newContext({
       viewport,
@@ -59,21 +59,28 @@ for (const locale of ['fr', 'ar', 'en'] as const) {
     await guest.locator('#name-0').fill(guestName);
     await guest.locator('#phone-0').fill('55123456');
     await guest.getByTestId('checkout-next-payment').click();
-    await guest.getByTestId('pay-method-online').click();
+    await guest.getByTestId('pay-method-d17').click();
+    // Payments are offline (docs/decisions.md D1).
+    await expect(guest.getByTestId('pay-method-online')).toHaveCount(0);
     await guest.getByTestId('confirm-booking').click();
-    await guest.getByTestId('mock-pay').click();
     await guest.waitForURL(new RegExp(`/${locale}/tickets/`));
+    await expect(guest.getByTestId('ticket-status')).toHaveAttribute('data-status', 'reserved');
+
+    // --- The organizer sees the booking and its source, and confirms the money ---
+    await page.goto(`/${locale}/organizer/events/${eventId}`);
+    const row = page.getByTestId('attendee-row').filter({ hasText: guestName });
+    await expect(row).toContainText('whatsapp');
+    await row.getByTestId('mark-paid').click();
+    await page.getByTestId('confirm-mark-paid').click();
+    await expect(row.getByTestId('attendee-payment')).toHaveAttribute('data-payment', 'paid');
+
+    // --- The guest's ticket is confirmed, with its QR code, then checked in ------
+    await guest.reload();
     await expect(guest.getByTestId('ticket-status')).toHaveAttribute('data-status', 'confirmed');
     const qr = guest.getByTestId('ticket-qr');
     await expect(qr.locator('svg')).toBeVisible();
     const ticketCode = (await qr.locator('figcaption').innerText()).trim();
     expect(ticketCode).toMatch(/^[A-Z0-9]{6,}$/);
-
-    // --- The organizer sees the paid booking and its source, then checks in ------
-    await page.goto(`/${locale}/organizer/events/${eventId}`);
-    const row = page.getByTestId('attendee-row').filter({ hasText: guestName });
-    await expect(row.getByTestId('attendee-payment')).toHaveAttribute('data-payment', 'paid');
-    await expect(row).toContainText('whatsapp');
 
     await page.getByTestId('open-check-in').click();
     await page.getByTestId('checkin-code').fill(ticketCode);
