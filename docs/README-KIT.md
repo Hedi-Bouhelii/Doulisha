@@ -11,6 +11,7 @@ docs/START-PROMPT.md             <- the first prompt to paste into Claude Code
 ```
 
 Then:
+
 1. Read `docs/decisions.md` and change any default you disagree with (it overrides the cahier).
 2. Create a `develop` branch if the repo does not have one, and make sure Vercel builds previews for it.
 3. Commit these files.
