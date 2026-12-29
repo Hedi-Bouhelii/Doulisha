@@ -279,6 +279,100 @@ export function PayOnlineButton({ reference, amount }: { reference: string; amou
 }
 
 /**
+ * Accepts a waitlist offer (PRT-04) or starts paying a balance (PAY-03)
+ * without online payment: one button per method, or one to confirm a free place.
+ */
+export function ChooseManualMethod({
+  reference,
+  purpose,
+  amount,
+  methods,
+}: {
+  reference: string;
+  purpose: 'offer' | 'balance';
+  amount: number;
+  methods: Method[];
+}) {
+  const t = useTranslations('Tickets');
+  const trpc = useTRPC();
+  const { run, error, busy } = useAction();
+  const accept = useMutation(trpc.booking.acceptOffer.mutationOptions());
+  const change = useMutation(trpc.booking.changeMethod.mutationOptions());
+  const manual = methods.filter((m): m is ManualMethod => m !== 'online');
+
+  if (amount === 0) {
+    return (
+      <div className="space-y-2">
+        <Button
+          type="button"
+          size="lg"
+          className="w-full sm:w-auto"
+          disabled={busy}
+          onClick={() => void run(() => accept.mutateAsync({ reference, method: null }))}
+          data-testid="accept-offer"
+        >
+          <Check aria-hidden="true" />
+          {t('confirmPlace')}
+        </Button>
+        <ErrorLine message={error} />
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-3">
+      <p className="text-sm font-medium">{t('chooseMethod')}</p>
+      {manual.map((method) => (
+        <MethodButton
+          key={method}
+          method={method}
+          disabled={busy}
+          onClick={() =>
+            void run(() =>
+              purpose === 'offer'
+                ? accept.mutateAsync({ reference, method })
+                : change.mutateAsync({ reference, method }),
+            )
+          }
+        />
+      ))}
+      <ErrorLine message={error} />
+    </div>
+  );
+}
+
+function MethodButton({
+  method,
+  disabled,
+  onClick,
+}: {
+  method: Method;
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  const tCheckout = useTranslations('Checkout');
+  const Icon = methodIcons[method];
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className="flex w-full items-start gap-3 rounded-2xl border border-border/80 bg-card p-4 text-start transition-colors hover:border-primary/35 hover:bg-primary-soft/25 focus-visible:ring-4 focus-visible:ring-ring/25 focus-visible:outline-none disabled:opacity-55"
+      data-testid={`choose-method-${method}`}
+    >
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+        <Icon className="size-5" aria-hidden="true" />
+      </span>
+      <span className="pt-0.5">
+        <span className="block font-medium">{tCheckout(`methods.${method}`)}</span>
+        <span className="block text-sm text-muted-foreground">
+          {tCheckout(`methodHints.${method}`)}
+        </span>
+      </span>
+    </button>
+  );
+}
+
+/**
  * "Pay differently": the other methods the event accepts, offered only when
  * the buyer asks. Online goes to the gateway; manual methods switch in place.
  */
@@ -292,7 +386,6 @@ export function PayDifferently({
   methods: Method[];
 }) {
   const t = useTranslations('Tickets');
-  const tCheckout = useTranslations('Checkout');
   const trpc = useTRPC();
   const [open, setOpen] = useState(false);
   const { run, error, busy } = useAction();
@@ -316,38 +409,24 @@ export function PayDifferently({
         <DialogTitle>{t('payDifferently')}</DialogTitle>
         <DialogDescription>{t('payDifferentlyHint')}</DialogDescription>
         <div className="space-y-3">
-          {others.map((method) => {
-            const Icon = methodIcons[method];
-            return (
-              <button
-                key={method}
-                type="button"
-                disabled={busy}
-                onClick={() =>
-                  void run(async () => {
-                    if (method === 'online') {
-                      const { redirectUrl } = await pay.mutateAsync({ reference });
-                      window.location.assign(redirectUrl);
-                    } else {
-                      await change.mutateAsync({ reference, method });
-                      setOpen(false);
-                    }
-                  }, method !== 'online')
-                }
-                className="flex w-full items-start gap-3 rounded-2xl border border-border/80 bg-card p-4 text-start transition-colors hover:border-primary/35 hover:bg-primary-soft/25 focus-visible:ring-4 focus-visible:ring-ring/25 focus-visible:outline-none disabled:opacity-55"
-              >
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                  <Icon className="size-5" aria-hidden="true" />
-                </span>
-                <span className="pt-0.5">
-                  <span className="block font-medium">{tCheckout(`methods.${method}`)}</span>
-                  <span className="block text-sm text-muted-foreground">
-                    {tCheckout(`methodHints.${method}`)}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
+          {others.map((method) => (
+            <MethodButton
+              key={method}
+              method={method}
+              disabled={busy}
+              onClick={() =>
+                void run(async () => {
+                  if (method === 'online') {
+                    const { redirectUrl } = await pay.mutateAsync({ reference });
+                    window.location.assign(redirectUrl);
+                  } else {
+                    await change.mutateAsync({ reference, method });
+                    setOpen(false);
+                  }
+                }, method !== 'online')
+              }
+            />
+          ))}
         </div>
         <ErrorLine message={error} />
       </DialogContent>

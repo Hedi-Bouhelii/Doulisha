@@ -3,10 +3,11 @@ import { MOCK_SIGNATURE_HEADER } from '@doulisha/payments';
 import { CreditCard } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
-import { getServerEnv } from '@/env';
+import { getServerEnv, onlinePaymentsEnabled } from '@/env';
 import { resolveLocale } from '@/i18n/locale';
 import { redirect } from '@/i18n/navigation';
 import { getMockPayments } from '@/server/deps';
@@ -15,6 +16,12 @@ export const metadata: Metadata = { robots: { index: false } };
 
 function one(value: string | string[] | undefined) {
   return (Array.isArray(value) ? value[0] : value) ?? '';
+}
+
+/** Reads the request first, so builds without secrets keep this page dynamic. */
+async function mockGatewayOpen() {
+  await headers();
+  return onlinePaymentsEnabled(getServerEnv());
 }
 
 /**
@@ -26,7 +33,7 @@ export default async function MockPayPage({
   params,
   searchParams,
 }: PageProps<'/[locale]/checkout/mock-pay'>) {
-  if (process.env.NODE_ENV === 'production') notFound();
+  if (!(await mockGatewayOpen())) notFound();
   const locale = await resolveLocale(params);
   const sp = await searchParams;
   const paymentId = one(sp.payment);

@@ -25,14 +25,20 @@ export function randomCode(length: number) {
 
 export type PaymentChoice = 'online' | 'd17' | 'bank_transfer' | 'cash';
 
-/** Payment methods a registration type accepts (PAY-02). */
-export function allowedPayments(registrationType: string): PaymentChoice[] {
+/** Whether a gateway is switched on. Off in production: payments are offline (docs/decisions.md D1). */
+export function onlineEnabled(deps: Pick<ServiceDeps, 'payments'>): boolean {
+  return deps.payments.mock !== undefined;
+}
+
+/** Payment methods a registration type accepts (PAY-01); `online` only when a gateway is switched on. */
+export function allowedPayments(registrationType: string, online: boolean): PaymentChoice[] {
+  const gateway: PaymentChoice[] = online ? ['online'] : [];
   switch (registrationType) {
     case 'paid':
     case 'deposit':
-      return ['online', 'd17', 'bank_transfer'];
+      return ['d17', 'bank_transfer', ...gateway];
     case 'pay_at_door':
-      return ['cash', 'online'];
+      return ['cash', ...gateway];
     default:
       return [];
   }
@@ -92,7 +98,9 @@ export async function createBooking(
     return { reference: existing.reference, status: summarizeStatus(existing.status) };
   }
 
-  const created = await deps.transaction((tx) => bookInTransaction(tx, actor, input, locale, now));
+  const created = await deps.transaction((tx) =>
+    bookInTransaction(tx, actor, input, locale, now, onlineEnabled(deps)),
+  );
 
   if (created.paymentToStart) {
     const redirectUrl = await startPayment(db, deps, {
@@ -120,6 +128,7 @@ async function bookInTransaction(
   input: CreateBookingInput,
   locale: Locale,
   now: Date,
+  gateway: boolean,
 ) {
   const stock = await lockEventStock(tx, input.eventId);
   if (!stock) throw new AppError('NOT_FOUND', 'errors.notFound');
@@ -173,7 +182,10 @@ async function bookInTransaction(
 
   const due = quote.dueNowMillimes;
   const payment = due > 0 ? input.payment : null;
-  if (due > 0 && (!payment || !allowedPayments(event.registrationType).includes(payment))) {
+  if (
+    due > 0 &&
+    (!payment || !allowedPayments(event.registrationType, gateway).includes(payment))
+  ) {
     throw new AppError('BAD_REQUEST', 'errors.paymentMethod');
   }
   if (quote.isDeposit && event.registrationType !== 'deposit') {
@@ -294,7 +306,7 @@ async function bookInTransaction(
 }
 
 /** Checkout data for an event page (tickets, questions, meeting points, methods). */
-export async function getCheckoutOptions(db: Executor, eventId: string) {
+export async function getCheckoutOptions(db: Executor, eventId: string, gateway: boolean) {
   const [event] = await db.select().from(schema.events).where(eq(schema.events.id, eventId));
   if (!event || event.visibility === 'private') throw new AppError('NOT_FOUND', 'errors.notFound');
   const [tickets, questions, points] = await Promise.all([
@@ -320,7 +332,7 @@ export async function getCheckoutOptions(db: Executor, eventId: string) {
     registrationType: event.registrationType,
     waitlistEnabled: event.waitlistEnabled,
     placesLeft: left,
-    payments: allowedPayments(event.registrationType),
+    payments: allowedPayments(event.registrationType, gateway),
     tickets: tickets.map((t) => ({
       id: t.id,
       kind: t.kind,
