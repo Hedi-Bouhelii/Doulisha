@@ -39,6 +39,9 @@ jobs:
 
       - name: Typecheck
         run: pnpm typecheck
+        env:
+          # `next typegen` loads next.config.ts, which checks secrets this job does not have.
+          SKIP_ENV_VALIDATION: '1'
 
       - name: Test
         run: pnpm test
