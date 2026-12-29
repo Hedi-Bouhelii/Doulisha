@@ -38,6 +38,7 @@ import { api } from '@/trpc/server';
 
 import {
   BookingActions,
+  ChooseManualMethod,
   ManualPaymentSteps,
   PayDifferently,
   PayOnlineButton,
@@ -414,7 +415,15 @@ function NextStepBody({
             {t('offerUntil', { time: formatEventDateTime(order.offerExpiresAt, locale) })}
           </p>
         ) : null}
-        <PayOnlineButton reference={order.reference} amount={order.dueMillimes} />
+        <ChooseManualMethod
+          reference={order.reference}
+          purpose="offer"
+          amount={order.dueMillimes}
+          methods={order.paymentMethods}
+        />
+        {order.paymentMethods.includes('online') && order.dueMillimes > 0 ? (
+          <PayOnlineButton reference={order.reference} amount={order.dueMillimes} />
+        ) : null}
       </>
     );
   }
@@ -446,7 +455,7 @@ function NextStepBody({
         <ManualPaymentSteps
           reference={order.reference}
           method={manual}
-          amount={order.dueMillimes}
+          amount={order.payNowMillimes}
           payTo={payTo}
           organizerName={order.organizer?.name ?? null}
           proofStatus={order.proofStatus as 'pending' | 'approved' | 'rejected' | null}
@@ -471,7 +480,9 @@ function NextStepBody({
             {t('holdUntil', { time: formatTime(order.holdExpiresAt, locale) })}
           </p>
         ) : null}
-        <PayOnlineButton reference={order.reference} amount={order.dueMillimes} />
+        {order.paymentMethods.includes('online') ? (
+          <PayOnlineButton reference={order.reference} amount={order.dueMillimes} />
+        ) : null}
       </>
     );
   }
@@ -482,6 +493,23 @@ function NextStepBody({
           <p className="text-sm">
             {t('balanceDue', { amount: due, date: formatDate(order.balanceDueAt, locale) })}
           </p>
+        ) : null}
+        {manual === 'd17' || manual === 'bank_transfer' ? (
+          <ManualPaymentSteps
+            reference={order.reference}
+            method={manual}
+            amount={order.payNowMillimes}
+            payTo={payTo}
+            organizerName={order.organizer?.name ?? null}
+            proofStatus={order.proofStatus as 'pending' | 'approved' | 'rejected' | null}
+          />
+        ) : manual === null ? (
+          <ChooseManualMethod
+            reference={order.reference}
+            purpose="balance"
+            amount={order.dueMillimes}
+            methods={order.paymentMethods}
+          />
         ) : null}
         {order.paymentMethods.includes('online') ? (
           <PayOnlineButton reference={order.reference} amount={order.dueMillimes} />

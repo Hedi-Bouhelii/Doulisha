@@ -14,7 +14,7 @@ import {
 import type { ServiceDeps } from '../deps';
 import { AppError } from '../errors';
 import type { Actor } from '../permissions';
-import { allowedPayments } from './booking';
+import { allowedPayments, onlineEnabled } from './booking';
 import { loadOwnMedia } from './media-refs';
 import { notifyBuyer } from './notices';
 import { lockEventStock, movePlaces, offerFreedPlaces, orderBookings } from './stock';
@@ -206,6 +206,7 @@ export async function payOnline(
   locale: Locale,
   now = new Date(),
 ): Promise<string> {
+  if (!onlineEnabled(deps)) throw new AppError('BAD_REQUEST', 'errors.paymentMethodNotAllowed');
   const order = await getOwnOrder(db, actor, reference);
   const created = await deps.transaction(async (tx) => {
     const [locked] = await tx
@@ -558,57 +559,147 @@ export async function cancelReservation(
 
 /**
  * The buyer switches between D17, transfer and cash before paying ("Pay
- * differently"). Only while a manual payment is pending and no receipt is
- * under review; online payment has its own path (`payOnline`). Cash confirms
- * the places (paid at the door); D17 and transfer reserve them with a deadline.
+ * differently"), or chooses how to pay the balance of a deposit (PAY-03).
+ * Refused while a receipt is under review; online payment has its own path
+ * (`payOnline`). Cash confirms the places (paid at the door); D17 and transfer
+ * reserve them with a deadline. Places already paid in part stay confirmed.
  */
 export async function changeManualMethod(
   db: Executor,
+  deps: ServiceDeps,
   actor: Actor | null,
   reference: string,
   method: 'cash' | 'bank_transfer' | 'd17',
   now = new Date(),
 ) {
-  const order = await getOwnOrder(db, actor, reference);
-  const [event] = await db
-    .select({ registrationType: schema.events.registrationType, startsAt: schema.events.startsAt })
-    .from(schema.events)
-    .where(eq(schema.events.id, order.eventId!));
-  if (!event || !allowedPayments(event.registrationType).includes(method)) {
-    throw new AppError('BAD_REQUEST', 'errors.paymentMethodNotAllowed');
-  }
-  const [payment] = await db
-    .select()
-    .from(schema.payments)
-    .where(
-      and(
-        eq(schema.payments.orderId, order.id),
-        eq(schema.payments.provider, 'manual'),
-        eq(schema.payments.status, 'pending'),
-      ),
-    )
-    .limit(1);
-  if (!payment) throw new AppError('BAD_REQUEST', 'errors.nothingToPay');
-  if (await pendingProofOf(db, order.id)) {
-    throw new AppError('BAD_REQUEST', 'errors.proofUnderReview');
-  }
-  const bookings = await db
-    .select()
-    .from(schema.bookings)
-    .where(eq(schema.bookings.orderId, order.id));
-  if (bookings.some((b) => b.status === 'held' && b.holdExpiresAt && b.holdExpiresAt <= now)) {
-    throw new AppError('BAD_REQUEST', 'errors.holdExpired');
-  }
-  await db.update(schema.payments).set({ method }).where(eq(schema.payments.id, payment.id));
-  if (method === 'cash') {
-    await db
+  const own = await getOwnOrder(db, actor, reference);
+  await deps.transaction(async (tx) => {
+    // Event first, then order: the lock order of every booking path.
+    const stock = await lockEventStock(tx, own.eventId!);
+    if (!stock) throw new AppError('NOT_FOUND', 'errors.notFound');
+    const { event } = stock;
+    const order = await lockOrder(tx, own.id);
+    if (!allowedPayments(event.registrationType, false).includes(method)) {
+      throw new AppError('BAD_REQUEST', 'errors.paymentMethodNotAllowed');
+    }
+    if (await pendingProofOf(tx, order.id)) {
+      throw new AppError('BAD_REQUEST', 'errors.proofUnderReview');
+    }
+    const [payment] = await tx
+      .select()
+      .from(schema.payments)
+      .where(
+        and(
+          eq(schema.payments.orderId, order.id),
+          eq(schema.payments.provider, 'manual'),
+          eq(schema.payments.status, 'pending'),
+        ),
+      )
+      .limit(1);
+    if (!payment) {
+      const due = order.totalMillimes - order.paidMillimes;
+      if (order.status !== 'partially_paid' || due <= 0) {
+        throw new AppError('BAD_REQUEST', 'errors.nothingToPay');
+      }
+      await tx
+        .insert(schema.payments)
+        .values({ orderId: order.id, provider: 'manual', method, amountMillimes: due });
+      return;
+    }
+    const bookings = await orderBookings(tx, order.id);
+    if (bookings.some((b) => b.status === 'held' && b.holdExpiresAt && b.holdExpiresAt <= now)) {
+      throw new AppError('BAD_REQUEST', 'errors.holdExpired');
+    }
+    await tx.update(schema.payments).set({ method }).where(eq(schema.payments.id, payment.id));
+    if (method === 'cash') {
+      await tx
+        .update(schema.bookings)
+        .set({ status: 'confirmed', holdExpiresAt: null })
+        .where(and(eq(schema.bookings.orderId, order.id), eq(schema.bookings.status, 'held')));
+    } else if (order.paidMillimes === 0) {
+      await tx
+        .update(schema.bookings)
+        .set({ status: 'held', holdExpiresAt: manualPaymentDeadline(now, event.startsAt) })
+        .where(and(eq(schema.bookings.orderId, order.id), eq(schema.bookings.status, 'confirmed')));
+    }
+  });
+}
+
+/**
+ * PRT-04: the buyer accepts a place freed for them on the waitlist, without
+ * online payment. Free places are confirmed at once; otherwise the chosen
+ * method works as it does at checkout: cash confirms the places, D17 and
+ * transfer reserve them until the organizer confirms the money (ADR 0018).
+ */
+export async function acceptOffer(
+  db: Executor,
+  deps: ServiceDeps,
+  actor: Actor | null,
+  reference: string,
+  method: 'cash' | 'bank_transfer' | 'd17' | null,
+  now = new Date(),
+) {
+  const own = await getOwnOrder(db, actor, reference);
+  await deps.transaction(async (tx) => {
+    const stock = await lockEventStock(tx, own.eventId!);
+    if (!stock) throw new AppError('NOT_FOUND', 'errors.notFound');
+    const { event } = stock;
+    const order = await lockOrder(tx, own.id);
+    const bookings = await orderBookings(tx, order.id);
+    const open =
+      bookings.length > 0 &&
+      event.startsAt > now &&
+      bookings.every(
+        (b) => b.status === 'offered' && b.offerExpiresAt !== null && b.offerExpiresAt > now,
+      );
+    if (!open) throw new AppError('BAD_REQUEST', 'errors.holdExpired');
+
+    const due = offerDue(order, bookings, stock.tickets);
+    if (due > 0 && (!method || !allowedPayments(event.registrationType, false).includes(method))) {
+      throw new AppError('BAD_REQUEST', 'errors.paymentMethodNotAllowed');
+    }
+    const confirmed = due === 0 || method === 'cash';
+    await tx
       .update(schema.bookings)
-      .set({ status: 'confirmed', holdExpiresAt: null })
-      .where(and(eq(schema.bookings.orderId, order.id), eq(schema.bookings.status, 'held')));
-  } else if (order.paidMillimes === 0) {
-    await db
-      .update(schema.bookings)
-      .set({ status: 'held', holdExpiresAt: manualPaymentDeadline(now, event.startsAt) })
-      .where(and(eq(schema.bookings.orderId, order.id), eq(schema.bookings.status, 'confirmed')));
-  }
+      .set({
+        status: confirmed ? 'confirmed' : 'held',
+        holdExpiresAt: confirmed ? null : manualPaymentDeadline(now, event.startsAt),
+        offerExpiresAt: null,
+      })
+      .where(eq(schema.bookings.orderId, order.id));
+    await tx
+      .update(schema.orders)
+      .set({ status: due === 0 ? 'paid' : 'awaiting_payment' })
+      .where(eq(schema.orders.id, order.id));
+    if (due > 0 && method) {
+      await tx
+        .insert(schema.payments)
+        .values({ orderId: order.id, provider: 'manual', method, amountMillimes: due });
+    }
+  });
+}
+
+/** What accepting an offer costs now: the deposit when the buyer chose one, else the full price. */
+function offerDue(
+  order: typeof schema.orders.$inferSelect,
+  bookings: (typeof schema.bookings.$inferSelect)[],
+  tickets: (typeof schema.ticketTypes.$inferSelect)[],
+): number {
+  const total = order.totalMillimes - order.paidMillimes;
+  if (!order.balanceDueAt) return total;
+  const deposit = bookings.reduce((sum, b) => {
+    const ticket = tickets.find((t) => t.id === b.ticketTypeId);
+    return sum + (ticket ? (ticket.depositMillimes ?? ticket.priceMillimes) * b.quantity : 0);
+  }, 0);
+  return Math.min(total, deposit);
+}
+
+async function lockOrder(tx: Tx, orderId: string) {
+  const [order] = await tx
+    .select()
+    .from(schema.orders)
+    .where(eq(schema.orders.id, orderId))
+    .for('update');
+  if (!order) throw new AppError('NOT_FOUND', 'errors.notFound');
+  return order;
 }

@@ -25,6 +25,8 @@ const schema = z
     EMAIL_PROVIDER: z.enum(['mock']).default('mock'),
     /** Online payments: the simulated gateway until Konnect/Flouci (Phase 6). */
     PAYMENT_PROVIDER: z.enum(['mock']).default('mock'),
+    /** Payments are offline (docs/decisions.md D1). `true` shows the simulated gateway, never in production. */
+    ONLINE_PAYMENTS_ENABLED: z.enum(['true', 'false']).default('false'),
     /**
      * Images and payment proofs (module MED, ADR 0026). Defaults to Cloudinary
      * when its keys are set, and to local disk otherwise (CI and E2E without keys).
@@ -74,6 +76,11 @@ const schema = z
   });
 
 export type ServerEnv = z.infer<typeof schema>;
+
+/** The simulated gateway is a development tool: a live site must never offer it. */
+export function onlinePaymentsEnabled(env: ServerEnv): boolean {
+  return env.ONLINE_PAYMENTS_ENABLED === 'true' && env.NODE_ENV !== 'production';
+}
 
 let cached: ServerEnv | undefined;
 

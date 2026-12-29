@@ -1,6 +1,7 @@
 import { handlePaymentEvent } from '@doulisha/api';
 import { InvalidWebhookError } from '@doulisha/payments';
 
+import { getServerEnv, onlinePaymentsEnabled } from '@/env';
 import { getMockPayments, getServiceDeps } from '@/server/deps';
 
 /**
@@ -8,6 +9,7 @@ import { getMockPayments, getServiceDeps } from '@/server/deps';
  * the body is trusted, and processing is idempotent, so replays are harmless.
  */
 export async function POST(request: Request) {
+  if (!onlinePaymentsEnabled(getServerEnv())) return new Response('Not found', { status: 404 });
   const body = await request.text();
   try {
     const event = await getMockPayments().parseWebhook(body, request.headers);

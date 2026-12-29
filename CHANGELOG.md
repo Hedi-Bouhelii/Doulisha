@@ -8,6 +8,17 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 - `pnpm db:seed` refuses production even with `--force`, refuses a hosted database when `NEON_BRANCH` is not set, and asks for `--force` before erasing accounts that are not demo data.
 
+### Fixed: an expired waitlist offer no longer frees places on another event (2026-12-29)
+
+- When a waitlist offer had expired, the next booking on any other event released it against that other event, which then showed one place too many and could be oversold. The release now stays within the event being booked.
+
+### Changed: payments are offline only (decision D1, 2026-12-29)
+
+- Checkout offers D17, bank transfer and cash. Online payment is refused by the server and hidden on screen; the simulated gateway needs `ONLINE_PAYMENTS_ENABLED=true` and never runs in production.
+- **Waitlist offers** are accepted without online payment (`booking.acceptOffer`): free and pay-at-the-door places are confirmed at once, D17 and transfer reserve the place until the organizer confirms the money. Offers on free events could not be accepted before.
+- **Deposits:** the ticket page asks for the deposit, not the full price, and the buyer can then pay the balance by D17 or transfer with a receipt.
+- CI typechecks without secrets again.
+
 ### Added: local database with Docker (2026-12-29)
 
 - `docker-compose.yml` runs Postgres 18 with PostGIS and a local Neon proxy, as an alternative to a Neon branch for development. `packages/db` uses the proxy only when the connection string's host is `db.localtest.me`.

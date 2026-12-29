@@ -1,6 +1,6 @@
 import type { Tx } from '@doulisha/db';
 import { schema } from '@doulisha/db';
-import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, lt, or } from 'drizzle-orm';
 
 import { statusAfterChange } from '../domain/availability';
 
@@ -75,8 +75,11 @@ export async function releaseExpired(tx: Tx, stock: LockedStock, now = new Date(
     .where(
       and(
         eq(schema.bookings.eventId, stock.event.id),
-        sql`(${schema.bookings.status} = 'held' and ${schema.bookings.holdExpiresAt} < ${now})
-          or (${schema.bookings.status} = 'offered' and ${schema.bookings.offerExpiresAt} < ${now})`,
+        // `or()` adds the brackets that keep this inside the event's own bookings.
+        or(
+          and(eq(schema.bookings.status, 'held'), lt(schema.bookings.holdExpiresAt, now)),
+          and(eq(schema.bookings.status, 'offered'), lt(schema.bookings.offerExpiresAt, now)),
+        ),
       ),
     );
   for (const booking of expired) {

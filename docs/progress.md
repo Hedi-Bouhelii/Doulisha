@@ -6,8 +6,8 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 
 | Task  | What                                                                        | Status |
 | ----- | --------------------------------------------------------------------------- | ------ |
-| P1-01 | CI green again: typecheck without secrets, formatting                       | todo   |
-| P1-02 | D1: switch online payment off, on the server and on screen                  | todo   |
+| P1-01 | CI green again: typecheck without secrets, formatting                       | done   |
+| P1-02 | D1: switch online payment off, on the server and on screen                  | done   |
 | P1-03 | F-01 + MED: T10 test, provider check script for T1 and T2, crop screen (T7) | todo   |
 | P1-04 | F-02: guard so demo data can never reach production                         | done   |
 | P1-05 | F-04: Sentry and PostHog helpers, no-op without keys                        | todo   |
@@ -37,3 +37,14 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 ### P1-04 Demo-data guard (done 2026-12-29)
 
 The seed erased any database when `NEON_BRANCH` was missing, and production with `--force`. Both are refused now (`packages/db/src/seed/guard.ts`). Unit tests, plus the command run against refused settings.
+
+### P1-01 CI green (done 2026-12-29)
+
+`next typegen` loads `next.config.ts`, which checks secrets the job does not have: the typecheck step now sets `SKIP_ENV_VALIDATION`. Tested by running every CI step in a clean checkout without `.env.local`.
+
+### P1-02 Offline payments (D1, done 2026-12-30)
+
+- Plan: one switch (`ONLINE_PAYMENTS_ENABLED`, off, ignored in production) that removes the gateway from the server; checkout and the ticket page follow what the server allows. Waitlist offers and deposit balances only worked through online payment, so both get an offline path.
+- Found on the way: an expired waitlist offer was released against whichever event was booked next, which could oversell that event. Fixed, with a test. Check for the founder in `founder-actions.md`.
+- Found on the way: the ticket page asked deposit buyers to send the full price. Fixed.
+- Tests: `offline-payment.int.test.ts` (offers, deposit then balance, gateway off); the `phase2.spec.ts` journey now pays by D17. Full end-to-end suite: 60 passed, 4 skipped (social sign-in needs keys), as before the change.
