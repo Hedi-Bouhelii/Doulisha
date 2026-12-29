@@ -1,0 +1,10 @@
+# Questions for the founder
+
+Work continues on the assumption until you answer. Earlier questions and decisions: [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).
+
+| #   | Question                                                                                                         | Assumption meanwhile                                         |
+| --- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| 1   | Images: v2.2 allows 15 MB, but you chose 10 MB on 8 October because of Cloudinary's free plan (Q30). Keep 10 MB? | Keep 10 MB                                                   |
+| 2   | "Friends" (SOC-02) is MVP in v2.2, but you postponed it on 29 September (Q27). Which one stands?                 | Postponed; nothing built in phase 1                          |
+| 3   | Which e-mail provider?                                                                                           | Resend, already planned in the architecture; easy to replace |
+| 4   | Map tiles for the Planner and the place picker: which provider?                                                  | Phase 1 picks a place from a list, without a map             |

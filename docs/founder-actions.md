@@ -1,0 +1,38 @@
+# Founder actions
+
+Things only the founder can do. Until then, each feature runs on a mock or stays off. Set keys in Vercel → Settings → Environment Variables, never in the repository.
+
+## Blocking the pilot
+
+| #   | Action                                                                                                | Unblocks                                                      |
+| --- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| 1   | Review `develop` on its Vercel preview, then merge it into `main`                                     | Every fix reaches the live site                               |
+| 2   | Buy the domain (F-08)                                                                                 | Sending e-mail, final links                                   |
+| 3   | Create an account with an e-mail provider, add its DNS records (SPF, DKIM) to the domain, set the key | Sign-in codes by e-mail, booking confirmations (J1, J3, F-05) |
+| 4   | Choose an SMS provider for Tunisia                                                                    | Sign-in codes by phone (J1)                                   |
+| 5   | Test J1 to J7 on an Android phone and an iPhone                                                       | F-03                                                          |
+
+## Before inviting organizers
+
+| #   | Action                                                                                                                                        | Unblocks                                                |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| 6   | Confirm the three Cloudinary keys and `CLOUDINARY_UPLOAD_FOLDER` are set for Production and Preview; share dev keys in the local `.env.local` | Media tests T1, T2, T10                                 |
+| 7   | Create a Sentry project and set its DSN                                                                                                       | Error tracking (F-04)                                   |
+| 8   | Create a PostHog project and set its key                                                                                                      | Funnels (F-04)                                          |
+| 9   | Create contact@ and support@ addresses                                                                                                        | Replaces the personal address in the legal pages (F-08) |
+| 10  | Have a lawyer review the Terms, the Privacy page and the organizer agreement (law 2004-63, INPDP declaration, travel-agency licence question) | F-09                                                    |
+| 11  | Have a native speaker read the Arabic texts                                                                                                   | Launch quality                                          |
+
+## For WhatsApp alerts
+
+| #   | Action                                                                                       | Unblocks |
+| --- | -------------------------------------------------------------------------------------------- | -------- |
+| 12  | Create and verify the Meta business account, register a number, submit the message templates | WAP-02   |
+
+## Optional
+
+| #   | Action                                                                                                   | Unblocks                                |
+| --- | -------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| 13  | Add `NEON_API_KEY`, `BETTER_AUTH_SECRET_CI` (secrets) and `NEON_PROJECT_ID` (variable) to GitHub Actions | Journey tests on every pull request     |
+| 14  | Protect `main` on GitHub: require a pull request and passing checks                                      | Stops a failing build from being merged |
+| 15  | Decide whether the repository should stay public: the specification and pricing are readable by anyone   | Confidentiality                         |
