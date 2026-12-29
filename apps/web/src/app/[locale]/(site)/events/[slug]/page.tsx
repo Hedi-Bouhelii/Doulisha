@@ -31,6 +31,7 @@ import { PriceTag } from '@/components/doulisha/price-tag';
 import { ReportButton } from '@/components/doulisha/safety';
 import { ShareBar } from '@/components/doulisha/share-bar';
 import { StickyCTA } from '@/components/doulisha/sticky-cta';
+import { TrackVisit } from '@/components/doulisha/track-visit';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Link } from '@/i18n/navigation';
@@ -148,6 +149,7 @@ export default async function EventPage({ params }: PageProps<'/[locale]/events/
 
   return (
     <article className="pb-28 lg:pb-16">
+      <TrackVisit name="link_opened" eventId={event.id} />
       {event.visibility === 'public' ? (
         <script
           type="application/ld+json"

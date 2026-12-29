@@ -14,6 +14,7 @@ import {
 import type { ServiceDeps } from '../deps';
 import { AppError } from '../errors';
 import type { Actor } from '../permissions';
+import { track } from './analytics';
 import { allowedPayments, onlineEnabled } from './booking';
 import { loadOwnMedia } from './media-refs';
 import { notifyBuyer } from './notices';
@@ -148,7 +149,12 @@ async function applySucceededPayment(
     paymentId: payment.id,
     description: `Payment ${order.reference}`,
   });
-  return order;
+  return {
+    buyerId: order.buyerId,
+    eventId: stock.event.id,
+    // Cash collected at the door pays for places that were confirmed already.
+    nowConfirmed: bookings.some((b) => b.status !== 'confirmed'),
+  };
 }
 
 /**
@@ -180,6 +186,12 @@ export async function handlePaymentEvent(deps: ServiceDeps, event: PaymentEvent,
     });
     return { applied: true as const, status: 'succeeded' as const };
   });
+}
+
+type Paid = Awaited<ReturnType<typeof applySucceededPayment>>;
+
+function trackPaid(deps: ServiceDeps, { buyerId, eventId, nowConfirmed }: Paid) {
+  if (nowConfirmed) track(deps, { name: 'booking_confirmed', by: { userId: buyerId }, eventId });
 }
 
 /** Loads an order the actor bought, by its reference. */
@@ -291,7 +303,7 @@ export async function recordManualPayment(
   now = new Date(),
   options: { transactionRef?: string | null; notifyDb?: Executor } = {},
 ) {
-  await deps.transaction(async (tx) => {
+  const paid = await deps.transaction(async (tx) => {
     const [order] = await tx.select().from(schema.orders).where(eq(schema.orders.id, orderId));
     if (!order) throw new AppError('NOT_FOUND', 'errors.notFound');
     const due = order.totalMillimes - order.paidMillimes;
@@ -318,11 +330,12 @@ export async function recordManualPayment(
         .values({ orderId: order.id, provider: 'manual', method, amountMillimes: due })
         .returning();
     }
-    await applySucceededPayment(tx, payment!, now, {
+    return applySucceededPayment(tx, payment!, now, {
       confirmedById,
       ...(options.transactionRef ? { providerRef: options.transactionRef } : {}),
     });
   });
+  trackPaid(deps, paid);
   if (options.notifyDb) {
     const [order] = await options.notifyDb
       .select({ paidMillimes: schema.orders.paidMillimes })
@@ -416,7 +429,7 @@ export async function reviewProof(
     | { approve: false; reason: RejectionReason; note?: string | null },
   now = new Date(),
 ) {
-  const orderId = await deps.transaction(async (tx) => {
+  const reviewed = await deps.transaction(async (tx) => {
     const [proof] = await tx
       .select()
       .from(schema.paymentProofs)
@@ -441,9 +454,10 @@ export async function reviewProof(
           : { rejectionReason: decision.reason, note: decision.note?.trim() || null }),
       })
       .where(eq(schema.paymentProofs.id, proof.id));
+    let paid: Paid | null = null;
     if (decision.approve) {
       if (payment.status === 'pending') {
-        await applySucceededPayment(tx, payment, now, {
+        paid = await applySucceededPayment(tx, payment, now, {
           confirmedById: reviewerId,
           ...(decision.transactionRef ? { providerRef: decision.transactionRef } : {}),
         });
@@ -460,9 +474,18 @@ export async function reviewProof(
         event ? manualPaymentDeadline(now, event.startsAt, RESUBMIT_HOURS) : null,
       );
     }
-    return payment.orderId;
+    return { orderId: payment.orderId, paid };
   });
-  if (!orderId) return;
+  if (!reviewed) return;
+  const { orderId, paid } = reviewed;
+  if (paid) {
+    track(deps, {
+      name: 'proof_validated',
+      by: { userId: paid.buyerId },
+      eventId: paid.eventId,
+    });
+    trackPaid(deps, paid);
+  }
   if (decision.approve) {
     const [order] = await db
       .select({ paidMillimes: schema.orders.paidMillimes })
@@ -640,7 +663,7 @@ export async function acceptOffer(
   now = new Date(),
 ) {
   const own = await getOwnOrder(db, actor, reference);
-  await deps.transaction(async (tx) => {
+  const accepted = await deps.transaction(async (tx) => {
     const stock = await lockEventStock(tx, own.eventId!);
     if (!stock) throw new AppError('NOT_FOUND', 'errors.notFound');
     const { event } = stock;
@@ -676,7 +699,9 @@ export async function acceptOffer(
         .insert(schema.payments)
         .values({ orderId: order.id, provider: 'manual', method, amountMillimes: due });
     }
+    return { buyerId: order.buyerId, eventId: event.id, nowConfirmed: confirmed };
   });
+  trackPaid(deps, accepted);
 }
 
 /** What accepting an offer costs now: the deposit when the buyer chose one, else the full price. */

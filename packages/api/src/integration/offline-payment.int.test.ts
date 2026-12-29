@@ -11,7 +11,7 @@ import { loadRootEnv, requireEnv } from '@doulisha/db/load-env';
 import { and, eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import type { BuyerNotice, ServiceDeps } from '../deps';
+import type { BuyerNotice, ServiceDeps, TrackedEvent } from '../deps';
 import { AppError } from '../errors';
 import type { Actor } from '../permissions';
 import { createBooking } from '../services/booking';
@@ -34,6 +34,7 @@ const url = requireEnv('DATABASE_URL');
 const db = createHttpDb(url);
 
 const notices: BuyerNotice[] = [];
+const tracked: TrackedEvent[] = [];
 const deps: ServiceDeps = {
   transaction: (fn) => withTransaction(url, fn),
   payments: {},
@@ -44,6 +45,7 @@ const deps: ServiceDeps = {
     publicUrl: (k) => k,
   },
   appUrl: 'http://localhost:3000',
+  track: (event) => tracked.push(event),
   notify: (notice) => {
     notices.push(notice);
     return Promise.resolve();
@@ -294,7 +296,8 @@ describe('waitlist offers without online payment (PRT-04)', () => {
 
 describe('deposit, then balance (PAY-03)', () => {
   it('asks for the deposit first, then the balance, and keeps the ticket valid', async () => {
-    const { reference } = await book(await createEvent('deposit', 100_000, 30_000), 'd17', true);
+    const event = await createEvent('deposit', 100_000, 30_000);
+    const { reference } = await book(event, 'd17', true);
     expect((await getMyOrder(db, buyer, reference)).payNowMillimes).toBe(30_000);
     await reviewProof(deps, db, organizerId, await sendReceipt(reference, 'deposit'), {
       approve: true,
@@ -320,6 +323,13 @@ describe('deposit, then balance (PAY-03)', () => {
     });
     order = await getMyOrder(db, buyer, reference);
     expect(order).toMatchObject({ orderStatus: 'paid', dueMillimes: 0 });
+    // F-04: one confirmation for the booking, one step per receipt, no personal data.
+    expect(tracked.filter((e) => e.eventId === event.eventId).map((e) => e.name)).toEqual([
+      null,
+      'proof_validated',
+      'booking_confirmed',
+      'proof_validated',
+    ]);
     await expect(changeManualMethod(db, deps, buyer, reference, 'd17')).rejects.toMatchObject({
       messageKey: 'errors.nothingToPay',
     });

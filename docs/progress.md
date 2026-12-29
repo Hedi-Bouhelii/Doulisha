@@ -10,7 +10,7 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | P1-02 | D1: switch online payment off, on the server and on screen                  | done   |
 | P1-03 | F-01 + MED: T10 test, provider check script for T1 and T2, crop screen (T7) | done   |
 | P1-04 | F-02: guard so demo data can never reach production                         | done   |
-| P1-05 | F-04: Sentry and PostHog helpers, no-op without keys                        | todo   |
+| P1-05 | F-04: Sentry and PostHog helpers, no-op without keys                        | done   |
 | P1-06 | F-05: real e-mail provider, all booking messages, scheduled jobs            | todo   |
 | P1-07 | F-06: share previews for events, invitations and organizers                 | todo   |
 | P1-08 | J1: hide sign-in methods that cannot deliver a code                         | todo   |
@@ -55,3 +55,8 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - Found on the way: an expired waitlist offer was released against whichever event was booked next, which could oversell that event. Fixed, with a test. Check for the founder in `founder-actions.md`.
 - Found on the way: the ticket page asked deposit buyers to send the full price. Fixed.
 - Tests: `offline-payment.int.test.ts` (offers, deposit then balance, gateway off); the `phase2.spec.ts` journey now pays by D17. Full end-to-end suite: 60 passed, 4 skipped (social sign-in needs keys), as before the change.
+
+### P1-05 Errors and statistics (done 2026-12-30)
+
+- New dependency: `@sentry/nextjs`, loaded only when its address is set. PostHog needs none (one HTTP call from the server).
+- Tested by pointing the app at a receiver on this computer, causing a database-style error with planted names, phone and tokens, and running the booking journey: every funnel step arrived and none of the planted data did.

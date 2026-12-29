@@ -7,12 +7,14 @@ import { useEffect } from 'react';
 import { EmptyState } from '@/components/doulisha/empty-state';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
+import { reportError } from '@/lib/report-error';
 
 /** Error boundary for every page: friendly message, a retry and a way home. */
 export default function ErrorPage({ error, reset }: { error: Error; reset: () => void }) {
   const t = useTranslations('States');
   useEffect(() => {
     console.error(error);
+    void reportError(error);
   }, [error]);
   return (
     <main id="main" className="mx-auto flex w-full max-w-xl flex-1 items-center px-4 py-16">

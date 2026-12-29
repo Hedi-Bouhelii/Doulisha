@@ -17,6 +17,8 @@ import {
 
 import { getServerEnv, onlinePaymentsEnabled } from '@/env';
 
+import { createTracker } from './analytics';
+
 /**
  * Secrets for the mock gateway and local uploads, derived from the auth secret
  * so local setup needs no extra variables. Real providers get their own keys.
@@ -48,6 +50,7 @@ export function getServiceDeps(): ServiceDeps {
     media: mediaStorage(env),
     appUrl,
     notify: (notice) => sendBuyerNotice(notice, appUrl),
+    track: createTracker(env),
   };
   return deps;
 }

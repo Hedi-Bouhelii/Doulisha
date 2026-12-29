@@ -12,6 +12,7 @@ import { PricingError, quoteOrder } from '../domain/pricing';
 import type { ServiceDeps } from '../deps';
 import { AppError } from '../errors';
 import type { Actor } from '../permissions';
+import { track } from './analytics';
 import { startPayment } from './payments';
 import { HOLD_MINUTES, lockEventStock, releaseExpired, movePlaces } from './stock';
 
@@ -89,6 +90,7 @@ export async function createBooking(
   input: CreateBookingInput,
   locale: Locale,
   now = new Date(),
+  visit: string | null = null,
 ): Promise<BookingResult> {
   if (!actor) throw new AppError('UNAUTHORIZED', 'errors.signInRequired');
 
@@ -111,6 +113,12 @@ export async function createBooking(
     });
     return { reference: created.reference, status: 'awaiting_payment', redirectUrl };
   }
+  track(deps, {
+    name: created.status === 'confirmed' ? 'booking_confirmed' : null,
+    by: { userId: actor.userId },
+    eventId: input.eventId,
+    ...(visit ? { visit } : {}),
+  });
   return { reference: created.reference, status: created.status };
 }
 
