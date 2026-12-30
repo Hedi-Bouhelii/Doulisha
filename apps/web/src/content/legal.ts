@@ -60,6 +60,8 @@ const fr: Record<LegalKind, LegalDocument> = {
         heading: 'Qui voit quoi',
         items: [
           'L’organisateur d’un événement voit les informations des participants de cet événement : noms, contacts, réponses, paiements et reçus.',
+          'Les personnes qu’il désigne pour l’aider à l’entrée voient les noms, téléphones et billets de cet événement, jusqu’au lendemain.',
+          'Si vous cochez la case prévue à la réservation, il peut vous inviter à ses prochains événements : une fois par semaine au plus. Vous arrêtez quand vous voulez, par le lien de l’e-mail ou dans « Mon compte ».',
           'Les événements privés ne sont jamais listés ni indexés par les moteurs de recherche ; leur liste d’invités n’est visible que par les hôtes et les invités.',
           'Le profil public d’un organisateur est visible par tous.',
         ],
@@ -120,7 +122,7 @@ const fr: Record<LegalKind, LegalDocument> = {
         items: [
           'L’organisateur est seul responsable de son événement : exactitude des informations, sécurité, autorisations, déroulement et remboursements selon la politique d’annulation affichée sur l’événement.',
           'Les paiements par D17, virement ou espèces sont versés directement à l’organisateur. Doulisha ne reçoit pas et ne garde pas cet argent.',
-          'L’organisateur n’utilise les données des participants que pour son événement. Il ne les revend pas, ne les publie pas et respecte la loi organique n° 2004-63 sur la protection des données personnelles.',
+          'L’organisateur n’utilise les données des participants que pour son événement et, s’ils l’ont accepté, pour les inviter aux suivants. Il ne les revend pas, ne les publie pas et respecte la loi organique n° 2004-63 sur la protection des données personnelles.',
           'Les remboursements sont dus et versés par l’organisateur, qui a reçu l’argent, selon la politique d’annulation affichée. S’il annule l’événement, il rembourse tout.',
           'Avant de publier son premier événement, l’organisateur accepte l’accord organisateur.',
         ],
@@ -274,6 +276,8 @@ const en: Record<LegalKind, LegalDocument> = {
         heading: 'Who sees what',
         items: [
           'The organizer of an event sees the details of that event’s attendees: names, contacts, answers, payments and receipts.',
+          'People they choose to help at the door see the names, phones and tickets of that event, until the next day.',
+          'If you tick the box when booking, they may invite you to their next events, once a week at most. You can stop at any time, with the link in the e-mail or in “My account”.',
           'Private events are never listed or indexed by search engines; their guest list is visible only to hosts and guests.',
           'An organizer’s public profile is visible to everyone.',
         ],
@@ -334,7 +338,7 @@ const en: Record<LegalKind, LegalDocument> = {
         items: [
           'The organizer alone is responsible for their event: accurate information, safety, permits, how it runs, and refunds under the cancellation policy shown on the event.',
           'Payments by D17, transfer or cash go directly to the organizer. Doulisha does not receive or hold that money.',
-          'Organizers use attendees’ data only for their event. They do not sell or publish it, and they respect organic law 2004-63 on personal data.',
+          'Organizers use attendees’ data only for their event and, if attendees agreed, to invite them to the next ones. They do not sell or publish it, and they respect organic law 2004-63 on personal data.',
           'Refunds are owed and paid by the organizer, who received the money, under the cancellation policy shown. If they cancel the event, they refund everything.',
           'Before publishing a first event, organizers accept the organizer agreement.',
         ],
@@ -487,6 +491,8 @@ const ar: Record<LegalKind, LegalDocument> = {
         heading: 'من يرى ماذا',
         items: [
           'يرى منظّم الفعالية بيانات المشاركين في فعاليته: الأسماء، وسائل الاتصال، الإجابات، المدفوعات والوصولات.',
+          'من يختارهم للمساعدة عند الدخول يرون أسماء المشاركين في هذه الفعالية وهواتفهم وتذاكرهم، إلى اليوم الموالي.',
+          'إذا وضعت علامة في الخانة المخصّصة عند الحجز، يمكنه دعوتك إلى فعالياته القادمة، مرة في الأسبوع على الأكثر. يمكنك إيقاف ذلك متى شئت، من رابط الرسالة أو من «حسابي».',
           'الفعاليات الخاصة لا تُعرض ولا تفهرسها محركات البحث أبدًا، وقائمة مدعوّيها لا يراها إلا المضيفون والمدعوون.',
           'الملف العام للمنظّم ظاهر للجميع.',
         ],
@@ -545,7 +551,7 @@ const ar: Record<LegalKind, LegalDocument> = {
         items: [
           'المنظّم وحده مسؤول عن فعاليته: صحة المعلومات، السلامة، التراخيص، سير الفعالية، والاسترداد حسب سياسة الإلغاء المعروضة في الفعالية.',
           'المدفوعات عبر D17 أو التحويل أو نقدًا تذهب مباشرة إلى المنظّم. دوليشة لا تستلم هذا المال ولا تحتفظ به.',
-          'لا يستعمل المنظّم بيانات المشاركين إلا لفعاليته.',
+          'لا يستعمل المنظّم بيانات المشاركين إلا لفعاليته، ولدعوتهم إلى الفعاليات القادمة إذا وافقوا.',
           'يلتزم المنظّم بالقانون الأساسي عدد 63 لسنة 2004 المتعلّق بحماية المعطيات الشخصية: لا يبيع بيانات المشاركين ولا ينشرها.',
           'الاسترداد واجب على المنظّم، الذي استلم المال، حسب سياسة الإلغاء المعروضة. وإذا ألغى الفعالية يعيد المبلغ كاملًا.',
           'قبل نشر أول فعالية، يوافق المنظّم على اتفاقية المنظّم.',

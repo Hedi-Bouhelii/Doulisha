@@ -2,6 +2,7 @@ import {
   broadcastSchema,
   manualAttendeeSchema,
   organizerProfileInputSchema,
+  tripInviteSchema,
 } from '@doulisha/validators';
 import { z } from 'zod';
 
@@ -23,6 +24,7 @@ import {
   removePhoto,
   updateProfile,
 } from '../services/organizers';
+import { inviteAudience, invitableTrips, inviteToTrip, pastPeople } from '../services/past-people';
 import { requestVerification } from '../services/verification';
 import { paymentsInbox, receiptsToVerify } from '../services/payment-review';
 import {
@@ -226,6 +228,22 @@ export const organizerRouter = router({
   broadcasts: protectedProcedure
     .input(eventId)
     .query(({ ctx, input }) => listBroadcasts(ctx.db, ctx.actor, input.eventId)),
+
+  /** PRT-06: people who came before, one line each. */
+  pastPeople: protectedProcedure.query(({ ctx }) => pastPeople(ctx.db, ctx.actor)),
+
+  /** Trips to come that they can be invited to. */
+  invitableTrips: protectedProcedure.query(({ ctx }) => invitableTrips(ctx.db, ctx.actor)),
+
+  /** Who an invitation to this trip would reach. */
+  inviteAudience: protectedProcedure
+    .input(eventId)
+    .query(({ ctx, input }) => inviteAudience(ctx.db, ctx.deps, ctx.actor, input.eventId)),
+
+  /** Invites past participants who agreed to be contacted. */
+  inviteToTrip: protectedProcedure
+    .input(tripInviteSchema)
+    .mutation(({ ctx, input }) => inviteToTrip(ctx.db, ctx.deps, ctx.actor, input)),
 
   /** Tells participants about a new date or place (F-05). Does nothing when they already know. */
   announceChange: protectedProcedure

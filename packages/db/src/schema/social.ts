@@ -30,7 +30,7 @@ import {
   storageBucket,
 } from './enums';
 import { events } from './events';
-import { users } from './identity';
+import { organizerProfiles, users } from './identity';
 
 /** SOC-02 mutual friendship: one row per pair, in either direction. */
 export const friendships = pgTable(
@@ -88,6 +88,39 @@ export const followNotices = pgTable(
     createdAt: createdAt(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.eventId] }), index().on(t.eventId)],
+);
+
+/**
+ * PRT-06: people who said yes, when booking, to hear about an organizer's next
+ * trips. No row means no; saying stop deletes it.
+ */
+export const organizerContacts = pgTable(
+  'organizer_contacts',
+  {
+    organizerProfileId: uuid()
+      .notNull()
+      .references(() => organizerProfiles.id, { onDelete: 'cascade' }),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.organizerProfileId, t.userId] }), index().on(t.userId)],
+);
+
+/** PRT-06: invitations sent by e-mail, so a person gets one per trip and one a week per organizer. */
+export const tripInvites = pgTable(
+  'trip_invites',
+  {
+    eventId: uuid()
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.eventId, t.userId] }), index().on(t.userId)],
 );
 
 /** SOC-04 event wall posts (and feed posts when `eventId` is null). */

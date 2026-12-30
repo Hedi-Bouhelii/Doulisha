@@ -27,6 +27,7 @@ export default async function OrganizerLayout({
   }
   const t = await getTranslations('Organizer');
   const tPayments = await getTranslations('Payments');
+  const tPast = await getTranslations('PastPeople');
   const toVerify = await (await api()).organizer.receiptsToVerify();
   return (
     <div className="flex flex-1 flex-col">
@@ -44,6 +45,7 @@ export default async function OrganizerLayout({
             links={[
               { href: '/organizer', label: t('dashboard') },
               { href: '/organizer/payments', label: tPayments('title'), badge: toVerify },
+              { href: '/organizer/people', label: tPast('title') },
               { href: '/organizer/events/new', label: t('createEvent') },
               { href: '/organizer/profile', label: t('profile') },
               { href: '/host', label: t('hostPrivate') },

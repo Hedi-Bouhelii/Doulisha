@@ -20,12 +20,16 @@ export default async function UnsubscribePage({
   searchParams,
 }: PageProps<'/[locale]/unsubscribe'>) {
   const locale = await resolveLocale(params);
-  const { u, k, done } = await searchParams;
+  const { u, k, o, done } = await searchParams;
   const t = await getTranslations('FollowNews');
+  const tPast = await getTranslations('PastPeople');
   const query = new URLSearchParams({
     u: typeof u === 'string' ? u : '',
     k: typeof k === 'string' ? k : '',
+    ...(typeof o === 'string' ? { o } : {}),
   });
+  const link = readUnsubscribe(query, derivedSecret('unsubscribe'));
+  const about = link?.organizerId || done === 'organizer' ? tPast : t;
   const account = (
     <Button asChild variant="outline">
       <Link href="/account">{t('account')}</Link>
@@ -33,22 +37,22 @@ export default async function UnsubscribePage({
   );
   return (
     <div className="mx-auto w-full max-w-xl px-4 py-16">
-      {done === '1' ? (
+      {done === '1' || done === 'organizer' ? (
         <EmptyState
           icon={CheckCircle2}
-          title={t('stopped')}
-          hint={t('stoppedHint')}
+          title={about('stopped')}
+          hint={about('stoppedHint')}
           action={account}
         />
-      ) : readUnsubscribe(query, derivedSecret('unsubscribe')) ? (
+      ) : link ? (
         <EmptyState
           icon={BellOff}
-          title={t('stopTitle')}
-          hint={t('stopHint')}
+          title={about('stopTitle')}
+          hint={about('stopHint')}
           action={
             <form method="post" action={`/api/unsubscribe?${query.toString()}&page=${locale}`}>
               <Button type="submit" data-testid="unsubscribe">
-                {t('stop')}
+                {link.organizerId ? tPast('mailStop') : t('stop')}
               </Button>
             </form>
           }

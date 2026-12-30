@@ -12,6 +12,7 @@ import {
 import { getPrivacy, updatePrivacy } from '../services/members';
 import { ensureProfileFromAccount } from '../services/organizers';
 import { newsEmailsOn, setNewsEmails } from '../services/follow-news';
+import { contactingOrganizers, stopContact } from '../services/past-people';
 import { protectedProcedure, router } from '../trpc';
 
 /** Account setup and sign-in methods (ACC-01, ACC-05, ADR 0016, ADR 0019). */
@@ -71,6 +72,15 @@ export const accountRouter = router({
   setNewsEmails: protectedProcedure
     .input(z.object({ enabled: z.boolean() }))
     .mutation(({ ctx, input }) => setNewsEmails(ctx.db, ctx.actor.userId, input.enabled)),
+
+  /** PRT-06: organizers the member lets write to them. */
+  contactingOrganizers: protectedProcedure.query(({ ctx }) =>
+    contactingOrganizers(ctx.db, ctx.actor),
+  ),
+
+  stopContact: protectedProcedure
+    .input(z.object({ organizerProfileId: z.uuid() }))
+    .mutation(({ ctx, input }) => stopContact(ctx.db, ctx.actor.userId, input.organizerProfileId)),
 
   /** "Become an organizer" from an existing account: a prefilled profile. */
   becomeOrganizer: protectedProcedure.mutation(async ({ ctx }) => {

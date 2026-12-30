@@ -28,6 +28,7 @@ import { useMemo, useState } from 'react';
 
 import { NativeSelect } from '@/components/doulisha/form-field';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { MediaImage } from '@/components/doulisha/media-image';
@@ -86,6 +87,7 @@ export function CheckoutFlow({
 }) {
   const t = useTranslations('Checkout');
   const tEvent = useTranslations('Event');
+  const tPast = useTranslations('PastPeople');
   const locale = useLocale() as Locale;
   const router = useRouter();
   const trpc = useTRPC();
@@ -100,6 +102,8 @@ export function CheckoutFlow({
   const [meetingPointId, setMeetingPointId] = useState<string>(options.meetingPoints[0]?.id ?? '');
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [payment, setPayment] = useState<PaymentChoice | null>(options.payments[0] ?? null);
+  /** Never ticked for them: it is their choice (PRT-06). */
+  const [contactOk, setContactOk] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const idempotencyKey = useMemo(() => crypto.randomUUID(), []);
@@ -198,6 +202,7 @@ export function CheckoutFlow({
         meetingPointId: meetingPointId || null,
         payment: choosesPayment ? payment : null,
         payDeposit: payDeposit && canDeposit,
+        contactOk,
         idempotencyKey,
         utm: readUtm(),
       });
@@ -543,6 +548,26 @@ export function CheckoutFlow({
                     </div>
                   </div>
                   <p className="text-xs text-muted-foreground">{t('contactHint')}</p>
+                  {options.organizerName ? (
+                    <div className="flex gap-3 border-t border-border/70 pt-3">
+                      <Checkbox
+                        id="contact-ok"
+                        checked={contactOk}
+                        onCheckedChange={(checked) => setContactOk(checked === true)}
+                        aria-describedby="contact-ok-hint"
+                        className="mt-0.5"
+                        data-testid="contact-ok"
+                      />
+                      <div>
+                        <Label htmlFor="contact-ok" className="leading-snug font-medium">
+                          {tPast('consent', { organizer: `\u2068${options.organizerName}\u2069` })}
+                        </Label>
+                        <p id="contact-ok-hint" className="mt-1 text-xs text-muted-foreground">
+                          {tPast('consentHint')}
+                        </p>
+                      </div>
+                    </div>
+                  ) : null}
                 </fieldset>
               ) : null}
 

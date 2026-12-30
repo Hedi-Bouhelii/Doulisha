@@ -17,7 +17,7 @@ import {
 import { getServerEnv, onlinePaymentsEnabled } from '@/env';
 
 import { createTracker } from './analytics';
-import { getSenders, sendBuyerNotice, sendFollowNews } from './messages';
+import { getSenders, sendBuyerNotice, sendFollowNews, sendTripInvite } from './messages';
 import { unsubscribeQuery } from './unsubscribe';
 import { whatsappDeps } from './whatsapp';
 
@@ -65,6 +65,12 @@ export function getServiceDeps(): ServiceDeps {
   if (delivers.email) {
     deps.sendNews = (news) =>
       sendFollowNews(news, appUrl, unsubscribeQuery(news.userId, derivedSecret('unsubscribe')));
+    deps.sendInvite = (invite) =>
+      sendTripInvite(
+        invite,
+        appUrl,
+        unsubscribeQuery(invite.userId, derivedSecret('unsubscribe'), invite.organizer.id),
+      );
   }
   return deps;
 }

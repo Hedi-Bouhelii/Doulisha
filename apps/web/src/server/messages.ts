@@ -1,6 +1,6 @@
 import 'server-only';
 
-import type { BuyerNotice, FollowNews } from '@doulisha/api';
+import type { BuyerNotice, FollowNews, TripInvite } from '@doulisha/api';
 import { cityName, formatEventDateTime, formatPrice, getDirection } from '@doulisha/i18n';
 import {
   createMissingSender,
@@ -159,6 +159,41 @@ export async function sendFollowNews(news: FollowNews, appUrl: string, stopQuery
       links,
       button: feed,
       footer: { text: t('why'), ...stop },
+    }),
+    unsubscribeUrl: `${appUrl}/api/unsubscribe?${stopQuery}`,
+  });
+}
+
+/** PRT-06: an organizer invites someone who came before and agreed, with a link that stops them. */
+export async function sendTripInvite(invite: TripInvite, appUrl: string, stopQuery: string) {
+  const { locale, trip, note } = invite;
+  const t = await getTranslations({ locale, namespace: 'PastPeople' });
+  // Names in Latin letters keep their order inside Arabic; subjects stay plain.
+  const organizer =
+    getDirection(locale) === 'rtl' ? `\u2068${invite.organizer.name}\u2069` : invite.organizer.name;
+  const subject = t('mailSubject', { organizer: invite.organizer.name, title: trip.title });
+  const intro = t('mailIntro', { organizer });
+  const url = `${appUrl}/${locale}/events/${trip.slug}`;
+  const detail = [formatEventDateTime(trip.startsAt, locale), cityName(trip.city, locale)]
+    .filter(Boolean)
+    .join(' · ');
+  const why = t('mailWhy', { organizer });
+  const stop = { label: t('mailStop'), url: `${appUrl}/${locale}/unsubscribe?${stopQuery}` };
+  const words = note ? `${intro}\n\n« ${note} »` : intro;
+  await getSenders().email.send({
+    to: invite.to,
+    subject,
+    text: [words, `${trip.title}\n${detail}\n${url}`, `${why}\n${stop.label}: ${stop.url}`].join(
+      '\n\n',
+    ),
+    html: renderEmailHtml({
+      locale,
+      dir: getDirection(locale),
+      title: subject,
+      text: words,
+      links: [{ label: trip.title, detail, url }],
+      button: { label: t('mailOpen'), url },
+      footer: { text: why, ...stop },
     }),
     unsubscribeUrl: `${appUrl}/api/unsubscribe?${stopQuery}`,
   });
