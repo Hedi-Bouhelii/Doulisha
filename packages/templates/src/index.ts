@@ -8,6 +8,7 @@ export * from './definitions';
 export * from './details-schema';
 export * from './planner';
 export * from './planner-answers';
+export * from './planner-funnel';
 export * from './question-bank';
 export * from './sentence';
 export type * from './types';

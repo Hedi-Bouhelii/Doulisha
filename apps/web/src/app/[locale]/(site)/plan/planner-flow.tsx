@@ -30,6 +30,7 @@ import { PlannerResults } from './planner-results';
 import { SentenceForm } from './sentence-form';
 import { goTo, StepLink } from './step-link';
 import { usePlanActions } from './use-plan-actions';
+import { useCountedSteps } from './use-planner-count';
 import { WhereStep, type Position } from './where-step';
 
 /** Kept while the tab is open, so coming back to the results does not ask again. Never stored or sent elsewhere. */
@@ -57,6 +58,7 @@ export function PlannerFlow({
   const step = plannerStep(answers, bank);
   const back = stepBack(answers, bank);
   const actions = usePlanActions(isMember, answers);
+  useCountedSteps(answers, bank);
 
   // A new step is announced: the focus moves to its title.
   const title = useRef<HTMLHeadingElement>(null);

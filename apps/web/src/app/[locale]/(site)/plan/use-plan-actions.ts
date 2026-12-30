@@ -10,6 +10,8 @@ import { useRouter } from '@/i18n/navigation';
 import { useErrorMessage } from '@/lib/errors';
 import { useTRPC } from '@/trpc/client';
 
+import { usePlannerCount } from './use-planner-count';
+
 type Action =
   | {
       do: 'save';
@@ -46,6 +48,7 @@ export function usePlanActions(isMember: boolean, answers: PlannerAnswers) {
   const errorMessage = useErrorMessage();
   const save = useMutation(trpc.planner.savePlan.mutationOptions());
   const want = useMutation(trpc.planner.wantTrip.mutationOptions());
+  const count = usePlannerCount();
 
   async function run(action: Action) {
     if (!isMember) {
@@ -60,10 +63,12 @@ export function usePlanActions(isMember: boolean, answers: PlannerAnswers) {
     try {
       if (action.do === 'want') {
         await want.mutateAsync({ answers: { ...action.answers } });
+        count({ step: 'want', detail: '' });
         toast.success(t('wanted'));
       } else {
         const { do: _do, answers: about, ...plan } = action;
         const { id } = await save.mutateAsync({ ...plan, answers: { ...about } });
+        count({ step: action.share ? 'share' : 'save', detail: '' });
         toast.success(t('saved'));
         router.push(`/plan/${id}`);
       }

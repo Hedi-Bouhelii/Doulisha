@@ -4,6 +4,12 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: Planner report and question editor (REC-07, REC-03, 2026-12-30)
+
+- `/admin/planner`: the funnel from the Planner to a booking over 30 days, question by question (answered, skipped, left there), and the searches that found no trip with the members who would like one: whom to recruit. Admins change the words, order, intents and choices of each question there.
+- Counts are per visit and in fixed words; nothing about the visitor is kept. The same steps go to PostHog when its key is set.
+- Migration `0021_planner_report.sql`, additive: tables `planner_steps` and `planner_searches`.
+
 ### Changed: the home page starts with the Planner (DSC-02, 2026-12-30)
 
 - The Planner's picture tiles come first, then tonight, this weekend, near you and popular trips. The search bar takes a sentence ("rando samedi près de Tunis") and opens the Planner with its answers; other words still search the trips. "Find an idea" is in the menu. Categories stay on the Explore page.

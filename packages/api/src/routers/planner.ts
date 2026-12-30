@@ -1,7 +1,9 @@
-import { readPlannerAnswers } from '@doulisha/templates';
+import { isPlannerMove, PLANNER_STEP_NAMES, readPlannerAnswers } from '@doulisha/templates';
 import { z } from 'zod';
 
 import { readSentence } from '../services/ai';
+import { readVisit, track } from '../services/analytics';
+import { countPlannerMoves, recordSearch } from '../services/planner-report';
 import {
   deletePlan,
   getPlan,
@@ -39,12 +41,40 @@ export const plannerRouter = router({
           .optional(),
       }),
     )
-    .mutation(({ ctx, input }) =>
-      plannerResults(ctx.db, ctx.locale, {
+    .mutation(async ({ ctx, input }) => {
+      const results = await plannerResults(ctx.db, ctx.locale, {
         answers: input.answers,
         position: input.position,
+      });
+      const record = () =>
+        recordSearch(ctx.db, input.answers, results).catch((error: unknown) =>
+          console.error('planner search:', error),
+        );
+      if (ctx.deps.background) ctx.deps.background(record);
+      else await record();
+      return results;
+    }),
+
+  /** REC-07: counts what happened, in fixed words. Nothing about the visitor is kept here. */
+  count: publicProcedure
+    .input(
+      z.object({
+        moves: z
+          .array(z.object({ step: z.enum(PLANNER_STEP_NAMES), detail: z.string().max(20) }))
+          .min(1)
+          .max(12),
       }),
-    ),
+    )
+    .mutation(async ({ ctx, input }) => {
+      await countPlannerMoves(ctx.db, input.moves);
+      const visit = readVisit(ctx.headers);
+      const by =
+        ctx.actor && !ctx.actor.isAnonymous ? { userId: ctx.actor.userId } : visit && { visit };
+      if (!by) return;
+      for (const { step, detail } of input.moves.filter(isPlannerMove)) {
+        track(ctx.deps, { name: `planner_${step}`, by, detail });
+      }
+    }),
 
   /** REC-02 with an AI key: a sentence the browser did not understand. Null without one. */
   readSentence: publicProcedure

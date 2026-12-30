@@ -42,12 +42,18 @@ export function createTracker(env: ServerEnv): ((event: TrackedEvent) => void) |
     }
   };
 
-  return ({ name, by, eventId, source, visit }) => {
+  return ({ name, by, eventId, detail, source, visit }) => {
     const id = 'userId' in by ? person(by.userId) : by.visit;
     after(async () => {
       // Joins what the tab did before booking with the buyer's account.
       if (visit && 'userId' in by) await send('$identify', id, { $anon_distinct_id: visit });
-      if (name) await send(name, id, { event_id: eventId, ...(source ? { source } : {}) });
+      if (name) {
+        await send(name, id, {
+          ...(eventId && { event_id: eventId }),
+          ...(detail && { detail }),
+          ...(source && { source }),
+        });
+      }
     });
   };
 }

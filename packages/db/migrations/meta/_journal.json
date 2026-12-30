@@ -148,6 +148,13 @@
       "when": 1798602678390,
       "tag": "0020_ai_calls",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798603515535,
+      "tag": "0021_planner_report",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { bookAsGuest, enterCode, guestPage } from './helpers';
+import { bookAsGuest, enterCode, guestPage, signInWithPhone } from './helpers';
 
 const answered = (page: Page) => page.getByTestId('planner-answers').getByRole('link');
 
@@ -254,4 +254,36 @@ test('a trip nobody organizes yet can be wished for', async ({ page }) => {
   await expect(
     page.getByText('Merci, c’est noté. Les alertes arriveront plus tard.').first(),
   ).toBeVisible();
+});
+
+/** REC-07, REC-03: an admin sees the funnel, the missing trips, and changes a question. */
+test('an admin follows the Planner and edits a question', async ({ page, browser }, info) => {
+  test.setTimeout(120_000);
+  // Each device adds its own search, for a town without trips.
+  const town = info.project.name === 'mobile' ? 'Kesra' : 'Tamezret';
+  await page.goto(`/fr/plan?do=culture&act=museum&when=2099-06-01&skip=who&area=${town}`);
+  await expect(page.getByTestId('planner-results')).toBeVisible();
+
+  const { context, guest: admin } = await guestPage(browser, info);
+  await signInWithPhone(admin, 'fr', '20000001');
+  await admin.goto('/fr/admin/planner');
+  await expect(admin.getByTestId('funnel-opened')).toBeVisible();
+  await expect(admin.getByRole('row', { name: new RegExp(`Musée.*${town}`) })).toBeVisible();
+
+  const question = admin.getByTestId('question-level');
+  await question.locator('summary').click();
+  const words = question.getByLabel('En français');
+  await words.fill('Un effort de quel genre ?');
+  await question.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(question.getByRole('status')).toBeVisible();
+  await page.goto('/fr/plan?do=nature&act=hiking&when=weekend');
+  await expect(page.getByTestId('planner-title')).toHaveText('Un effort de quel genre ?');
+  await words.fill('Avec quel effort ?');
+  await question.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(question.getByRole('status')).toBeVisible();
+  const overflow = await admin.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  await context.close();
 });

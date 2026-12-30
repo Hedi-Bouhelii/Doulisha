@@ -258,6 +258,7 @@
     "dateInPast": "Choisissez une date dans le futur.",
     "nameRequired": "Indiquez votre nom.",
     "invalidTemplate": "Le modèle n’est pas valide.",
+    "invalidQuestion": "Cette question n’est pas complète : il faut un texte dans les trois langues, une envie et au moins deux choix.",
     "invalidCredentials": "Numéro, e-mail ou mot de passe incorrect.",
     "noPasswordYet": "Ce compte n’a pas encore de mot de passe : connectez-vous avec un code, puis choisissez-en un.",
     "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères.",
@@ -1613,7 +1614,60 @@
       "bookings": ": confirmées, faites sur Doulisha ou ajoutées par l’organisateur.",
       "onlineShare": ": part des réservations faites par les participants eux-mêmes."
     },
-    "places": "{count, plural, =0 {Le catalogue de lieux est vide.} one {# lieu dans le catalogue.} other {# lieux dans le catalogue.}}",
-    "planner": "Les chiffres du Planner arriveront avec lui."
+    "places": "{count, plural, =0 {Le catalogue de lieux est vide.} one {# lieu dans le catalogue.} other {# lieux dans le catalogue.}}"
+  },
+  "AdminPlanner": {
+    "title": "Planner",
+    "hint": "Les 30 derniers jours. Des comptes par visite, sans rien savoir du visiteur.",
+    "empty": "Personne n’a encore utilisé le Planner sur cette période.",
+    "funnel": "Du Planner à la réservation",
+    "ofOpened": "{share} des visites",
+    "steps": {
+      "opened": "Planner ouvert",
+      "intent": "Envie choisie",
+      "results": "Résultats vus",
+      "trip": "Sortie ouverte",
+      "make_trip": "« J’en fais ma sortie »",
+      "save": "Plan enregistré",
+      "share": "Plan partagé",
+      "want": "« Ça m’intéresse »",
+      "booked": "Réservations confirmées"
+    },
+    "refined": "{count, plural, =0 {Aucun affinage des résultats.} one {# affinage des résultats.} other {# affinages des résultats.}}",
+    "questions": "Question par question",
+    "question": "Question",
+    "asked": "Posée",
+    "answered": "Répondue",
+    "skipped": "Passée",
+    "left": "Partis là",
+    "fields": {
+      "activity": "Activité",
+      "when": "Quand",
+      "who": "Avec qui",
+      "level": "Effort",
+      "budget": "Budget",
+      "area": "Où"
+    },
+    "noSupply": "Recherches sans sortie",
+    "noSupplyHint": "Les organisateurs à recruter : ce que les visiteurs ont cherché sans trouver de sortie.",
+    "noSupplyNone": "Toutes les recherches ont trouvé une sortie.",
+    "what": "Envie",
+    "where": "Où",
+    "searches": "Recherches",
+    "wishes": "Membres intéressés",
+    "anywhere": "Partout",
+    "bank": "Questions posées",
+    "bankHint": "Les mots, l’ordre et les choix. Cinq questions au plus avant les résultats, le lieu toujours en dernier.",
+    "inUse": "Posée",
+    "order": "Ordre",
+    "intents": "Posée pour",
+    "choices": "Choix proposés",
+    "text": {
+      "ar": "En arabe",
+      "fr": "En français",
+      "en": "En anglais"
+    },
+    "save": "Enregistrer",
+    "saved": "Question enregistrée."
   }
 }
