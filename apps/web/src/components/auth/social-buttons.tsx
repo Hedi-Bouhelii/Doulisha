@@ -62,18 +62,23 @@ export function SocialButtons({
   providers,
   disabled,
   onSelect,
+  alone = false,
 }: {
   providers: SocialProvider[];
   disabled: boolean;
   onSelect: (provider: SocialProvider) => void;
+  /** No other way above: "or continue with" would follow nothing. */
+  alone?: boolean;
 }) {
   const t = useTranslations('Auth');
   if (providers.length === 0) return null;
   return (
     <div className="space-y-3">
-      <p className="flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
-        {t('orContinueWith')}
-      </p>
+      {alone ? null : (
+        <p className="flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+          {t('orContinueWith')}
+        </p>
+      )}
       {providers.map((provider) => (
         <Button
           key={provider}

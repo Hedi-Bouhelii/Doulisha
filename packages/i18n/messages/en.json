@@ -203,7 +203,8 @@
     "resetSubtitle": "We send you a code, then you choose a new password.",
     "backToSignIn": "Back to sign in",
     "newPassword": "New password",
-    "savePassword": "Save and sign in"
+    "savePassword": "Save and sign in",
+    "codesOff": "Doulisha cannot send codes by SMS or e-mail yet. Continue with Google or Facebook."
   },
   "Admin": {
     "title": "Back office",

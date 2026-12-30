@@ -5,6 +5,7 @@ import { AuthCard } from '@/components/auth/auth-parts';
 import { getServerEnv, socialProviderList } from '@/env';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/server/auth';
+import { codeMethods } from '@/server/messages';
 
 import { safeNext } from '@/lib/safe-next';
 
@@ -51,6 +52,7 @@ export default async function SignInPage({ params, searchParams }: PageProps<'/[
         next={next}
         socialProviders={providers}
         socialError={typeof sp.error === 'string' ? sp.error : undefined}
+        codeMethods={codeMethods()}
         showDevOutbox={process.env.NODE_ENV !== 'production'}
       />
     </AuthCard>

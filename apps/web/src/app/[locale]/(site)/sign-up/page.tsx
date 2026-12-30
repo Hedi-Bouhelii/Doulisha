@@ -7,6 +7,7 @@ import { resolveLocale } from '@/i18n/locale';
 import { Link, redirect } from '@/i18n/navigation';
 import { safeNext } from '@/lib/safe-next';
 import { getSession } from '@/server/auth';
+import { codeMethods } from '@/server/messages';
 
 import { SignUpForm } from './sign-up-form';
 
@@ -26,11 +27,12 @@ export default async function SignUpPage({ params, searchParams }: PageProps<'/[
   const session = await getSession();
   if (session && !session.user.isAnonymous) redirect({ href: next, locale });
   const t = await getTranslations('Auth');
+  const methods = codeMethods();
 
   return (
     <AuthCard
       title={t('signUpTitle')}
-      subtitle={t('signUpSubtitle')}
+      subtitle={methods.length > 0 ? t('signUpSubtitle') : undefined}
       footer={
         <>
           {t('haveAccount')}{' '}
@@ -48,6 +50,7 @@ export default async function SignUpPage({ params, searchParams }: PageProps<'/[
         initialType={sp.type === 'organizer' ? 'organizer' : 'participant'}
         socialProviders={socialProviderList(getServerEnv())}
         socialError={typeof sp.error === 'string' ? sp.error : undefined}
+        codeMethods={methods}
         showDevOutbox={process.env.NODE_ENV !== 'production'}
       />
     </AuthCard>

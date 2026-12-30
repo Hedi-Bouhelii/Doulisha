@@ -7,6 +7,7 @@ import { useState, type FormEvent } from 'react';
 import {
   authErrorKey,
   CodeField,
+  CodesOffNote,
   DevOutboxNote,
   FormError,
   IdentifierField,
@@ -21,11 +22,17 @@ import { useRouter } from '@/i18n/navigation';
 const MIN_PASSWORD = 8;
 
 /** New password with a code sent by SMS or email, then signed in (ADR 0016). */
-export function ResetForm({ showDevOutbox }: { showDevOutbox: boolean }) {
+export function ResetForm({
+  codeMethods,
+  showDevOutbox,
+}: {
+  codeMethods: Method[];
+  showDevOutbox: boolean;
+}) {
   const t = useTranslations('Auth');
   const tErrors = useTranslations('Errors');
   const router = useRouter();
-  const [method, setMethod] = useState<Method>('phone');
+  const [method, setMethod] = useState<Method>(codeMethods[0] ?? 'email');
   const [identifier, setIdentifier] = useState('');
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [code, setCode] = useState('');
@@ -100,9 +107,12 @@ export function ResetForm({ showDevOutbox }: { showDevOutbox: boolean }) {
     );
   }
 
+  if (codeMethods.length === 0) return <CodesOffNote />;
+
   return (
     <form onSubmit={(e) => void sendCode(e)} className="space-y-4" noValidate>
       <MethodSwitch
+        methods={codeMethods}
         value={method}
         onChange={(m) => {
           setMethod(m);

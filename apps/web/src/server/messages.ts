@@ -44,6 +44,12 @@ export function getSenders(): Senders {
   return senders;
 }
 
+/** Where a sign-in code can be delivered (J1): the forms offer nothing else. */
+export function codeMethods(): ('phone' | 'email')[] {
+  const { sms, email } = getSenders().delivers;
+  return [...(sms ? (['phone'] as const) : []), ...(email ? (['email'] as const) : [])];
+}
+
 /**
  * Buyer messages (F-05, ADR 0018) in the language of the booking, on every
  * channel that works and the buyer gave. The e-mail carries the QR codes: a
@@ -55,14 +61,17 @@ export async function sendBuyerNotice(notice: BuyerNotice, appUrl: string) {
   const t = await getTranslations({ locale, namespace: 'Notify' });
   const tReasons = await getTranslations({ locale, namespace: 'Payments.reasons' });
   const amount = notice.amountMillimes ?? 0;
+  // Names and references written in Latin letters keep their order inside Arabic.
+  const own = (text: string) =>
+    getDirection(locale) === 'rtl' && text ? `\u2068${text}\u2069` : text;
   const values = {
-    reference: notice.reference,
-    event: notice.eventTitle,
+    reference: own(notice.reference),
+    event: own(notice.eventTitle),
     amount: formatPrice(amount, locale),
     reason: notice.reason ? tReasons(notice.reason as 'other') : '',
-    note: notice.note ?? '',
+    note: own(notice.note ?? ''),
     when: formatEventDateTime(notice.startsAt, locale),
-    place: notice.place,
+    place: own(notice.place),
     deadline: notice.deadline ? formatEventDateTime(notice.deadline, locale) : '',
   };
   const kind =

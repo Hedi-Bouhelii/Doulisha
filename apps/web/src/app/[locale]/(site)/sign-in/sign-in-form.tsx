@@ -35,9 +35,12 @@ export function SignInForm({
   next,
   socialProviders,
   socialError,
+  codeMethods,
   showDevOutbox,
 }: {
   next: string;
+  /** Where a code can be delivered (J1). A password works with both. */
+  codeMethods: Method[];
   socialProviders: SocialProvider[];
   /** `?error=` from a failed Google or Facebook sign-in. */
   socialError?: string;
@@ -50,7 +53,7 @@ export function SignInForm({
   const trpc = useTRPC();
   const queryClient = useQueryClient();
 
-  const [method, setMethod] = useState<Method>('phone');
+  const [method, setMethod] = useState<Method>(codeMethods[0] ?? 'email');
   const [mode, setMode] = useState<Mode>('password');
   const [identifier, setIdentifier] = useState('');
   const [sentTo, setSentTo] = useState('');
@@ -145,6 +148,8 @@ export function SignInForm({
     <div className="space-y-5">
       {mode !== 'verify' ? (
         <MethodSwitch
+          // A password works with both; a code only where it can be delivered.
+          methods={mode === 'code' ? codeMethods : undefined}
           value={method}
           onChange={(m) => {
             setMethod(m);
@@ -163,29 +168,33 @@ export function SignInForm({
             onChange={setPassword}
             autoComplete="current-password"
           />
-          <div className="flex justify-end">
-            <Link
-              href="/forgot-password"
-              className="min-h-11 content-center text-sm font-medium text-primary underline-offset-4 hover:underline"
-            >
-              {t('forgotPassword')}
-            </Link>
-          </div>
+          {codeMethods.length > 0 ? (
+            <div className="flex justify-end">
+              <Link
+                href="/forgot-password"
+                className="min-h-11 content-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+              >
+                {t('forgotPassword')}
+              </Link>
+            </div>
+          ) : null}
           <FormError message={error} />
           <Button type="submit" className="w-full" disabled={busy} data-testid="sign-in-submit">
             {t('signIn')}
           </Button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode('code');
-              setError(null);
-            }}
-            className="min-h-11 w-full text-sm font-medium text-primary underline-offset-4 hover:underline"
-            data-testid="use-code"
-          >
-            {t('useCodeInstead')}
-          </button>
+          {codeMethods.includes(method) ? (
+            <button
+              type="button"
+              onClick={() => {
+                setMode('code');
+                setError(null);
+              }}
+              className="min-h-11 w-full text-sm font-medium text-primary underline-offset-4 hover:underline"
+              data-testid="use-code"
+            >
+              {t('useCodeInstead')}
+            </button>
+          ) : null}
         </form>
       ) : null}
 

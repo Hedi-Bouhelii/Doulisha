@@ -103,11 +103,15 @@ export function AuthCard({
 export function MethodSwitch({
   value,
   onChange,
+  methods = ['phone', 'email'],
 }: {
   value: Method;
+  /** Those that work here; nothing to choose with only one. */
+  methods?: readonly Method[];
   onChange: (m: Method) => void;
 }) {
   const t = useTranslations('Auth');
+  if (methods.length < 2) return null;
   return (
     <div
       role="radiogroup"
@@ -397,5 +401,15 @@ export function AccountTypeCards({
         </button>
       ))}
     </div>
+  );
+}
+
+/** Shown where a code is the only way, while no code can be delivered (J1). */
+export function CodesOffNote() {
+  const t = useTranslations('Auth');
+  return (
+    <p className="rounded-2xl bg-muted p-4 text-sm" role="status" data-testid="codes-off">
+      {t('codesOff')}
+    </p>
   );
 }

@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { AuthCard } from '@/components/auth/auth-parts';
 import { resolveLocale } from '@/i18n/locale';
 import { Link } from '@/i18n/navigation';
+import { codeMethods } from '@/server/messages';
 
 import { ResetForm } from './reset-form';
 
@@ -20,17 +21,18 @@ export default async function ForgotPasswordPage({
 }: PageProps<'/[locale]/forgot-password'>) {
   await resolveLocale(params);
   const t = await getTranslations('Auth');
+  const methods = codeMethods();
   return (
     <AuthCard
       title={t('resetTitle')}
-      subtitle={t('resetSubtitle')}
+      subtitle={methods.length > 0 ? t('resetSubtitle') : undefined}
       footer={
         <Link href="/sign-in" className="font-semibold text-primary hover:underline">
           {t('backToSignIn')}
         </Link>
       }
     >
-      <ResetForm showDevOutbox={process.env.NODE_ENV !== 'production'} />
+      <ResetForm codeMethods={methods} showDevOutbox={process.env.NODE_ENV !== 'production'} />
     </AuthCard>
   );
 }
