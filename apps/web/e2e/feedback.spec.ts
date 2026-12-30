@@ -11,6 +11,8 @@ test('an organizer reports a problem and the team handles it', async ({
   // A new account each time: ten messages a day at most.
   await signUpFresh(page, 'Organisateur Test');
   await page.goto('/fr/organizer');
+  await page.getByTestId('become-organizer').click();
+  await page.waitForURL(/\/organizer\/onboarding/);
   await page.getByTestId('feedback-open').click();
   await expect(page.getByTestId('feedback-send')).toBeDisabled();
   await page.getByTestId('feedback-message').fill(message);

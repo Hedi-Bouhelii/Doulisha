@@ -19,8 +19,9 @@ for (const locale of ['ar', 'fr']) {
 
     await expect(page.getByTestId('planner-results')).toBeVisible();
     await expect(answered(page)).toHaveCount(5);
+    // The town that was looked at stays, so that "Back" shows the same list.
     await expect(page).toHaveURL(
-      `/${locale}/plan?do=nature&act=hiking&when=weekend&level=easy&area=Tunis`,
+      `/${locale}/plan?do=nature&act=hiking&when=weekend&level=easy&area=Tunis&near=Tunis`,
     );
     const places = page.getByTestId('planner-place');
     await expect(places.first()).toBeVisible();
