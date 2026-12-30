@@ -286,7 +286,8 @@
     "tooManyReports": "Too many reports today. Try again tomorrow.",
     "tooManyBroadcasts": "Five messages a day at most for one event. Try again tomorrow.",
     "contactRequired": "Give your phone number or your email.",
-    "agreementRequired": "Accept the organizer agreement to publish."
+    "agreementRequired": "Accept the organizer agreement to publish.",
+    "tooManyFeedback": "You have already sent several messages today. Please try again tomorrow."
   },
   "Dev": {
     "outboxTitle": "Dev outbox",
@@ -1177,5 +1178,31 @@
     "zoomLimit": "This image is too small to zoom in without blurring it.",
     "cropReset": "Reset",
     "cropSave": "Save the crop"
+  },
+  "Feedback": {
+    "open": "A problem? An idea?",
+    "title": "Write to the Doulisha team",
+    "hint": "Tell us what does not work or what you are missing. The team reads every message.",
+    "kinds": {
+      "problem": "Report a problem",
+      "suggestion": "Suggest an idea"
+    },
+    "message": "Your message",
+    "messageHint": "For a problem: what you were doing and what happened.",
+    "send": "Send",
+    "cancel": "Cancel",
+    "close": "Close",
+    "sent": "Thank you, we have it",
+    "sentHint": "The team may answer you by e-mail or phone.",
+    "adminTitle": "Messages from organizers",
+    "adminHint": "Problems and ideas sent from the organizer space.",
+    "none": "No messages yet.",
+    "kind": {
+      "problem": "Problem",
+      "suggestion": "Idea"
+    },
+    "done": "Mark as handled",
+    "reopen": "Open again",
+    "handled": "Handled"
   }
 }

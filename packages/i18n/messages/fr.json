@@ -286,7 +286,8 @@
     "tooManyReports": "Trop de signalements aujourd’hui. Réessayez demain.",
     "tooManyBroadcasts": "Cinq messages par jour au plus pour un événement. Réessayez demain.",
     "contactRequired": "Indiquez votre téléphone ou votre e-mail.",
-    "agreementRequired": "Acceptez l’accord organisateur pour publier."
+    "agreementRequired": "Acceptez l’accord organisateur pour publier.",
+    "tooManyFeedback": "Vous avez déjà envoyé plusieurs messages aujourd’hui. Réessayez demain."
   },
   "Dev": {
     "outboxTitle": "Boîte d’envoi (développement)",
@@ -1177,5 +1178,31 @@
     "zoomLimit": "Cette image est trop petite pour zoomer sans la rendre floue.",
     "cropReset": "Réinitialiser",
     "cropSave": "Enregistrer le cadrage"
+  },
+  "Feedback": {
+    "open": "Un problème ? Une idée ?",
+    "title": "Écrire à l’équipe Doulisha",
+    "hint": "Dites-nous ce qui ne marche pas ou ce qui vous manque. L’équipe lit chaque message.",
+    "kinds": {
+      "problem": "Signaler un problème",
+      "suggestion": "Proposer une idée"
+    },
+    "message": "Votre message",
+    "messageHint": "Pour un problème : ce que vous faisiez et ce qui s’est passé.",
+    "send": "Envoyer",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "sent": "Merci, c’est bien reçu",
+    "sentHint": "L’équipe peut vous répondre par e-mail ou par téléphone.",
+    "adminTitle": "Messages des organisateurs",
+    "adminHint": "Problèmes et idées envoyés depuis l’espace organisateur.",
+    "none": "Aucun message pour l’instant.",
+    "kind": {
+      "problem": "Problème",
+      "suggestion": "Idée"
+    },
+    "done": "Marquer comme traité",
+    "reopen": "Rouvrir",
+    "handled": "Traité"
   }
 }

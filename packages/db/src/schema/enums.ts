@@ -71,6 +71,9 @@ export const reportTarget = pgEnum('report_target', [
   'provider',
   'message',
 ]);
+/** F-10: what an organizer sends the team from the dashboard. */
+export const feedbackKind = pgEnum('feedback_kind', ['problem', 'suggestion']);
+export const feedbackStatus = pgEnum('feedback_status', ['open', 'done']);
 export const reportStatus = pgEnum('report_status', ['open', 'reviewing', 'actioned', 'dismissed']);
 
 // --- Events (spec section 6) ----------------------------------------------
