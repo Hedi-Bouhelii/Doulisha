@@ -22,7 +22,7 @@ export async function readOutbox(
     to,
     since,
     pattern,
-  }: { channel: 'sms' | 'email'; to: string; since: number; pattern: RegExp },
+  }: { channel: 'sms' | 'email' | 'whatsapp'; to: string; since: number; pattern: RegExp },
 ): Promise<string> {
   let match: string | undefined;
   await expect
@@ -112,12 +112,15 @@ export async function createPublishedHike(
     capacity = 20,
     registration = 'paid',
     cover,
+    place,
   }: {
     title: string;
     capacity?: number;
     registration?: 'paid' | 'pay_at_door';
     /** A cover to upload on the first step (MED). */
     cover?: { name: string; mimeType: string; buffer: Buffer };
+    /** A place to find in the catalog, instead of a town typed by hand (EVT-02). */
+    place?: { search: string; name: string };
   },
 ) {
   await page.goto(`/${locale}/organizer/events/new`);
@@ -131,7 +134,13 @@ export async function createPublishedHike(
     await expect(page.getByTestId('cover-preview').locator('img')).toBeVisible();
   }
   await page.getByTestId('wizard-next').click();
-  await page.getByTestId('wizard-city').fill('Zaghouan');
+  if (place) {
+    await page.getByTestId('place-search').fill(place.search);
+    await page.getByTestId('place-option').filter({ hasText: place.name }).first().click();
+    await expect(page.getByTestId('place-picked')).toBeVisible();
+  } else {
+    await page.getByTestId('wizard-city').fill('Zaghouan');
+  }
   await page.getByTestId('wizard-next').click();
   await page.locator('#detail-difficulty').fill('2');
   await page.getByTestId('wizard-next').click();

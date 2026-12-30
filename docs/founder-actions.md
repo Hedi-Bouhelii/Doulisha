@@ -52,9 +52,11 @@ having e.places_taken <> coalesce(sum(b.places) filter (where b.status in ('held
 
 ## For WhatsApp alerts
 
-| #   | Action                                                                                       | Unblocks |
-| --- | -------------------------------------------------------------------------------------------- | -------- |
-| 12  | Create and verify the Meta business account, register a number, submit the message templates | WAP-02   |
+| #   | Action                                                                                                                                                                                                                                                                                             | Unblocks |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| 12  | Create and verify the Meta business account and register a number that has no WhatsApp account                                                                                                                                                                                                     | WAP-02   |
+| 12b | In WhatsApp Manager, create the six templates of `docs/whatsapp-templates.md` (have the Arabic read first) and wait for their approval                                                                                                                                                             | WAP-02   |
+| 12c | In Vercel, set `WHATSAPP_TOKEN` (permanent token of a system user with `whatsapp_business_messaging`), `WHATSAPP_PHONE_NUMBER_ID`, then `WHATSAPP_ENABLED=true`. Link your own number on `/organizer/profile` and make a test booking. Meta charges per message: check its price for Tunisia first | WAP-02   |
 
 ## Optional
 

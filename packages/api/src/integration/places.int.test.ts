@@ -9,6 +9,11 @@ import { savePlaces } from '@doulisha/db/places';
 import { eq, inArray } from 'drizzle-orm';
 import { expect, it } from 'vitest';
 
+import type { ServiceDeps } from '../deps';
+import type { Actor } from '../permissions';
+import { updateEvent } from '../services/event-editor';
+import { searchPlaces } from '../services/places';
+
 loadRootEnv();
 if (process.env.NEON_BRANCH === 'production') {
   throw new Error('Integration tests must not run against the production branch');
@@ -71,6 +76,67 @@ it('adds, refreshes and marks places missing, without touching our own columns',
     await run(four, 5);
     now = await rows();
     expect(now.get(-4)?.missingSince).toBeNull();
+    throw new Rollback();
+  });
+  await expect(test).rejects.toBeInstanceOf(Rollback);
+});
+
+it('finds a place in any language, and gives its position to the event that picks it (EVT-02)', async () => {
+  const p = schema.places;
+  const test = withTransaction(requireEnv('DATABASE_URL'), async (tx) => {
+    await tx.delete(p);
+    const [museum, hidden] = await tx
+      .insert(p)
+      .values(
+        [
+          { ...place(-1, 'المتحف الوطني'), nameFr: 'Musée national', nameAr: 'المتحف الوطني' },
+          { ...place(-2, 'Musée fermé'), status: 'hidden' as const },
+          { ...place(-3, 'Musée disparu'), missingSince: new Date() },
+        ].map((row) => ({ ...row, lastSeenAt: new Date() })),
+      )
+      .returning();
+    const names = async (query: string) =>
+      (await searchPlaces(tx, 'fr', query)).map((hit) => hit.name);
+    // Any order, no accents, and Arabic letters typed another way.
+    expect(await names('national musee')).toEqual(['Musée national']);
+    expect(await names('المتحف الوطنى')).toEqual(['Musée national']);
+    expect(await names('m')).toEqual([]);
+    expect(await names('100%')).toEqual([]);
+    expect((await searchPlaces(tx, 'ar', 'musee'))[0]).toMatchObject({
+      name: 'المتحف الوطني',
+      governorate: 'بنزرت',
+    });
+
+    const [user] = await tx
+      .insert(schema.users)
+      .values({ name: 'Places', email: `it-places-${Date.now()}@test.doulisha.invalid` })
+      .returning();
+    const [template] = await tx.select().from(schema.templates).limit(1);
+    const [event] = await tx
+      .insert(schema.events)
+      .values({
+        slug: `it-places-${Date.now()}`,
+        creatorId: user!.id,
+        templateId: template!.id,
+        categoryId: template!.categoryId,
+        model: 'ticketed',
+        title: 'Places',
+        startsAt: new Date(Date.now() + 86_400_000),
+      })
+      .returning();
+    const actor: Actor = { userId: user!.id, roles: [], isAnonymous: false };
+    const deps = { storage: {} as ServiceDeps['storage'] };
+    const patch = async (placeId: string | null) => {
+      await updateEvent(tx, deps, actor, event!.id, { placeId });
+      const [row] = await tx.select().from(schema.events).where(eq(schema.events.id, event!.id));
+      return { placeId: row!.placeId, location: row!.location };
+    };
+    expect(await patch(museum!.id)).toEqual({
+      placeId: museum!.id,
+      location: { lat: 37, lng: 9 },
+    });
+    expect(await patch(null)).toEqual({ placeId: null, location: null });
+    await expect(patch(hidden!.id)).rejects.toMatchObject({ messageKey: 'errors.notFound' });
     throw new Rollback();
   });
   await expect(test).rejects.toBeInstanceOf(Rollback);

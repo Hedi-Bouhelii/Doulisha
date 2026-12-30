@@ -287,7 +287,10 @@
     "tooManyBroadcasts": "Five messages a day at most for one event. Try again tomorrow.",
     "contactRequired": "Give your phone number or your email.",
     "agreementRequired": "Accept the organizer agreement to publish.",
-    "tooManyFeedback": "You have already sent several messages today. Please try again tomorrow."
+    "tooManyFeedback": "You have already sent several messages today. Please try again tomorrow.",
+    "tooManyCodes": "Too many codes asked for today. Please try again tomorrow.",
+    "wrongCode": "This code is wrong or has expired.",
+    "whatsappFailed": "WhatsApp could not send the code. Check that this number has WhatsApp."
   },
   "Dev": {
     "outboxTitle": "Dev outbox",
@@ -771,7 +774,8 @@
     "chooseActivity": "Choose…",
     "level": "Level (optional)",
     "noLevel": "Not specified",
-    "moods": "Mood (optional, up to {max})"
+    "moods": "Mood (optional, up to {max})",
+    "venueHint": "Search for a known place (beach, site, hotel…) or write your own."
   },
   "Host": {
     "newTitle": "Invite your friends",
@@ -1267,6 +1271,113 @@
       "social": "Meeting people",
       "romantic": "Romantic",
       "discovery": "Discovery"
+    }
+  },
+  "Places": {
+    "suggestions": "Suggested places",
+    "picked": "Exact position known: participants will get directions.",
+    "directions": "Directions",
+    "kinds": {
+      "beach": "Beach",
+      "waterfall": "Waterfall",
+      "cave": "Cave",
+      "spring": "Spring",
+      "peak": "Peak",
+      "forest": "Forest",
+      "camp_site": "Camp site",
+      "picnic_site": "Picnic site",
+      "viewpoint": "Viewpoint",
+      "hiking_route": "Trail",
+      "nature_reserve": "Nature reserve",
+      "park": "Park",
+      "playground": "Playground",
+      "zoo": "Zoo",
+      "fitness_station": "Outdoor gym",
+      "sports_centre": "Sports centre",
+      "pitch": "Sports ground",
+      "guest_house": "Guest house",
+      "hotel": "Hotel",
+      "hostel": "Hostel",
+      "chalet": "Chalet",
+      "museum": "Museum",
+      "archaeological_site": "Archaeological site",
+      "historic_site": "Historic site",
+      "attraction": "Sight",
+      "public_bath": "Hammam"
+    }
+  },
+  "Studio": {
+    "title": "Posters and captions",
+    "hint": "Images and texts ready to post, made from your event. You can change everything.",
+    "draft": "Your event is a draft: publish it before sharing, or the link will lead nowhere.",
+    "posters": "Poster and story",
+    "language": "Language",
+    "format": "Format",
+    "formats": {
+      "post": "Post (square)",
+      "story": "Story"
+    },
+    "design": "Design",
+    "designs": {
+      "photo": "Full photo",
+      "card": "Card",
+      "colour": "Colour"
+    },
+    "texts": {
+      "label": "Label",
+      "title": "Title",
+      "when": "Date",
+      "place": "Place",
+      "price": "Price",
+      "line": "Last line"
+    },
+    "textsHint": "Empty a field to leave it off the poster.",
+    "reset": "Go back to the event’s texts",
+    "preview": "Poster preview",
+    "failed": "The poster could not be made. Please try again in a moment.",
+    "share": "Share",
+    "download": "Download",
+    "captions": "Captions",
+    "captionsHint": "The booking link is already in, and you will know where your participants come from.",
+    "networks": {
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "whatsapp": "WhatsApp"
+    },
+    "copy": "Copy",
+    "copied": "Copied",
+    "free": "Free",
+    "from": "From {price}",
+    "book": "Book on {site}",
+    "bookHere": "Book your place:",
+    "placesLeft": "{count, plural, one {Only # place left} other {Only # places left}}",
+    "tags": "Tunisia,Things to do in Tunisia,Visit Tunisia,Doulisha"
+  },
+  "WhatsApp": {
+    "title": "WhatsApp alerts",
+    "hint": "Get what happens on your events on WhatsApp.",
+    "phone": "Your WhatsApp number",
+    "consent": "By asking for the code, you agree to receive these alerts. You can stop them here at any time.",
+    "sendCode": "Get a code",
+    "code": "Code received on WhatsApp",
+    "codeHint": "6 digits, valid for 10 minutes.",
+    "confirm": "Turn alerts on",
+    "otherNumber": "Another number",
+    "cancel": "Cancel",
+    "change": "Change",
+    "unlink": "Stop and forget this number",
+    "unlinked": "Number forgotten. You will not receive alerts any more.",
+    "alerts": {
+      "new_booking": "New booking",
+      "receipt": "Payment receipt to check",
+      "event_full": "Event full",
+      "cancellation": "Booking cancelled",
+      "evening": "The evening before: how tomorrow’s trip stands"
+    },
+    "booking": {
+      "confirmed": "confirmed",
+      "awaiting_payment": "waiting for payment",
+      "waitlisted": "on the waitlist"
     }
   }
 }

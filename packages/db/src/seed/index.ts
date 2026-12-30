@@ -41,6 +41,8 @@ type Tx = Parameters<Parameters<PoolDb['transaction']>[0]>[0];
 async function wipe(tx: Tx) {
   const tables = Object.values(s)
     .filter((value) => isTable(value))
+    // The places catalog is not demo data: it comes from OpenStreetMap (ADR 0029).
+    .filter((table) => table !== s.places && table !== s.placeImports)
     .map((table) => `"${getTableName(table)}"`);
   await tx.execute(sql.raw(`TRUNCATE ${tables.join(', ')} RESTART IDENTITY CASCADE`));
 }
@@ -719,6 +721,37 @@ async function seed(tx: Tx) {
       },
     ])
     .returning();
+
+  // Two real places, so the catalog works before the first import, which refreshes them.
+  await tx
+    .insert(s.places)
+    .values([
+      {
+        osmType: 'node',
+        osmId: 1301344097,
+        category: 'nature',
+        kind: 'peak',
+        name: 'Djebel Zaghouan',
+        nameFr: 'Djebel Zaghouan',
+        location: { lat: 36.3519188, lng: 10.112153 },
+        governorate: 'TN-22',
+        lastSeenAt: now,
+      },
+      {
+        osmType: 'relation',
+        osmId: 2401476,
+        category: 'culture',
+        kind: 'museum',
+        name: 'المتحف الوطني بباردو',
+        nameAr: 'المتحف الوطني بباردو',
+        nameFr: 'Musée national du Bardo',
+        nameEn: 'Bardo National Museum',
+        location: { lat: 36.8093202, lng: 10.1342455 },
+        governorate: 'TN-11',
+        lastSeenAt: now,
+      },
+    ])
+    .onConflictDoNothing();
 
   // Planner metadata (EVT-08), as the wizard would pre-fill it.
   for (const event of await tx.select().from(s.events)) {

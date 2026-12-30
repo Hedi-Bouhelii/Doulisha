@@ -19,6 +19,7 @@ const form: EventForm = {
   startsAt: '2026-10-03T07:00',
   endsAt: '',
   venueName: '',
+  placeId: null,
   address: '',
   city: ' Zaghouan ',
   locationHiddenUntilBooking: false,

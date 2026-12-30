@@ -192,6 +192,11 @@ export async function getMyOrder(
       venueName: event.venueName,
       address: event.address,
       city: event.city,
+      /** Exact position; one kept for participants waits for a confirmed place. */
+      point:
+        event.location && (rawStatus === 'confirmed' || !event.locationHiddenUntilBooking)
+          ? { ...event.location, fromCatalog: event.placeId !== null }
+          : null,
       coverUrl: event.coverUrl,
       coverMedia: pickMedia(media, event.coverMediaId),
       cancellationPolicy: event.cancellationPolicy,

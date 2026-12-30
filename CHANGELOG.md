@@ -4,6 +4,19 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: WhatsApp alerts to organizers (WAP-02, ADR 0030, 2026-12-30)
+
+- Organizers can prove their WhatsApp number and choose the alerts they get: new booking, receipt to check, event full, cancellation, and a summary the evening before a trip. Off until `WHATSAPP_ENABLED`, `WHATSAPP_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID` are set. Migration `0015_whatsapp_alerts.sql`, additive. New evening job `/api/cron/evening`.
+
+### Added: content studio (STU-01, STU-02, 2026-12-30)
+
+- Organizers make posters and stories from an event (three designs, three languages, editable texts), and get captions for Instagram, Facebook and WhatsApp with a tracked booking link.
+- Fixed: the text of event share images is readable again on busy photos.
+
+### Added: known places and directions (EVT-02, PLC-03, 2026-12-30)
+
+- The event form proposes places from the catalog, which gives the event its exact position; event pages and tickets link to directions. Migration `0014_event_place.sql`, additive.
+
 ### Added: places catalog from OpenStreetMap (PLC-01, ADR 0029, 2026-12-30)
 
 - `pnpm places:import` copies about 4,200 Tunisian places into the database, and a weekly GitHub Action refreshes them once it is turned on. Migration `0013_places.sql`, additive. Coverage in `docs/places-coverage.md`.

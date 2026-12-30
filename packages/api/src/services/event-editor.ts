@@ -28,6 +28,7 @@ import { acceptAgreement, needsAgreement } from './agreement';
 import { track } from './analytics';
 import { attachableMedia } from './media';
 import { loadMediaRefs, pickMedia } from './media-refs';
+import { placeLocation } from './places';
 
 /** Loads an event with what permission checks need, or throws NOT_FOUND. */
 export async function loadManagedEvent(db: Executor, actor: Actor | null, eventId: string) {
@@ -136,8 +137,12 @@ export function defaultTicketName(language: Locale) {
 /** Everything the wizard shows for one event. */
 export async function getEditableEvent(db: Executor, actor: Actor | null, eventId: string) {
   const event = await loadManagedEvent(db, actor, eventId);
-  const [template, tickets, points, steps, questions] = await Promise.all([
+  const [template, [category], tickets, points, steps, questions] = await Promise.all([
     loadTemplate(db, event.templateId),
+    db
+      .select({ name: schema.categories.name, accent: schema.categories.accent })
+      .from(schema.categories)
+      .where(eq(schema.categories.id, event.categoryId)),
     db
       .select()
       .from(schema.ticketTypes)
@@ -167,6 +172,7 @@ export async function getEditableEvent(db: Executor, actor: Actor | null, eventI
       model: template.model,
       definition: template.definition,
     },
+    category: category!,
     tickets,
     meetingPoints: points,
     programme: steps,
@@ -211,6 +217,13 @@ export async function updateEvent(
     const template = await loadTemplate(db, event.templateId);
     details = validateDetails(template.definition, { ...event.details, ...patch.details });
   }
+  // The catalog says where its places are; letting go of one forgets its position (EVT-02).
+  const location =
+    patch.placeId && patch.placeId !== event.placeId
+      ? { location: await placeLocation(db, patch.placeId) }
+      : patch.placeId === null && event.placeId
+        ? { location: patch.location ?? null }
+        : {};
   // A hike's difficulty or a class's level says it: the organizer is not asked twice (EVT-08).
   const level = levelFromDetails(details);
   const { details: _ignored, coverMediaId: newCover, ...rest } = patch;
@@ -227,6 +240,7 @@ export async function updateEvent(
     .update(schema.events)
     .set({
       ...rest,
+      ...location,
       ...cover,
       details,
       ...(level ? { level } : {}),

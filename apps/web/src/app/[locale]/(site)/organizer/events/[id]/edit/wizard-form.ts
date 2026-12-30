@@ -30,6 +30,8 @@ export interface EventForm {
   startsAt: string;
   endsAt: string;
   venueName: string;
+  /** Catalog place behind `venueName`, if any (EVT-02). */
+  placeId: string | null;
   address: string;
   city: string;
   locationHiddenUntilBooking: boolean;
@@ -101,6 +103,7 @@ export function toForm(event: EventRow, coverMedia: MediaRef | null = null): Eve
     startsAt: toTunisInput(event.startsAt),
     endsAt: event.endsAt ? toTunisInput(event.endsAt) : '',
     venueName: text(event.venueName),
+    placeId: event.placeId,
     address: text(event.address),
     city: text(event.city),
     locationHiddenUntilBooking: event.locationHiddenUntilBooking,
@@ -150,6 +153,7 @@ export function toPatch(form: EventForm): EventPatch {
     ...(startsAt ? { startsAt } : {}),
     endsAt: fromTunisInput(form.endsAt),
     venueName: optionalText(form.venueName),
+    placeId: form.placeId,
     address: optionalText(form.address),
     city: optionalText(form.city),
     locationHiddenUntilBooking: form.locationHiddenUntilBooking,

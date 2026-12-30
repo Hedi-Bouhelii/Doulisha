@@ -61,6 +61,8 @@ export const eventPatchSchema = z.object({
   address: z.string().trim().max(300).nullish(),
   city: z.string().trim().max(80).nullish(),
   location: geoPointSchema.nullish(),
+  /** A place of the catalog; its position is read on the server. */
+  placeId: z.uuid().nullish(),
   locationHiddenUntilBooking: z.boolean().optional(),
   whatsappGroupUrl: whatsappGroupSchema.nullish(),
   minAge: z.number().int().min(0).max(99).nullish(),

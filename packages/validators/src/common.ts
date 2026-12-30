@@ -58,3 +58,13 @@ export const feedbackSchema = z.object({
   page: z.string().trim().startsWith('/').max(300).nullish(),
 });
 export type FeedbackInput = z.infer<typeof feedbackSchema>;
+
+/** WAP-02: what an organizer can be told on WhatsApp. */
+export const ALERT_KINDS = [
+  'new_booking',
+  'receipt',
+  'event_full',
+  'cancellation',
+  'evening',
+] as const;
+export type AlertKind = (typeof ALERT_KINDS)[number];

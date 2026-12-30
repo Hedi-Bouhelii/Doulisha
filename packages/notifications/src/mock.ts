@@ -1,4 +1,12 @@
-import type { EmailMessage, EmailSender, OutboxEntry, SmsMessage, SmsSender } from './types';
+import type {
+  EmailMessage,
+  EmailSender,
+  OutboxEntry,
+  SmsMessage,
+  SmsSender,
+  WhatsAppSender,
+} from './types';
+import { renderWhatsAppTemplate, templateValue } from './whatsapp-templates';
 
 const MAX_ENTRIES = 50;
 
@@ -36,6 +44,22 @@ export const mockEmailSender: EmailSender = {
     console.warn(`[mock email] to ${message.to}: ${message.subject}\n${message.text}`);
     return Promise.resolve();
   },
+};
+
+function pushWhatsApp(to: string, body: string) {
+  push({ channel: 'whatsapp', sentAt: new Date().toISOString(), to, body });
+  console.warn(`[mock whatsapp] to ${to}: ${body}`);
+  return Promise.resolve();
+}
+
+/** WAP-02 without Meta's keys: messages go to the dev outbox, as they would read. */
+export const mockWhatsAppSender: WhatsAppSender = {
+  send: ({ to, template, locale, values, path }) =>
+    pushWhatsApp(
+      to,
+      `${renderWhatsAppTemplate(template, locale, values.map(templateValue))}\n[${path}]`,
+    ),
+  sendCode: ({ to, code }) => pushWhatsApp(to, `Doulisha: ${code}`),
 };
 
 /** Latest messages first. Only exposed by the web app outside production. */

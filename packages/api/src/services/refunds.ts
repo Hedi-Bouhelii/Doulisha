@@ -12,6 +12,7 @@ import { reachBuyers } from './notices';
 import { getOwnOrder, organizerKey } from './payments';
 import { lockEventStock, movePlaces, offerFreedPlaces, orderBookings } from './stock';
 import { tellOffers } from './waitlist';
+import { alertOrganizers, bookingFacts } from './whatsapp';
 
 const ACTIVE_BOOKINGS = ['held', 'confirmed', 'offered', 'waitlisted'] as const;
 
@@ -106,6 +107,16 @@ export async function cancelOwnBooking(
     return { ...own, offered: offered.length };
   });
   await tellOffers(db, deps, order.eventId, now);
+  await alertOrganizers(
+    db,
+    deps,
+    order.eventId,
+    async () => {
+      const facts = await bookingFacts(db, order.id);
+      return facts && { kind: 'cancellation', ...facts };
+    },
+    { kind: 'cancellation' },
+  );
   return result;
 }
 

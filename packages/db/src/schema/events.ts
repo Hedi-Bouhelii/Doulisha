@@ -30,6 +30,7 @@ import {
   ticketKind,
 } from './enums';
 import { organizerProfiles, users } from './identity';
+import { places } from './places';
 import { media } from './social';
 
 /** Spec 1.3 categories. Names in ar/fr/en; each has an icon and accent colour. */
@@ -115,6 +116,8 @@ export const events = pgTable(
     address: text(),
     city: text(),
     location: geographyPoint(),
+    /** EVT-02: the catalog place chosen by the organizer, which gave `location`. */
+    placeId: uuid().references(() => places.id, { onDelete: 'set null' }),
     /** EVT-02 "place revealed after booking". */
     locationHiddenUntilBooking: boolean().notNull().default(false),
     minAge: smallint(),
@@ -171,6 +174,7 @@ export const events = pgTable(
     index().on(t.categoryId),
     index().on(t.city),
     index().on(t.activity),
+    index().on(t.placeId),
     index('events_location_gist').using('gist', t.location),
     index('events_title_trgm').using(
       'gin',

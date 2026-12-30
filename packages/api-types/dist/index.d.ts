@@ -2479,6 +2479,133 @@ declare const notificationLog: drizzle_orm_pg_core.PgTableWithColumns<{
     };
     dialect: "pg";
 }>;
+/** WAP-02: WhatsApp messages sent, for the daily limits and so that nothing is sent twice. */
+declare const whatsappMessages: drizzle_orm_pg_core.PgTableWithColumns<{
+    name: "whatsapp_messages";
+    schema: undefined;
+    columns: {
+        id: drizzle_orm_pg_core.PgColumn<{
+            name: "id";
+            tableName: "whatsapp_messages";
+            dataType: "string";
+            columnType: "PgUUID";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: true;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        userId: drizzle_orm_pg_core.PgColumn<{
+            name: "userId";
+            tableName: "whatsapp_messages";
+            dataType: "string";
+            columnType: "PgUUID";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        eventId: drizzle_orm_pg_core.PgColumn<{
+            name: "eventId";
+            tableName: "whatsapp_messages";
+            dataType: "string";
+            columnType: "PgUUID";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        phone: drizzle_orm_pg_core.PgColumn<{
+            name: "phone";
+            tableName: "whatsapp_messages";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        kind: drizzle_orm_pg_core.PgColumn<{
+            name: "kind";
+            tableName: "whatsapp_messages";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        key: drizzle_orm_pg_core.PgColumn<{
+            name: "key";
+            tableName: "whatsapp_messages";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        createdAt: drizzle_orm_pg_core.PgColumn<{
+            name: "createdAt";
+            tableName: "whatsapp_messages";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+    };
+    dialect: "pg";
+}>;
 /** Messages an organizer sent to everyone with a booking (COM-02). */
 declare const broadcasts: drizzle_orm_pg_core.PgTableWithColumns<{
     name: "broadcasts";
@@ -2636,6 +2763,10 @@ declare const reportTarget: drizzle_orm_pg_core.PgEnum<["event", "post", "commen
 /** F-10: what an organizer sends the team from the dashboard. */
 declare const feedbackKind: drizzle_orm_pg_core.PgEnum<["problem", "suggestion"]>;
 declare const feedbackStatus: drizzle_orm_pg_core.PgEnum<["open", "done"]>;
+/** PLC-01: places catalog, imported from OpenStreetMap. */
+declare const osmType: drizzle_orm_pg_core.PgEnum<["node", "way", "relation"]>;
+declare const placeCategory: drizzle_orm_pg_core.PgEnum<["nature", "camping", "parks", "sport", "stays", "culture", "wellness"]>;
+declare const placeStatus: drizzle_orm_pg_core.PgEnum<["imported", "verified", "claimed", "hidden"]>;
 declare const reportStatus: drizzle_orm_pg_core.PgEnum<["open", "reviewing", "actioned", "dismissed"]>;
 /** The four event models (6.1). */
 declare const eventModel: drizzle_orm_pg_core.PgEnum<["ticketed", "group_trip", "private", "slot_booking"]>;
@@ -3525,6 +3656,23 @@ declare const events: drizzle_orm_pg_core.PgTableWithColumns<{
         }, {}, {
             pgColumnBuilderBrand: "PgCustomColumnBuilderBrand";
         }>;
+        placeId: drizzle_orm_pg_core.PgColumn<{
+            name: "placeId";
+            tableName: "events";
+            dataType: "string";
+            columnType: "PgUUID";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
         locationHiddenUntilBooking: drizzle_orm_pg_core.PgColumn<{
             name: "locationHiddenUntilBooking";
             tableName: "events";
@@ -3607,7 +3755,7 @@ declare const events: drizzle_orm_pg_core.PgTableWithColumns<{
             tableName: "events";
             dataType: "string";
             columnType: "PgText";
-            data: "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "camping" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "wellness" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity";
+            data: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity";
             driverParam: string;
             notNull: false;
             hasDefault: false;
@@ -3619,7 +3767,7 @@ declare const events: drizzle_orm_pg_core.PgTableWithColumns<{
             identity: undefined;
             generated: undefined;
         }, {}, {
-            $type: "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "camping" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "wellness" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity";
+            $type: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity";
         }>;
         level: drizzle_orm_pg_core.PgColumn<{
             name: "level";
@@ -7623,6 +7771,230 @@ declare const verifications: drizzle_orm_pg_core.PgTableWithColumns<{
     dialect: "pg";
 }>;
 /** COM-04 per type and channel (table in MVP, settings UI in V1). */
+/**
+ * WAP-02: the WhatsApp number an organizer proved is theirs, and the alerts
+ * they want on it. A new number waits in `pendingPhone` until its code is typed.
+ */
+declare const whatsappLinks: drizzle_orm_pg_core.PgTableWithColumns<{
+    name: "whatsapp_links";
+    schema: undefined;
+    columns: {
+        createdAt: drizzle_orm_pg_core.PgColumn<{
+            name: "createdAt";
+            tableName: "whatsapp_links";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        updatedAt: drizzle_orm_pg_core.PgColumn<{
+            name: "updatedAt";
+            tableName: "whatsapp_links";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        userId: drizzle_orm_pg_core.PgColumn<{
+            name: "userId";
+            tableName: "whatsapp_links";
+            dataType: "string";
+            columnType: "PgUUID";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: true;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        phone: drizzle_orm_pg_core.PgColumn<{
+            name: "phone";
+            tableName: "whatsapp_links";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        verifiedAt: drizzle_orm_pg_core.PgColumn<{
+            name: "verifiedAt";
+            tableName: "whatsapp_links";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        alerts: drizzle_orm_pg_core.PgColumn<{
+            name: "alerts";
+            tableName: "whatsapp_links";
+            dataType: "array";
+            columnType: "PgArray";
+            data: string[];
+            driverParam: string | string[];
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: drizzle_orm.Column<{
+                name: "";
+                tableName: "whatsapp_links";
+                dataType: "string";
+                columnType: "PgText";
+                data: string;
+                driverParam: string;
+                notNull: false;
+                hasDefault: false;
+                isPrimaryKey: false;
+                isAutoincrement: false;
+                hasRuntimeDefault: false;
+                enumValues: [string, ...string[]];
+                baseColumn: never;
+                identity: undefined;
+                generated: undefined;
+            }, {}, {}>;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {
+            baseBuilder: drizzle_orm_pg_core.PgColumnBuilder<{
+                name: "";
+                dataType: "string";
+                columnType: "PgText";
+                data: string;
+                enumValues: [string, ...string[]];
+                driverParam: string;
+            }, {}, {}, drizzle_orm.ColumnBuilderExtraConfig>;
+            size: undefined;
+        }>;
+        locale: drizzle_orm_pg_core.PgColumn<{
+            name: "locale";
+            tableName: "whatsapp_links";
+            dataType: "string";
+            columnType: "PgEnumColumn";
+            data: "ar" | "fr" | "en";
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: ["ar", "fr", "en"];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        pendingPhone: drizzle_orm_pg_core.PgColumn<{
+            name: "pendingPhone";
+            tableName: "whatsapp_links";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        codeHash: drizzle_orm_pg_core.PgColumn<{
+            name: "codeHash";
+            tableName: "whatsapp_links";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        codeExpiresAt: drizzle_orm_pg_core.PgColumn<{
+            name: "codeExpiresAt";
+            tableName: "whatsapp_links";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        codeTries: drizzle_orm_pg_core.PgColumn<{
+            name: "codeTries";
+            tableName: "whatsapp_links";
+            dataType: "number";
+            columnType: "PgInteger";
+            data: number;
+            driverParam: string | number;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+    };
+    dialect: "pg";
+}>;
 declare const notificationPreferences: drizzle_orm_pg_core.PgTableWithColumns<{
     name: "notification_preferences";
     schema: undefined;
@@ -7704,6 +8076,456 @@ declare const notificationPreferences: drizzle_orm_pg_core.PgTableWithColumns<{
             driverParam: string;
             notNull: true;
             hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+    };
+    dialect: "pg";
+}>;
+
+/**
+ * PLC-01: Doulisha's own catalog of Tunisian places, imported every week from
+ * OpenStreetMap (ODbL: "© OpenStreetMap contributors" wherever it shows). The
+ * import owns the columns that come from OpenStreetMap; `status` is Doulisha's.
+ */
+declare const places: drizzle_orm_pg_core.PgTableWithColumns<{
+    name: "places";
+    schema: undefined;
+    columns: {
+        createdAt: drizzle_orm_pg_core.PgColumn<{
+            name: "createdAt";
+            tableName: "places";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        updatedAt: drizzle_orm_pg_core.PgColumn<{
+            name: "updatedAt";
+            tableName: "places";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        id: drizzle_orm_pg_core.PgColumn<{
+            name: "id";
+            tableName: "places";
+            dataType: "string";
+            columnType: "PgUUID";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: true;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        osmType: drizzle_orm_pg_core.PgColumn<{
+            name: "osmType";
+            tableName: "places";
+            dataType: "string";
+            columnType: "PgEnumColumn";
+            data: "node" | "way" | "relation";
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: ["node", "way", "relation"];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        osmId: drizzle_orm_pg_core.PgColumn<{
+            name: "osmId";
+            tableName: "places";
+            dataType: "number";
+            columnType: "PgBigInt53";
+            data: number;
+            driverParam: string | number;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        category: drizzle_orm_pg_core.PgColumn<{
+            name: "category";
+            tableName: "places";
+            dataType: "string";
+            columnType: "PgEnumColumn";
+            data: "nature" | "camping" | "parks" | "sport" | "stays" | "culture" | "wellness";
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: ["nature", "camping", "parks", "sport", "stays", "culture", "wellness"];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        kind: drizzle_orm_pg_core.PgColumn<{
+            name: "kind";
+            tableName: "places";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        name: drizzle_orm_pg_core.PgColumn<{
+            name: "name";
+            tableName: "places";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        nameAr: drizzle_orm_pg_core.PgColumn<{
+            name: "nameAr";
+            tableName: "places";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        nameFr: drizzle_orm_pg_core.PgColumn<{
+            name: "nameFr";
+            tableName: "places";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        nameEn: drizzle_orm_pg_core.PgColumn<{
+            name: "nameEn";
+            tableName: "places";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        location: drizzle_orm_pg_core.PgColumn<{
+            name: "location";
+            tableName: "places";
+            dataType: "custom";
+            columnType: "PgCustomColumn";
+            data: GeoPoint;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {
+            pgColumnBuilderBrand: "PgCustomColumnBuilderBrand";
+        }>;
+        governorate: drizzle_orm_pg_core.PgColumn<{
+            name: "governorate";
+            tableName: "places";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        tags: drizzle_orm_pg_core.PgColumn<{
+            name: "tags";
+            tableName: "places";
+            dataType: "json";
+            columnType: "PgJsonb";
+            data: Record<string, string>;
+            driverParam: unknown;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {
+            $type: Record<string, string>;
+        }>;
+        status: drizzle_orm_pg_core.PgColumn<{
+            name: "status";
+            tableName: "places";
+            dataType: "string";
+            columnType: "PgEnumColumn";
+            data: "imported" | "verified" | "claimed" | "hidden";
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: ["imported", "verified", "claimed", "hidden"];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        lastSeenAt: drizzle_orm_pg_core.PgColumn<{
+            name: "lastSeenAt";
+            tableName: "places";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        missingSince: drizzle_orm_pg_core.PgColumn<{
+            name: "missingSince";
+            tableName: "places";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+    };
+    dialect: "pg";
+}>;
+/** PLC-01: one row per import, to see when the catalog was last refreshed and what changed. */
+declare const placeImports: drizzle_orm_pg_core.PgTableWithColumns<{
+    name: "place_imports";
+    schema: undefined;
+    columns: {
+        id: drizzle_orm_pg_core.PgColumn<{
+            name: "id";
+            tableName: "place_imports";
+            dataType: "string";
+            columnType: "PgUUID";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: true;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        startedAt: drizzle_orm_pg_core.PgColumn<{
+            name: "startedAt";
+            tableName: "place_imports";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        finishedAt: drizzle_orm_pg_core.PgColumn<{
+            name: "finishedAt";
+            tableName: "place_imports";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        found: drizzle_orm_pg_core.PgColumn<{
+            name: "found";
+            tableName: "place_imports";
+            dataType: "number";
+            columnType: "PgInteger";
+            data: number;
+            driverParam: string | number;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        added: drizzle_orm_pg_core.PgColumn<{
+            name: "added";
+            tableName: "place_imports";
+            dataType: "number";
+            columnType: "PgInteger";
+            data: number;
+            driverParam: string | number;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        updated: drizzle_orm_pg_core.PgColumn<{
+            name: "updated";
+            tableName: "place_imports";
+            dataType: "number";
+            columnType: "PgInteger";
+            data: number;
+            driverParam: string | number;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        missing: drizzle_orm_pg_core.PgColumn<{
+            name: "missing";
+            tableName: "place_imports";
+            dataType: "number";
+            columnType: "PgInteger";
+            data: number;
+            driverParam: string | number;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        complete: drizzle_orm_pg_core.PgColumn<{
+            name: "complete";
+            tableName: "place_imports";
+            dataType: "boolean";
+            columnType: "PgBoolean";
+            data: boolean;
+            driverParam: boolean;
+            notNull: true;
+            hasDefault: false;
             isPrimaryKey: false;
             isAutoincrement: false;
             hasRuntimeDefault: false;
@@ -9413,6 +10235,7 @@ declare const schema_organizerPhotos: typeof organizerPhotos;
 declare const schema_organizerPhotosRelations: typeof organizerPhotosRelations;
 declare const schema_organizerProfiles: typeof organizerProfiles;
 declare const schema_organizerProfilesRelations: typeof organizerProfilesRelations;
+declare const schema_osmType: typeof osmType;
 declare const schema_parseEwkbPoint: typeof parseEwkbPoint;
 declare const schema_paymentMethod: typeof paymentMethod;
 declare const schema_paymentProofs: typeof paymentProofs;
@@ -9422,6 +10245,10 @@ declare const schema_payments: typeof payments;
 declare const schema_paymentsRelations: typeof paymentsRelations;
 declare const schema_payoutStatus: typeof payoutStatus;
 declare const schema_payouts: typeof payouts;
+declare const schema_placeCategory: typeof placeCategory;
+declare const schema_placeImports: typeof placeImports;
+declare const schema_placeStatus: typeof placeStatus;
+declare const schema_places: typeof places;
 declare const schema_posts: typeof posts;
 declare const schema_profileSensitive: typeof profileSensitive;
 declare const schema_profileVisibility: typeof profileVisibility;
@@ -9463,8 +10290,10 @@ declare const schema_users: typeof users;
 declare const schema_usersRelations: typeof usersRelations;
 declare const schema_verificationDocument: typeof verificationDocument;
 declare const schema_verifications: typeof verifications;
+declare const schema_whatsappLinks: typeof whatsappLinks;
+declare const schema_whatsappMessages: typeof whatsappMessages;
 declare namespace schema {
-  export { schema_accounts as accounts, schema_attendees as attendees, schema_attendeesRelations as attendeesRelations, schema_authTokens as authTokens, schema_blocks as blocks, schema_bookingQuestions as bookingQuestions, schema_bookingStatus as bookingStatus, schema_bookings as bookings, schema_bookingsRelations as bookingsRelations, schema_broadcasts as broadcasts, schema_cancellationPolicy as cancellationPolicy, schema_categories as categories, schema_categoriesRelations as categoriesRelations, schema_checklists as checklists, schema_comments as comments, schema_conversationKind as conversationKind, schema_conversationReads as conversationReads, schema_conversations as conversations, schema_createdAt as createdAt, schema_deletedAt as deletedAt, schema_discountKind as discountKind, schema_eventModel as eventModel, schema_eventStatus as eventStatus, schema_eventVisibility as eventVisibility, schema_events as events, schema_eventsRelations as eventsRelations, schema_feedback as feedback, schema_feedbackKind as feedbackKind, schema_feedbackStatus as feedbackStatus, schema_followTarget as followTarget, schema_follows as follows, schema_friendshipStatus as friendshipStatus, schema_friendships as friendships, schema_geographyPoint as geographyPoint, schema_id as id, schema_invitationChannel as invitationChannel, schema_invitations as invitations, schema_invitationsRelations as invitationsRelations, schema_inviteAudience as inviteAudience, schema_invoices as invoices, schema_itinerarySteps as itinerarySteps, schema_ledgerDirection as ledgerDirection, schema_ledgerEntries as ledgerEntries, schema_legalStatus as legalStatus, schema_locale as locale, schema_media as media, schema_mediaKind as mediaKind, schema_mediaProvider as mediaProvider, schema_mediaPurpose as mediaPurpose, schema_meetingPoints as meetingPoints, schema_meetingPointsRelations as meetingPointsRelations, schema_messages as messages, schema_notificationChannel as notificationChannel, schema_notificationLog as notificationLog, schema_notificationPreferences as notificationPreferences, schema_occurrences as occurrences, schema_orderKind as orderKind, schema_orderSource as orderSource, schema_orderStatus as orderStatus, schema_orders as orders, schema_ordersRelations as ordersRelations, schema_organizerAgreements as organizerAgreements, schema_organizerPhotos as organizerPhotos, schema_organizerPhotosRelations as organizerPhotosRelations, schema_organizerProfiles as organizerProfiles, schema_organizerProfilesRelations as organizerProfilesRelations, schema_parseEwkbPoint as parseEwkbPoint, schema_paymentMethod as paymentMethod, schema_paymentProofs as paymentProofs, schema_paymentProvider as paymentProvider, schema_paymentStatus as paymentStatus, schema_payments as payments, schema_paymentsRelations as paymentsRelations, schema_payoutStatus as payoutStatus, schema_payouts as payouts, schema_posts as posts, schema_profileSensitive as profileSensitive, schema_profileVisibility as profileVisibility, schema_profiles as profiles, schema_profilesRelations as profilesRelations, schema_promoCodes as promoCodes, schema_providerProfiles as providerProfiles, schema_providerType as providerType, schema_questionType as questionType, schema_reactionKind as reactionKind, schema_reactionTarget as reactionTarget, schema_reactions as reactions, schema_refundStatus as refundStatus, schema_refunds as refunds, schema_registrationType as registrationType, schema_reportStatus as reportStatus, schema_reportTarget as reportTarget, schema_reports as reports, schema_reviewStatus as reviewStatus, schema_rsvpStatus as rsvpStatus, schema_rsvps as rsvps, schema_rsvpsRelations as rsvpsRelations, schema_sessions as sessions, schema_storageBucket as storageBucket, schema_subscriptionPlan as subscriptionPlan, schema_subscriptionStatus as subscriptionStatus, schema_subscriptions as subscriptions, schema_templates as templates, schema_templatesRelations as templatesRelations, schema_ticketKind as ticketKind, schema_ticketTypes as ticketTypes, schema_ticketTypesRelations as ticketTypesRelations, schema_timestamps as timestamps, schema_updatedAt as updatedAt, schema_userRole as userRole, schema_userRoles as userRoles, schema_userRolesRelations as userRolesRelations, schema_users as users, schema_usersRelations as usersRelations, schema_verificationDocument as verificationDocument, schema_verifications as verifications };
+  export { schema_accounts as accounts, schema_attendees as attendees, schema_attendeesRelations as attendeesRelations, schema_authTokens as authTokens, schema_blocks as blocks, schema_bookingQuestions as bookingQuestions, schema_bookingStatus as bookingStatus, schema_bookings as bookings, schema_bookingsRelations as bookingsRelations, schema_broadcasts as broadcasts, schema_cancellationPolicy as cancellationPolicy, schema_categories as categories, schema_categoriesRelations as categoriesRelations, schema_checklists as checklists, schema_comments as comments, schema_conversationKind as conversationKind, schema_conversationReads as conversationReads, schema_conversations as conversations, schema_createdAt as createdAt, schema_deletedAt as deletedAt, schema_discountKind as discountKind, schema_eventModel as eventModel, schema_eventStatus as eventStatus, schema_eventVisibility as eventVisibility, schema_events as events, schema_eventsRelations as eventsRelations, schema_feedback as feedback, schema_feedbackKind as feedbackKind, schema_feedbackStatus as feedbackStatus, schema_followTarget as followTarget, schema_follows as follows, schema_friendshipStatus as friendshipStatus, schema_friendships as friendships, schema_geographyPoint as geographyPoint, schema_id as id, schema_invitationChannel as invitationChannel, schema_invitations as invitations, schema_invitationsRelations as invitationsRelations, schema_inviteAudience as inviteAudience, schema_invoices as invoices, schema_itinerarySteps as itinerarySteps, schema_ledgerDirection as ledgerDirection, schema_ledgerEntries as ledgerEntries, schema_legalStatus as legalStatus, schema_locale as locale, schema_media as media, schema_mediaKind as mediaKind, schema_mediaProvider as mediaProvider, schema_mediaPurpose as mediaPurpose, schema_meetingPoints as meetingPoints, schema_meetingPointsRelations as meetingPointsRelations, schema_messages as messages, schema_notificationChannel as notificationChannel, schema_notificationLog as notificationLog, schema_notificationPreferences as notificationPreferences, schema_occurrences as occurrences, schema_orderKind as orderKind, schema_orderSource as orderSource, schema_orderStatus as orderStatus, schema_orders as orders, schema_ordersRelations as ordersRelations, schema_organizerAgreements as organizerAgreements, schema_organizerPhotos as organizerPhotos, schema_organizerPhotosRelations as organizerPhotosRelations, schema_organizerProfiles as organizerProfiles, schema_organizerProfilesRelations as organizerProfilesRelations, schema_osmType as osmType, schema_parseEwkbPoint as parseEwkbPoint, schema_paymentMethod as paymentMethod, schema_paymentProofs as paymentProofs, schema_paymentProvider as paymentProvider, schema_paymentStatus as paymentStatus, schema_payments as payments, schema_paymentsRelations as paymentsRelations, schema_payoutStatus as payoutStatus, schema_payouts as payouts, schema_placeCategory as placeCategory, schema_placeImports as placeImports, schema_placeStatus as placeStatus, schema_places as places, schema_posts as posts, schema_profileSensitive as profileSensitive, schema_profileVisibility as profileVisibility, schema_profiles as profiles, schema_profilesRelations as profilesRelations, schema_promoCodes as promoCodes, schema_providerProfiles as providerProfiles, schema_providerType as providerType, schema_questionType as questionType, schema_reactionKind as reactionKind, schema_reactionTarget as reactionTarget, schema_reactions as reactions, schema_refundStatus as refundStatus, schema_refunds as refunds, schema_registrationType as registrationType, schema_reportStatus as reportStatus, schema_reportTarget as reportTarget, schema_reports as reports, schema_reviewStatus as reviewStatus, schema_rsvpStatus as rsvpStatus, schema_rsvps as rsvps, schema_rsvpsRelations as rsvpsRelations, schema_sessions as sessions, schema_storageBucket as storageBucket, schema_subscriptionPlan as subscriptionPlan, schema_subscriptionStatus as subscriptionStatus, schema_subscriptions as subscriptions, schema_templates as templates, schema_templatesRelations as templatesRelations, schema_ticketKind as ticketKind, schema_ticketTypes as ticketTypes, schema_ticketTypesRelations as ticketTypesRelations, schema_timestamps as timestamps, schema_updatedAt as updatedAt, schema_userRole as userRole, schema_userRoles as userRoles, schema_userRolesRelations as userRolesRelations, schema_users as users, schema_usersRelations as usersRelations, schema_verificationDocument as verificationDocument, schema_verifications as verifications, schema_whatsappLinks as whatsappLinks, schema_whatsappMessages as whatsappMessages };
   export type { schema_AnnouncedEvent as AnnouncedEvent, schema_GeoPoint as GeoPoint, LocalizedText$1 as LocalizedText, schema_MediaCropData as MediaCropData, schema_Utm as Utm };
 }
 
@@ -10939,6 +11768,20 @@ interface ServiceDeps {
      * renders the text in the buyer's language. Optional: tests and scripts skip it.
      */
     notify?: (notice: BuyerNotice) => Promise<void>;
+    /** WAP-02: WhatsApp messages to organizers. Absent while WHATSAPP_ENABLED is off. */
+    whatsapp?: {
+        sendCode: (message: {
+            to: string;
+            locale: Locale;
+            code: string;
+        }) => Promise<void>;
+        sendAlert: (alert: OrganizerAlert & {
+            to: string;
+            locale: Locale;
+            eventId: string;
+            eventTitle: string;
+        }) => Promise<void>;
+    } | undefined;
     /** Channels that really reach people. Absent: both. */
     channels?: {
         sms: boolean;
@@ -10949,6 +11792,32 @@ interface ServiceDeps {
     /** Records a funnel step (F-04). Returns at once; absent when statistics are off. */
     track?: ((event: TrackedEvent) => void) | undefined;
 }
+/** What just happened to an event, for the people who run it (WAP-02). */
+type OrganizerAlert = {
+    kind: 'new_booking';
+    buyer: string;
+    places: number;
+    status: 'confirmed' | 'awaiting_payment' | 'waitlisted';
+    /** "18/25", or "18" without a limit. */
+    fill: string;
+} | {
+    kind: 'receipt';
+    buyer: string;
+    amountMillimes: number;
+} | {
+    kind: 'event_full';
+    places: number;
+} | {
+    kind: 'cancellation';
+    buyer: string;
+    places: number;
+    fill: string;
+} | {
+    kind: 'evening';
+    startsAt: Date;
+    confirmed: number;
+    waiting: number;
+};
 /** A funnel step. Never a name, phone, e-mail, address or free text. */
 interface TrackedEvent {
     name: 'event_created' | 'event_published' | 'link_opened' | 'booking_started' | 'booking_confirmed' | 'proof_validated' | 'ticket_scanned'
@@ -13025,6 +13894,23 @@ declare const explorableTables: {
             }, {}, {
                 pgColumnBuilderBrand: "PgCustomColumnBuilderBrand";
             }>;
+            placeId: drizzle_orm_pg_core.PgColumn<{
+                name: "placeId";
+                tableName: "events";
+                dataType: "string";
+                columnType: "PgUUID";
+                data: string;
+                driverParam: string;
+                notNull: false;
+                hasDefault: false;
+                isPrimaryKey: false;
+                isAutoincrement: false;
+                hasRuntimeDefault: false;
+                enumValues: undefined;
+                baseColumn: never;
+                identity: undefined;
+                generated: undefined;
+            }, {}, {}>;
             locationHiddenUntilBooking: drizzle_orm_pg_core.PgColumn<{
                 name: "locationHiddenUntilBooking";
                 tableName: "events";
@@ -13107,7 +13993,7 @@ declare const explorableTables: {
                 tableName: "events";
                 dataType: "string";
                 columnType: "PgText";
-                data: "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "camping" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "wellness" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity";
+                data: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity";
                 driverParam: string;
                 notNull: false;
                 hasDefault: false;
@@ -13119,7 +14005,7 @@ declare const explorableTables: {
                 identity: undefined;
                 generated: undefined;
             }, {}, {
-                $type: "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "camping" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "wellness" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity";
+                $type: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity";
             }>;
             level: drizzle_orm_pg_core.PgColumn<{
                 name: "level";
@@ -15805,10 +16691,11 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                     address: string | null;
                     city: string | null;
                     location: GeoPoint | null;
+                    placeId: string | null;
                     locationHiddenUntilBooking: boolean;
                     minAge: number | null;
                     audience: string[];
-                    activity: "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "camping" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "wellness" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity" | null;
+                    activity: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity" | null;
                     level: "easy" | "moderate" | "challenging" | null;
                     moods: ("calm" | "adventure" | "festive" | "social" | "romantic" | "discovery")[];
                     capacity: number | null;
@@ -15832,6 +16719,10 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                     name: LocalizedText$1;
                     model: "ticketed" | "group_trip" | "private" | "slot_booking";
                     definition: TemplateDefinitionData;
+                };
+                category: {
+                    name: LocalizedText$1;
+                    accent: string;
                 };
                 tickets: {
                     createdAt: Date;
@@ -15908,11 +16799,12 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                         lat: number;
                         lng: number;
                     } | null | undefined;
+                    placeId?: string | null | undefined;
                     locationHiddenUntilBooking?: boolean | undefined;
                     whatsappGroupUrl?: string | null | undefined;
                     minAge?: number | null | undefined;
                     audience?: ("kids" | "couple" | "friends" | "solo" | "family")[] | undefined;
-                    activity?: "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "camping" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "wellness" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity" | null | undefined;
+                    activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity" | null | undefined;
                     level?: "easy" | "moderate" | "challenging" | null | undefined;
                     moods?: ("calm" | "adventure" | "festive" | "social" | "romantic" | "discovery")[] | undefined;
                     capacity?: number | null | undefined;
@@ -16171,6 +17063,11 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                     venueName: string | null;
                     address: string | null;
                     city: string | null;
+                    point: {
+                        fromCatalog: boolean;
+                        lng: number;
+                        lat: number;
+                    } | null;
                     coverUrl: string | null;
                     coverMedia: MediaRef | null;
                     cancellationPolicy: "moderate" | "flexible" | "strict";
@@ -17195,6 +18092,59 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
             meta: object;
         }>;
     }>>;
+    whatsapp: _trpc_server.TRPCBuiltRouter<{
+        ctx: Context;
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: undefined;
+                fieldErrors: {} | undefined;
+                details: Record<string, unknown> | undefined;
+                code: _trpc_server.TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: _trpc_server.TRPC_ERROR_CODE_NUMBER;
+        };
+        transformer: true;
+    }, _trpc_server.TRPCDecorateCreateRouterOptions<{
+        status: _trpc_server.TRPCQueryProcedure<{
+            input: void;
+            output: {
+                phone: string | null;
+                pendingPhone: string | null;
+                alerts: ("new_booking" | "receipt" | "event_full" | "cancellation" | "evening")[];
+            } | null;
+            meta: object;
+        }>;
+        requestCode: _trpc_server.TRPCMutationProcedure<{
+            input: {
+                phone: string;
+            };
+            output: void;
+            meta: object;
+        }>;
+        confirm: _trpc_server.TRPCMutationProcedure<{
+            input: {
+                code: string;
+            };
+            output: void;
+            meta: object;
+        }>;
+        setAlerts: _trpc_server.TRPCMutationProcedure<{
+            input: {
+                alerts: ("new_booking" | "receipt" | "event_full" | "cancellation" | "evening")[];
+            };
+            output: void;
+            meta: object;
+        }>;
+        unlink: _trpc_server.TRPCMutationProcedure<{
+            input: void;
+            output: void;
+            meta: object;
+        }>;
+    }>>;
     members: _trpc_server.TRPCBuiltRouter<{
         ctx: Context;
         meta: object;
@@ -17241,6 +18191,37 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 isSelf: boolean;
                 viewerBlocked: boolean;
             };
+            meta: object;
+        }>;
+    }>>;
+    places: _trpc_server.TRPCBuiltRouter<{
+        ctx: Context;
+        meta: object;
+        errorShape: {
+            message: string;
+            data: {
+                stack: undefined;
+                fieldErrors: {} | undefined;
+                details: Record<string, unknown> | undefined;
+                code: _trpc_server.TRPC_ERROR_CODE_KEY;
+                httpStatus: number;
+                path?: string;
+            };
+            code: _trpc_server.TRPC_ERROR_CODE_NUMBER;
+        };
+        transformer: true;
+    }, _trpc_server.TRPCDecorateCreateRouterOptions<{
+        search: _trpc_server.TRPCQueryProcedure<{
+            input: {
+                query: string;
+            };
+            output: {
+                id: string;
+                name: string;
+                category: "nature" | "camping" | "parks" | "sport" | "stays" | "culture" | "wellness";
+                kind: string;
+                governorate: string;
+            }[];
             meta: object;
         }>;
     }>>;
@@ -17495,6 +18476,12 @@ interface EventDetailDto {
     address: string | null;
     city: string | null;
     locationHidden: boolean;
+    /** Exact position, when known and not kept for participants. */
+    point: {
+        lat: number;
+        lng: number;
+        fromCatalog: boolean;
+    } | null;
     minAge: number | null;
     capacity: number | null;
     placesTaken: number;

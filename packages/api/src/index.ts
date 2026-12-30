@@ -12,7 +12,7 @@ export {
   type SocialProvider,
 } from './domain/sign-in-methods';
 export { handlePaymentEvent } from './services/payments';
-export { runDailyJob } from './services/jobs';
+export { runDailyJob, runEveningJob } from './services/jobs';
 export { getProofForViewer } from './services/tickets';
 export { loadProofMedia } from './services/media-refs';
 export { loadManagedEvent } from './services/event-editor';

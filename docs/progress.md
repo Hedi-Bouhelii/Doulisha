@@ -25,10 +25,10 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | P1-17 | F-12: city names in Arabic                                                  | done   |
 | P1-18 | EVT-08: Planner metadata                                                    | done   |
 | P1-19 | PLC-01, PLC-03: places import, coverage report, attribution                 | done   |
-| P1-20 | EVT-02: pick a catalog place, which gives the event coordinates             | todo   |
-| P1-21 | STU-01: poster and story templates, editable text                           | todo   |
-| P1-22 | STU-02: captions in three languages                                         | todo   |
-| P1-23 | WAP-02: WhatsApp alerts behind `WHATSAPP_ENABLED`                           | todo   |
+| P1-20 | EVT-02: pick a catalog place, which gives the event coordinates             | done   |
+| P1-21 | STU-01: poster and story templates, editable text                           | done   |
+| P1-22 | STU-02: captions in three languages                                         | done   |
+| P1-23 | WAP-02: WhatsApp alerts behind `WHATSAPP_ENABLED`                           | done   |
 | P1-24 | ACC-03, ADM-01: verification, moderation, featured trips                    | todo   |
 | P1-25 | ADM-02: KPI page                                                            | todo   |
 
@@ -158,3 +158,34 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - Waiting for the founder: action 11b, to run it on production.
 - Migration `0013_places.sql`, additive. To undo: `drop table place_imports, places; drop type place_status, place_category, osm_type;`.
 - Tests: `osm.test.ts`, `places.int.test.ts` (rolled back), and two real imports, the second one with a restricted database role.
+
+### P1-20 A catalog place for an event (EVT-02, PLC-03, J2, done 2026-12-30)
+
+- Plan: the wizard's place field proposes catalog places while the organizer types; choosing one links the event to it, and the server copies its position. Typing something else goes back to a place of one's own.
+- The event page and the ticket get a "Directions" link when the position is known. A position kept for participants shows on confirmed tickets only.
+- "© OpenStreetMap contributors" shows under the suggestions, the chosen place and the directions.
+- With a position, "near me" finds the event.
+- Migration `0014_event_place.sql`, additive. To undo: `alter table events drop column place_id;`.
+- Tests: `places.int.test.ts`, `places.spec.ts`.
+
+### P1-21 Posters and stories (STU-01, done 2026-12-30)
+
+- Plan: a studio page per event (`/organizer/events/<id>/studio`): three designs, two formats, three languages, every text editable, a live preview of the real file, then share or download.
+- Drawn on the server from the event's photo and texts, with real Arabic type; stories keep clear of Instagram's buttons. Only people who manage the event can ask for one, because the words are free.
+- Fixed on the way: the share images of events had lost the dark fade behind their text, which made it hard to read on busy photos.
+- Tests: `studio.test.ts`, `studio.spec.ts`; the twelve French and Arabic variants were looked at.
+
+### P1-22 Captions (STU-02, done 2026-12-30)
+
+- Plan: a caption for Instagram, Facebook and WhatsApp in Arabic, French and English, made from the event's fields only, editable, with copy and WhatsApp buttons.
+- The booking link carries the network, so bookings are traced (SHR-04). The description is used only in the language it was written in. "Only N places left" shows from ten places down.
+- AI rewording comes with the AI gateway (AI-01, phase 2). Arabic wording to be read by a native speaker (founder action 11).
+- Tests: `studio.test.ts`, `studio.spec.ts`.
+
+### P1-23 WhatsApp alerts (WAP-02, done 2026-12-30)
+
+- Plan: a client for the official Cloud API behind `WHATSAPP_ENABLED`; a number proved with a code; one switch per alert on the organizer's profile page; five approved templates in three languages; an evening job for the summary before a trip.
+- Alerts reach the event's creator and the owner of its organizer profile, only with a proved number and the alert on. 40 a day at most each. A failed message never makes a booking fail.
+- Without keys, development sends to `/dev/outbox`, and a live site shows nothing.
+- Fixed on the way: `offline-payment.int.test.ts` failed at times because the daily job of another test file released its expired offer.
+- Tests: `whatsapp.test.ts`, `whatsapp.int.test.ts`, `whatsapp.spec.ts`. Not tried against Meta: it needs founder actions 12 to 12c. Group messages, questions and answers (WAP-01, WAP-03) are phase 2.
