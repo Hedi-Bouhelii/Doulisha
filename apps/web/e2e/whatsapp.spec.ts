@@ -1,4 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { createHmac } from 'node:crypto';
+
+import { expect, test, type Page } from '@playwright/test';
 
 import {
   bookAsGuest,
@@ -8,6 +10,74 @@ import {
   guestPage,
   readOutbox,
 } from './helpers';
+
+/** A message as Meta delivers it. Without its keys, the site trusts the secret "dev" (server/whatsapp.ts). */
+async function writeToDoulisha(
+  page: Page,
+  from: string,
+  message: { text: string } | { tap: string },
+  secret = 'dev',
+) {
+  const body = JSON.stringify({
+    object: 'whatsapp_business_account',
+    entry: [
+      {
+        changes: [
+          {
+            field: 'messages',
+            value: {
+              metadata: { phone_number_id: 'dev' },
+              messages: [
+                {
+                  from: from.replace('+', ''),
+                  id: `wamid.${Date.now()}.${Math.random()}`,
+                  timestamp: String(Math.floor(Date.now() / 1000)),
+                  ...('tap' in message
+                    ? {
+                        type: 'interactive',
+                        interactive: { type: 'button_reply', button_reply: { id: message.tap } },
+                      }
+                    : { type: 'text', text: { body: message.text } }),
+                },
+              ],
+            },
+          },
+        ],
+      },
+    ],
+  });
+  const response = await page.request.post('/api/whatsapp', {
+    headers: {
+      'content-type': 'application/json',
+      'x-hub-signature-256': `sha256=${createHmac('sha256', secret).update(body).digest('hex')}`,
+    },
+    data: body,
+  });
+  return response.status();
+}
+
+/** WAP-01: only Meta's calls are read, and an unknown number gets one line (W1). */
+test('WhatsApp questions need a signed call and a linked number', async ({ page }) => {
+  const check = (token: string) =>
+    page.request.get(
+      `/api/whatsapp?hub.mode=subscribe&hub.challenge=1158201444&hub.verify_token=${token}`,
+    );
+  expect(await (await check('dev')).text()).toBe('1158201444');
+  expect((await check('other')).status()).toBe(404);
+
+  const stranger = `+2165${Math.floor(1_000_000 + Math.random() * 8_999_999)}`;
+  expect(await writeToDoulisha(page, stranger, { text: 'salut' }, 'forged')).toBe(401);
+  const since = Date.now() - 1000;
+  expect(await writeToDoulisha(page, stranger, { text: 'Combien de confirmés ?' })).toBe(200);
+  const answer = await readOutbox(page, {
+    channel: 'whatsapp',
+    to: stranger,
+    since,
+    pattern: /[\s\S]+/,
+  });
+  expect(answer).toContain('n’est pas encore relié');
+  expect(answer).toContain('/fr/organizer/profile');
+});
 
 /** WAP-02: an organizer proves a number, hears about a booking, then stops the alerts. */
 test('an organizer gets a WhatsApp alert for a booking', async ({ page, browser }, info) => {
@@ -73,6 +143,29 @@ test('an organizer gets a WhatsApp alert for a booking', async ({ page, browser 
   expect(alert).toContain(`Invitée ${suffix}`);
   expect(alert).toContain('1/20');
   expect(alert).toContain(`[fr/organizer/events/${eventId}]`);
+
+  // WAP-03: the same number can ask, by writing or by tapping (W3).
+  since = Date.now();
+  expect(await writeToDoulisha(page, `+216${digits}`, { text: 'chhal confirmé?' })).toBe(200);
+  const summary = await readOutbox(page, {
+    channel: 'whatsapp',
+    to: `+216${digits}`,
+    since,
+    pattern: /[\s\S]+/,
+  });
+  expect(summary).toContain(title);
+  expect(summary).toContain('Places réservées : 1 sur 20');
+  expect(summary).toContain('Confirmés : 1');
+  since = Date.now();
+  await writeToDoulisha(page, `+216${digits}`, { tap: `unpaid:${eventId}` });
+  const unpaid = await readOutbox(page, {
+    channel: 'whatsapp',
+    to: `+216${digits}`,
+    since,
+    pattern: /[\s\S]+/,
+  });
+  expect(unpaid).toContain('1 réservation à payer');
+  expect(unpaid).toContain(`Invitée ${suffix}`);
 
   // The choice was kept; then the number is forgotten.
   await page.goto('/fr/organizer/profile');

@@ -40,9 +40,26 @@ export interface WhatsAppCode {
   code: string;
 }
 
+/**
+ * WAP-01: a free answer, which Meta allows (and does not charge) within 24
+ * hours of the person's own message. Longer texts than Meta takes are cut.
+ */
+export interface WhatsAppReply {
+  to: string;
+  body: string;
+  /** Up to 3, titles of 20 characters. */
+  buttons?: readonly { id: string; title: string }[];
+  /** Up to 10 rows, titles of 24 characters and descriptions of 72. */
+  list?: {
+    button: string;
+    rows: readonly { id: string; title: string; description?: string }[];
+  };
+}
+
 export interface WhatsAppSender {
   send(message: WhatsAppMessage): Promise<void>;
   sendCode(message: WhatsAppCode): Promise<void>;
+  reply(message: WhatsAppReply): Promise<void>;
 }
 
 export type OutboxEntry =

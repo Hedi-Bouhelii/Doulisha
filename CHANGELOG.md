@@ -4,6 +4,12 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: questions on WhatsApp (WAP-01, WAP-03, WAP-06, 2026-12-30)
+
+- An organizer who linked their number can ask, in Arabic, French, English or Tunisian: how many confirmed, who still has to pay, who starts where, or how to do something on Doulisha. The figures are those of the dashboard. It only reads, answers nothing else, and sends no phone number.
+- Off until the founder sets `WHATSAPP_APP_SECRET` and `WHATSAPP_VERIFY_TOKEN` (founder action 12d).
+- Migration `0024_whatsapp_inbound.sql`, additive: table `whatsapp_inbound`.
+
 ### Added: favorites (DSC-06, 2026-12-30)
 
 - A heart on trips, places and shared plans; "Favorites" in the account menu. A visitor signs in when they tap it, and it is kept when they come back. What is hidden, private or no longer shared is not shown.

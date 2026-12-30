@@ -382,6 +382,26 @@ export const whatsappMessages = pgTable(
   ],
 );
 
+/**
+ * WAP-01: messages received on WhatsApp, so each is answered once and nobody
+ * is answered without end. What was written is never kept.
+ */
+export const whatsappInbound = pgTable(
+  'whatsapp_inbound',
+  {
+    /** Meta's id of the message. */
+    id: text().primaryKey(),
+    /** Null for a number that belongs to no account. */
+    userId: uuid().references(() => users.id, { onDelete: 'cascade' }),
+    /** `{phone}:{day}` for an unknown number, told how to sign up once a day. Deleted after a week. */
+    onceKey: text().unique(),
+    /** Which answer it got: summary, unpaid, pickup, help… */
+    answer: text(),
+    createdAt: createdAt(),
+  },
+  (t) => [index().on(t.userId, t.createdAt)],
+);
+
 /** Messages an organizer sent to everyone with a booking (COM-02). */
 export const broadcasts = pgTable(
   'broadcasts',

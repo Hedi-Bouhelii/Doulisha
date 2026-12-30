@@ -11,6 +11,24 @@ import {
 import { getTranslations } from 'next-intl/server';
 
 import type { ServerEnv } from '@/env';
+import { writeWhatsAppAnswer } from '@/lib/whatsapp-answer';
+
+/**
+ * WAP-01: what the webhook needs to trust a call, or null while it is not set
+ * up. With the dev outbox, fixed values stand in for Meta's.
+ */
+export function whatsappWebhook(env: ServerEnv) {
+  if (env.WHATSAPP_ENABLED !== 'true') return null;
+  if (env.WHATSAPP_APP_SECRET && env.WHATSAPP_VERIFY_TOKEN && env.WHATSAPP_PHONE_NUMBER_ID) {
+    return {
+      appSecret: env.WHATSAPP_APP_SECRET,
+      verifyToken: env.WHATSAPP_VERIFY_TOKEN,
+      phoneNumberId: env.WHATSAPP_PHONE_NUMBER_ID,
+    };
+  }
+  if (env.NODE_ENV === 'production' || env.WHATSAPP_TOKEN) return null;
+  return { appSecret: 'dev', verifyToken: 'dev', phoneNumberId: 'dev' };
+}
 
 /**
  * WAP-02 behind WHATSAPP_ENABLED (D7): the Cloud API with its two keys, the
@@ -33,6 +51,11 @@ export function whatsappDeps(env: ServerEnv): ServiceDeps['whatsapp'] {
   }
   return {
     sendCode: (code) => sender.sendCode(code),
+    async sendAnswer({ to, locale, answer }) {
+      const t = await getTranslations({ locale, namespace: 'WhatsAppAnswers' });
+      const appUrl = env.NEXT_PUBLIC_APP_URL.replace(/\/$/, '');
+      await sender.reply({ to, ...writeWhatsAppAnswer(answer, { t, locale, appUrl }) });
+    },
     async sendAlert({ to, locale, eventId, eventTitle, ...alert }) {
       const t = await getTranslations({ locale, namespace: 'WhatsApp' });
       const page = `${locale}/organizer/events/${eventId}`;

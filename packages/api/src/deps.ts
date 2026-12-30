@@ -5,6 +5,8 @@ import type { PaymentProvider, PaymentProviderId } from '@doulisha/payments';
 import type { MediaStorage, StorageProvider } from '@doulisha/storage';
 import type { PlannerStepName } from '@doulisha/templates';
 
+import type { WhatsAppAnswer } from './services/whatsapp-questions';
+
 /**
  * Infrastructure the services need, injected by the app so the API package
  * never reads environment variables (and tests can pass fakes).
@@ -28,6 +30,12 @@ export interface ServiceDeps {
   whatsapp?:
     | {
         sendCode: (message: { to: string; locale: Locale; code: string }) => Promise<void>;
+        /** WAP-01: answers someone who just wrote. */
+        sendAnswer: (message: {
+          to: string;
+          locale: Locale;
+          answer: WhatsAppAnswer;
+        }) => Promise<void>;
         sendAlert: (
           alert: OrganizerAlert & {
             to: string;
