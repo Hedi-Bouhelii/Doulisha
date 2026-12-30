@@ -22,6 +22,10 @@ export interface ServiceDeps {
    * renders the text in the buyer's language. Optional: tests and scripts skip it.
    */
   notify?: (notice: BuyerNotice) => Promise<void>;
+  /** Channels that really reach people. Absent: both. */
+  channels?: { sms: boolean; email: boolean };
+  /** Runs long work (telling every participant) after the answer. Absent: it runs at once. */
+  background?: ((work: () => Promise<void>) => void) | undefined;
   /** Records a funnel step (F-04). Returns at once; absent when statistics are off. */
   track?: ((event: TrackedEvent) => void) | undefined;
 }
@@ -49,10 +53,26 @@ export interface TrackedEvent {
 
 /** What happened to a booking, for the message sent to its buyer (ADR 0018). */
 export interface BuyerNotice {
-  kind: 'payment_confirmed' | 'receipt_rejected' | 'reservation_cancelled';
+  kind:
+    | 'booking_confirmed'
+    | 'booking_reserved'
+    | 'booking_waitlisted'
+    | 'payment_confirmed'
+    | 'receipt_rejected'
+    | 'reservation_cancelled'
+    | 'reminder'
+    | 'event_changed'
+    | 'event_cancelled';
   locale: Locale;
   reference: string;
   eventTitle: string;
+  startsAt: Date;
+  /** Venue, address and city; only the city while the address is hidden from this buyer. */
+  place: string;
+  /** Confirmed places, for the QR codes in the e-mail. */
+  tickets: { fullName: string; ticketCode: string }[];
+  /** When an unpaid reservation lapses. */
+  deadline?: Date | null;
   to: { phone: string | null; email: string | null };
   amountMillimes?: number;
   /** For rejected receipts: wrong_amount, unreadable, not_received or other. */

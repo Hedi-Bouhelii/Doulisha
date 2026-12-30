@@ -27,6 +27,7 @@ import {
   REJECTION_REASONS,
   reviewProof,
 } from '../services/payments';
+import { announceChange } from '../services/changes';
 import { cancelEvent, decideRefund } from '../services/refunds';
 import { protectedProcedure, router } from '../trpc';
 import { schema } from '@doulisha/db';
@@ -203,8 +204,13 @@ export const organizerRouter = router({
   /** Cancels the whole event and refunds everyone in full. */
   cancelEvent: protectedProcedure.input(eventId).mutation(async ({ ctx, input }) => {
     await loadManagedEvent(ctx.db, ctx.actor, input.eventId);
-    return cancelEvent(ctx.deps, ctx.actor.userId, input.eventId);
+    return cancelEvent(ctx.db, ctx.deps, ctx.actor.userId, input.eventId);
   }),
+
+  /** Tells participants about a new date or place (F-05). Does nothing when they already know. */
+  announceChange: protectedProcedure
+    .input(eventId)
+    .mutation(({ ctx, input }) => announceChange(ctx.db, ctx.deps, ctx.actor, input.eventId)),
 });
 
 /** The event of an order the actor manages; NOT_FOUND otherwise. */

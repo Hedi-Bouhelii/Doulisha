@@ -1,0 +1,8 @@
+CREATE TABLE "notification_log" (
+	"key" text PRIMARY KEY NOT NULL,
+	"order_id" uuid NOT NULL,
+	"sent_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+ALTER TABLE "events" ADD COLUMN "announced" jsonb;--> statement-breakpoint
+ALTER TABLE "notification_log" ADD CONSTRAINT "notification_log_order_id_orders_id_fk" FOREIGN KEY ("order_id") REFERENCES "public"."orders"("id") ON DELETE cascade ON UPDATE no action;

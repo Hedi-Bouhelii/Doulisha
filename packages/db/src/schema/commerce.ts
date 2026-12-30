@@ -348,3 +348,13 @@ export const invoices = pgTable(
   },
   (t) => [index().on(t.userId), index().on(t.subscriptionId), index().on(t.orderId)],
 );
+
+/** Messages already sent by the daily job, so running it twice never sends one twice (F-05). */
+export const notificationLog = pgTable('notification_log', {
+  /** e.g. `reminder:{orderId}:2026-10-03`. */
+  key: text().primaryKey(),
+  orderId: uuid()
+    .notNull()
+    .references(() => orders.id, { onDelete: 'cascade' }),
+  sentAt: createdAt(),
+});

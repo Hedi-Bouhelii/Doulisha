@@ -78,7 +78,9 @@ To undo, put the `dev` values back and redeploy. Do this before inviting any rea
 ## Vercel (Phase 6)
 
 - Function region `cle1` (Cleveland), next to the Neon database (OPEN_QUESTIONS Q9).
-- Environment variables: see `.env.example`. `SMS_PROVIDER`, `EMAIL_PROVIDER` and `PAYMENT_PROVIDER` stay `mock` until real providers are added.
+- Environment variables: see `.env.example`. `SMS_PROVIDER` and `PAYMENT_PROVIDER` stay `mock` until real providers are added; in production the SMS mock sends nothing and logs only that.
+- **E-mail (ADR 0028):** set `RESEND_API_KEY` and `EMAIL_FROM` (a domain verified at Resend).
+- **Daily job (ADR 0028):** `apps/web/vercel.json` calls `/api/cron/daily` every morning; it needs `CRON_SECRET`, and Vercel's Root Directory set to `apps/web`. Cron jobs run on the production deployment only.
 - Turborepo runs in strict mode: a variable reaches `next build` only if it is listed in the `env` of the `build` task in `turbo.json`. When you add a variable to `env.ts` and `.env.example`, add it there too, or the Vercel build fails with "Invalid environment variables".
 - **Files:** set the Cloudinary variables (above). The local disk provider does not survive serverless deployments (OPEN_QUESTIONS Q19, ADR 0026).
 - `NEXT_PUBLIC_APP_URL` must be the public origin: it builds share links, `sitemap.xml`, canonical URLs and share-image URLs.

@@ -1,6 +1,12 @@
-import { type Browser, expect, type Page, test, type TestInfo } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-import { createPublishedHike, readOutbox, signInWithPhone } from './helpers';
+import {
+  bookAsGuest,
+  createPublishedHike,
+  guestPage,
+  readOutbox,
+  signInWithPhone,
+} from './helpers';
 
 /**
  * Manual payments (ADR 0018): a D17 booking is a reservation without a QR code
@@ -20,31 +26,6 @@ const receipt = {
     'base64',
   ),
 };
-
-async function guestPage(browser: Browser, info: TestInfo) {
-  const { viewport, userAgent, isMobile, hasTouch, deviceScaleFactor } = info.project.use;
-  const context = await browser.newContext({
-    viewport,
-    userAgent,
-    isMobile,
-    hasTouch,
-    deviceScaleFactor,
-    acceptDownloads: true,
-  });
-  return { context, guest: await context.newPage() };
-}
-
-async function bookAsGuest(guest: Page, eventUrl: string, name: string, method: 'd17' | 'cash') {
-  await guest.goto(`${eventUrl}/book`);
-  await guest.getByTestId('checkout-next-details').click();
-  await guest.locator('#name-0').fill(name);
-  await guest.locator('#phone-0').fill('55 123 456');
-  await guest.getByTestId('checkout-next-payment').click();
-  await guest.getByTestId(`pay-method-${method}`).click();
-  await guest.getByTestId('confirm-booking').click();
-  await guest.waitForURL(/\/fr\/tickets\/[^/?]+\?booked=1/);
-  return /tickets\/([^?]+)/.exec(guest.url())![1]!;
-}
 
 test('D17: reserved without a QR code, receipt refused with a reason, then confirmed', async ({
   page,

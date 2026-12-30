@@ -1,0 +1,112 @@
+import 'server-only';
+
+import type { BuyerNotice } from '@doulisha/api';
+import { formatEventDateTime, formatPrice, getDirection } from '@doulisha/i18n';
+import {
+  createMissingSender,
+  createResendSender,
+  mockEmailSender,
+  mockSmsSender,
+  renderEmailHtml,
+  type EmailSender,
+  type SmsSender,
+} from '@doulisha/notifications';
+import { getTranslations } from 'next-intl/server';
+import QRCode from 'qrcode';
+
+import { getServerEnv } from '@/env';
+
+interface Senders {
+  sms: SmsSender;
+  email: EmailSender;
+  /** Channels that really reach people: a provider, or the dev outbox outside production. */
+  delivers: { sms: boolean; email: boolean };
+}
+
+let senders: Senders | undefined;
+
+/** SMS and e-mail (F-05): real providers when configured, the dev outbox in development. */
+export function getSenders(): Senders {
+  if (senders) return senders;
+  const env = getServerEnv();
+  const live = env.NODE_ENV === 'production';
+  const resend = env.RESEND_API_KEY && env.EMAIL_FROM && env.EMAIL_PROVIDER === 'resend';
+  senders = {
+    // No SMS provider yet (founder-actions.md).
+    sms: live ? createMissingSender('sms') : mockSmsSender,
+    email: resend
+      ? createResendSender({ apiKey: env.RESEND_API_KEY!, from: env.EMAIL_FROM! })
+      : live
+        ? createMissingSender('email')
+        : mockEmailSender,
+    delivers: { sms: !live, email: Boolean(resend) || !live },
+  };
+  return senders;
+}
+
+/**
+ * Buyer messages (F-05, ADR 0018) in the language of the booking, on every
+ * channel that works and the buyer gave. The e-mail carries the QR codes: a
+ * guest who booked without an account can only open the ticket page in the
+ * browser they booked with.
+ */
+export async function sendBuyerNotice(notice: BuyerNotice, appUrl: string) {
+  const { locale } = notice;
+  const t = await getTranslations({ locale, namespace: 'Notify' });
+  const tReasons = await getTranslations({ locale, namespace: 'Payments.reasons' });
+  const amount = notice.amountMillimes ?? 0;
+  const values = {
+    reference: notice.reference,
+    event: notice.eventTitle,
+    amount: formatPrice(amount, locale),
+    reason: notice.reason ? tReasons(notice.reason as 'other') : '',
+    note: notice.note ?? '',
+    when: formatEventDateTime(notice.startsAt, locale),
+    place: notice.place,
+    deadline: notice.deadline ? formatEventDateTime(notice.deadline, locale) : '',
+  };
+  const kind =
+    notice.kind === 'event_cancelled' && amount > 0 ? 'event_cancelled_refund' : notice.kind;
+  const text = t(kind, values).trim();
+  const url = `${appUrl}/${locale}/tickets/${notice.reference}`;
+  const { sms, email, delivers } = getSenders();
+
+  const sending: Promise<void>[] = [];
+  if (notice.to.phone && delivers.sms) {
+    sending.push(sms.send({ to: notice.to.phone, body: `${text} ${url}` }));
+  }
+  if (notice.to.email && delivers.email) {
+    sending.push(sendEmail(notice.to.email));
+  }
+  const results = await Promise.allSettled(sending);
+  const failures = results.flatMap((r) => (r.status === 'rejected' ? [r.reason as Error] : []));
+  for (const failure of failures) console.error('Buyer message:', failure.message);
+  // One channel is enough; trying again would repeat the message there.
+  if (sending.length > 0 && failures.length === sending.length) throw failures[0]!;
+
+  async function sendEmail(to: string) {
+    const subject = t(`${kind}Subject`, values);
+    const withCodes = ['booking_confirmed', 'payment_confirmed', 'reminder'].includes(kind);
+    const images = await Promise.all(
+      (withCodes ? notice.tickets : []).map(async (ticket, i) => ({
+        id: `qr-${i + 1}`,
+        caption: `${ticket.fullName} · ${ticket.ticketCode}`,
+        png: await QRCode.toBuffer(ticket.ticketCode, { width: 440, margin: 2 }),
+      })),
+    );
+    await email.send({
+      to,
+      subject,
+      text: `${text}\n\n${images.map((i) => i.caption).join('\n')}\n\n${t('open')}: ${url}`,
+      html: renderEmailHtml({
+        locale,
+        dir: getDirection(locale),
+        title: subject,
+        text,
+        images,
+        button: { label: t('open'), url },
+      }),
+      images: images.map(({ id, png }) => ({ id, png })),
+    });
+  }
+}

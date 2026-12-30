@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { type Browser, expect, type Page, type TestInfo } from '@playwright/test';
 
 interface OutboxMessage {
   channel: 'sms' | 'email';
@@ -154,4 +154,36 @@ export async function createPublishedHike(
   await page.getByTestId('view-published').click();
   await page.waitForURL(new RegExp(`/${locale}/events/[^/]+$`));
   return { eventId, eventUrl: page.url() };
+}
+
+/** A visitor of their own, on the same device as the project. */
+export async function guestPage(browser: Browser, info: TestInfo) {
+  const { viewport, userAgent, isMobile, hasTouch, deviceScaleFactor } = info.project.use;
+  const context = await browser.newContext({
+    viewport,
+    userAgent,
+    isMobile,
+    hasTouch,
+    deviceScaleFactor,
+    acceptDownloads: true,
+  });
+  return { context, guest: await context.newPage() };
+}
+
+/** Books one place without an account, and returns the reference. */
+export async function bookAsGuest(
+  guest: Page,
+  eventUrl: string,
+  name: string,
+  method: 'd17' | 'cash',
+) {
+  await guest.goto(`${eventUrl}/book`);
+  await guest.getByTestId('checkout-next-details').click();
+  await guest.locator('#name-0').fill(name);
+  await guest.locator('#phone-0').fill('55 123 456');
+  await guest.getByTestId('checkout-next-payment').click();
+  await guest.getByTestId(`pay-method-${method}`).click();
+  await guest.getByTestId('confirm-booking').click();
+  await guest.waitForURL(/\/fr\/tickets\/[^/?]+\?booked=1/);
+  return /tickets\/([^?]+)/.exec(guest.url())![1]!;
 }

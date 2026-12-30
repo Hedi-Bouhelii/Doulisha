@@ -2420,6 +2420,65 @@ declare const invoices: drizzle_orm_pg_core.PgTableWithColumns<{
     };
     dialect: "pg";
 }>;
+/** Messages already sent by the daily job, so running it twice never sends one twice (F-05). */
+declare const notificationLog: drizzle_orm_pg_core.PgTableWithColumns<{
+    name: "notification_log";
+    schema: undefined;
+    columns: {
+        key: drizzle_orm_pg_core.PgColumn<{
+            name: "key";
+            tableName: "notification_log";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: true;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        orderId: drizzle_orm_pg_core.PgColumn<{
+            name: "orderId";
+            tableName: "notification_log";
+            dataType: "string";
+            columnType: "PgUUID";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        sentAt: drizzle_orm_pg_core.PgColumn<{
+            name: "sentAt";
+            tableName: "notification_log";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+    };
+    dialect: "pg";
+}>;
 
 /** Global roles held by one account (spec section 5, ACC-05). Hosting a private event needs no role. */
 declare const userRole: drizzle_orm_pg_core.PgEnum<["participant", "organizer", "provider", "brand", "admin"]>;
@@ -2914,6 +2973,13 @@ declare const templates: drizzle_orm_pg_core.PgTableWithColumns<{
     dialect: "pg";
 }>;
 /** One table for every kind of event (ARCHITECTURE section 4). */
+interface AnnouncedEvent {
+    /** ISO date. */
+    startsAt: string;
+    venueName: string | null;
+    address: string | null;
+    city: string | null;
+}
 declare const events: drizzle_orm_pg_core.PgTableWithColumns<{
     name: "events";
     schema: undefined;
@@ -3595,6 +3661,25 @@ declare const events: drizzle_orm_pg_core.PgTableWithColumns<{
             generated: undefined;
         }, {}, {
             $type: Record<string, unknown>;
+        }>;
+        announced: drizzle_orm_pg_core.PgColumn<{
+            name: "announced";
+            tableName: "events";
+            dataType: "json";
+            columnType: "PgJsonb";
+            data: AnnouncedEvent;
+            driverParam: unknown;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {
+            $type: AnnouncedEvent;
         }>;
         publishedAt: drizzle_orm_pg_core.PgColumn<{
             name: "publishedAt";
@@ -8805,6 +8890,7 @@ declare const conversationReads: drizzle_orm_pg_core.PgTableWithColumns<{
     dialect: "pg";
 }>;
 
+type schema_AnnouncedEvent = AnnouncedEvent;
 type schema_GeoPoint = GeoPoint;
 type schema_MediaCropData = MediaCropData;
 type schema_Utm = Utm;
@@ -8857,6 +8943,7 @@ declare const schema_meetingPoints: typeof meetingPoints;
 declare const schema_meetingPointsRelations: typeof meetingPointsRelations;
 declare const schema_messages: typeof messages;
 declare const schema_notificationChannel: typeof notificationChannel;
+declare const schema_notificationLog: typeof notificationLog;
 declare const schema_notificationPreferences: typeof notificationPreferences;
 declare const schema_occurrences: typeof occurrences;
 declare const schema_orderKind: typeof orderKind;
@@ -8919,8 +9006,8 @@ declare const schema_usersRelations: typeof usersRelations;
 declare const schema_verificationDocument: typeof verificationDocument;
 declare const schema_verifications: typeof verifications;
 declare namespace schema {
-  export { schema_accounts as accounts, schema_attendees as attendees, schema_attendeesRelations as attendeesRelations, schema_authTokens as authTokens, schema_blocks as blocks, schema_bookingQuestions as bookingQuestions, schema_bookingStatus as bookingStatus, schema_bookings as bookings, schema_bookingsRelations as bookingsRelations, schema_cancellationPolicy as cancellationPolicy, schema_categories as categories, schema_categoriesRelations as categoriesRelations, schema_checklists as checklists, schema_comments as comments, schema_conversationKind as conversationKind, schema_conversationReads as conversationReads, schema_conversations as conversations, schema_createdAt as createdAt, schema_deletedAt as deletedAt, schema_discountKind as discountKind, schema_eventModel as eventModel, schema_eventStatus as eventStatus, schema_eventVisibility as eventVisibility, schema_events as events, schema_eventsRelations as eventsRelations, schema_followTarget as followTarget, schema_follows as follows, schema_friendshipStatus as friendshipStatus, schema_friendships as friendships, schema_geographyPoint as geographyPoint, schema_id as id, schema_invitationChannel as invitationChannel, schema_invitations as invitations, schema_invitationsRelations as invitationsRelations, schema_inviteAudience as inviteAudience, schema_invoices as invoices, schema_itinerarySteps as itinerarySteps, schema_ledgerDirection as ledgerDirection, schema_ledgerEntries as ledgerEntries, schema_legalStatus as legalStatus, schema_locale as locale, schema_media as media, schema_mediaKind as mediaKind, schema_mediaProvider as mediaProvider, schema_mediaPurpose as mediaPurpose, schema_meetingPoints as meetingPoints, schema_meetingPointsRelations as meetingPointsRelations, schema_messages as messages, schema_notificationChannel as notificationChannel, schema_notificationPreferences as notificationPreferences, schema_occurrences as occurrences, schema_orderKind as orderKind, schema_orderSource as orderSource, schema_orderStatus as orderStatus, schema_orders as orders, schema_ordersRelations as ordersRelations, schema_organizerPhotos as organizerPhotos, schema_organizerPhotosRelations as organizerPhotosRelations, schema_organizerProfiles as organizerProfiles, schema_organizerProfilesRelations as organizerProfilesRelations, schema_parseEwkbPoint as parseEwkbPoint, schema_paymentMethod as paymentMethod, schema_paymentProofs as paymentProofs, schema_paymentProvider as paymentProvider, schema_paymentStatus as paymentStatus, schema_payments as payments, schema_paymentsRelations as paymentsRelations, schema_payoutStatus as payoutStatus, schema_payouts as payouts, schema_posts as posts, schema_profileSensitive as profileSensitive, schema_profileVisibility as profileVisibility, schema_profiles as profiles, schema_profilesRelations as profilesRelations, schema_promoCodes as promoCodes, schema_providerProfiles as providerProfiles, schema_providerType as providerType, schema_questionType as questionType, schema_reactionKind as reactionKind, schema_reactionTarget as reactionTarget, schema_reactions as reactions, schema_refundStatus as refundStatus, schema_refunds as refunds, schema_registrationType as registrationType, schema_reportStatus as reportStatus, schema_reportTarget as reportTarget, schema_reports as reports, schema_reviewStatus as reviewStatus, schema_rsvpStatus as rsvpStatus, schema_rsvps as rsvps, schema_rsvpsRelations as rsvpsRelations, schema_sessions as sessions, schema_storageBucket as storageBucket, schema_subscriptionPlan as subscriptionPlan, schema_subscriptionStatus as subscriptionStatus, schema_subscriptions as subscriptions, schema_templates as templates, schema_templatesRelations as templatesRelations, schema_ticketKind as ticketKind, schema_ticketTypes as ticketTypes, schema_ticketTypesRelations as ticketTypesRelations, schema_timestamps as timestamps, schema_updatedAt as updatedAt, schema_userRole as userRole, schema_userRoles as userRoles, schema_userRolesRelations as userRolesRelations, schema_users as users, schema_usersRelations as usersRelations, schema_verificationDocument as verificationDocument, schema_verifications as verifications };
-  export type { schema_GeoPoint as GeoPoint, LocalizedText$1 as LocalizedText, schema_MediaCropData as MediaCropData, schema_Utm as Utm };
+  export { schema_accounts as accounts, schema_attendees as attendees, schema_attendeesRelations as attendeesRelations, schema_authTokens as authTokens, schema_blocks as blocks, schema_bookingQuestions as bookingQuestions, schema_bookingStatus as bookingStatus, schema_bookings as bookings, schema_bookingsRelations as bookingsRelations, schema_cancellationPolicy as cancellationPolicy, schema_categories as categories, schema_categoriesRelations as categoriesRelations, schema_checklists as checklists, schema_comments as comments, schema_conversationKind as conversationKind, schema_conversationReads as conversationReads, schema_conversations as conversations, schema_createdAt as createdAt, schema_deletedAt as deletedAt, schema_discountKind as discountKind, schema_eventModel as eventModel, schema_eventStatus as eventStatus, schema_eventVisibility as eventVisibility, schema_events as events, schema_eventsRelations as eventsRelations, schema_followTarget as followTarget, schema_follows as follows, schema_friendshipStatus as friendshipStatus, schema_friendships as friendships, schema_geographyPoint as geographyPoint, schema_id as id, schema_invitationChannel as invitationChannel, schema_invitations as invitations, schema_invitationsRelations as invitationsRelations, schema_inviteAudience as inviteAudience, schema_invoices as invoices, schema_itinerarySteps as itinerarySteps, schema_ledgerDirection as ledgerDirection, schema_ledgerEntries as ledgerEntries, schema_legalStatus as legalStatus, schema_locale as locale, schema_media as media, schema_mediaKind as mediaKind, schema_mediaProvider as mediaProvider, schema_mediaPurpose as mediaPurpose, schema_meetingPoints as meetingPoints, schema_meetingPointsRelations as meetingPointsRelations, schema_messages as messages, schema_notificationChannel as notificationChannel, schema_notificationLog as notificationLog, schema_notificationPreferences as notificationPreferences, schema_occurrences as occurrences, schema_orderKind as orderKind, schema_orderSource as orderSource, schema_orderStatus as orderStatus, schema_orders as orders, schema_ordersRelations as ordersRelations, schema_organizerPhotos as organizerPhotos, schema_organizerPhotosRelations as organizerPhotosRelations, schema_organizerProfiles as organizerProfiles, schema_organizerProfilesRelations as organizerProfilesRelations, schema_parseEwkbPoint as parseEwkbPoint, schema_paymentMethod as paymentMethod, schema_paymentProofs as paymentProofs, schema_paymentProvider as paymentProvider, schema_paymentStatus as paymentStatus, schema_payments as payments, schema_paymentsRelations as paymentsRelations, schema_payoutStatus as payoutStatus, schema_payouts as payouts, schema_posts as posts, schema_profileSensitive as profileSensitive, schema_profileVisibility as profileVisibility, schema_profiles as profiles, schema_profilesRelations as profilesRelations, schema_promoCodes as promoCodes, schema_providerProfiles as providerProfiles, schema_providerType as providerType, schema_questionType as questionType, schema_reactionKind as reactionKind, schema_reactionTarget as reactionTarget, schema_reactions as reactions, schema_refundStatus as refundStatus, schema_refunds as refunds, schema_registrationType as registrationType, schema_reportStatus as reportStatus, schema_reportTarget as reportTarget, schema_reports as reports, schema_reviewStatus as reviewStatus, schema_rsvpStatus as rsvpStatus, schema_rsvps as rsvps, schema_rsvpsRelations as rsvpsRelations, schema_sessions as sessions, schema_storageBucket as storageBucket, schema_subscriptionPlan as subscriptionPlan, schema_subscriptionStatus as subscriptionStatus, schema_subscriptions as subscriptions, schema_templates as templates, schema_templatesRelations as templatesRelations, schema_ticketKind as ticketKind, schema_ticketTypes as ticketTypes, schema_ticketTypesRelations as ticketTypesRelations, schema_timestamps as timestamps, schema_updatedAt as updatedAt, schema_userRole as userRole, schema_userRoles as userRoles, schema_userRolesRelations as userRolesRelations, schema_users as users, schema_usersRelations as usersRelations, schema_verificationDocument as verificationDocument, schema_verifications as verifications };
+  export type { schema_AnnouncedEvent as AnnouncedEvent, schema_GeoPoint as GeoPoint, LocalizedText$1 as LocalizedText, schema_MediaCropData as MediaCropData, schema_Utm as Utm };
 }
 
 /**
@@ -8955,12 +9042,17 @@ interface EmailMessage {
     subject: string;
     text: string;
     html?: string;
+    /** Pictures shown in the page as `cid:<id>` (QR codes). */
+    images?: readonly {
+        id: string;
+        png: Buffer;
+    }[];
 }
 /** Sends SMS (OTP and critical reminders). Real providers arrive in Phase 6. */
 interface SmsSender {
     send(message: SmsMessage): Promise<void>;
 }
-/** Sends transactional email (Resend + React Email in Phase 6). */
+/** Sends transactional e-mail. */
 interface EmailSender {
     send(message: EmailMessage): Promise<void>;
 }
@@ -10389,6 +10481,13 @@ interface ServiceDeps {
      * renders the text in the buyer's language. Optional: tests and scripts skip it.
      */
     notify?: (notice: BuyerNotice) => Promise<void>;
+    /** Channels that really reach people. Absent: both. */
+    channels?: {
+        sms: boolean;
+        email: boolean;
+    };
+    /** Runs long work (telling every participant) after the answer. Absent: it runs at once. */
+    background?: ((work: () => Promise<void>) => void) | undefined;
     /** Records a funnel step (F-04). Returns at once; absent when statistics are off. */
     track?: ((event: TrackedEvent) => void) | undefined;
 }
@@ -10411,10 +10510,20 @@ interface TrackedEvent {
 }
 /** What happened to a booking, for the message sent to its buyer (ADR 0018). */
 interface BuyerNotice {
-    kind: 'payment_confirmed' | 'receipt_rejected' | 'reservation_cancelled';
+    kind: 'booking_confirmed' | 'booking_reserved' | 'booking_waitlisted' | 'payment_confirmed' | 'receipt_rejected' | 'reservation_cancelled' | 'reminder' | 'event_changed' | 'event_cancelled';
     locale: Locale;
     reference: string;
     eventTitle: string;
+    startsAt: Date;
+    /** Venue, address and city; only the city while the address is hidden from this buyer. */
+    place: string;
+    /** Confirmed places, for the QR codes in the e-mail. */
+    tickets: {
+        fullName: string;
+        ticketCode: string;
+    }[];
+    /** When an unpaid reservation lapses. */
+    deadline?: Date | null;
     to: {
         phone: string | null;
         email: string | null;
@@ -12721,6 +12830,25 @@ declare const explorableTables: {
                 generated: undefined;
             }, {}, {
                 $type: Record<string, unknown>;
+            }>;
+            announced: drizzle_orm_pg_core.PgColumn<{
+                name: "announced";
+                tableName: "events";
+                dataType: "json";
+                columnType: "PgJsonb";
+                data: AnnouncedEvent;
+                driverParam: unknown;
+                notNull: false;
+                hasDefault: false;
+                isPrimaryKey: false;
+                isAutoincrement: false;
+                hasRuntimeDefault: false;
+                enumValues: undefined;
+                baseColumn: never;
+                identity: undefined;
+                generated: undefined;
+            }, {}, {
+                $type: AnnouncedEvent;
             }>;
             publishedAt: drizzle_orm_pg_core.PgColumn<{
                 name: "publishedAt";
@@ -15124,6 +15252,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                     brief: EventBrief;
                     cancellationPolicy: "flexible" | "moderate" | "strict";
                     details: Record<string, unknown>;
+                    announced: AnnouncedEvent | null;
                     publishedAt: Date | null;
                     cancelledAt: Date | null;
                 };
@@ -15983,6 +16112,16 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
             };
             output: {
                 refunds: number;
+            };
+            meta: object;
+        }>;
+        announceChange: _trpc_server.TRPCMutationProcedure<{
+            input: {
+                eventId: string;
+            };
+            output: {
+                told: number;
+                unreached: number;
             };
             meta: object;
         }>;

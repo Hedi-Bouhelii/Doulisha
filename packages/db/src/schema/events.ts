@@ -68,6 +68,14 @@ export const templates = pgTable(
 );
 
 /** One table for every kind of event (ARCHITECTURE section 4). */
+export interface AnnouncedEvent {
+  /** ISO date. */
+  startsAt: string;
+  venueName: string | null;
+  address: string | null;
+  city: string | null;
+}
+
 export const events = pgTable(
   'events',
   {
@@ -132,6 +140,9 @@ export const events = pgTable(
     cancellationPolicy: cancellationPolicy().notNull().default('moderate'),
     /** Template-specific fields, validated by the template's schema on write. */
     details: jsonb().$type<Record<string, unknown>>().notNull().default({}),
+
+    /** Date and place participants were last told, while they differ from the ones above (F-05). */
+    announced: jsonb().$type<AnnouncedEvent>(),
 
     publishedAt: timestamp({ withTimezone: true }),
     cancelledAt: timestamp({ withTimezone: true }),

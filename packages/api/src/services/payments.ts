@@ -190,7 +190,10 @@ export async function handlePaymentEvent(deps: ServiceDeps, event: PaymentEvent,
 
 type Paid = Awaited<ReturnType<typeof applySucceededPayment>>;
 
-function trackPaid(deps: ServiceDeps, { buyerId, eventId, nowConfirmed }: Paid) {
+function trackPaid(
+  deps: ServiceDeps,
+  { buyerId, eventId, nowConfirmed }: Pick<Paid, 'buyerId' | 'eventId' | 'nowConfirmed'>,
+) {
   if (nowConfirmed) track(deps, { name: 'booking_confirmed', by: { userId: buyerId }, eventId });
 }
 
@@ -699,8 +702,26 @@ export async function acceptOffer(
         .insert(schema.payments)
         .values({ orderId: order.id, provider: 'manual', method, amountMillimes: due });
     }
-    return { buyerId: order.buyerId, eventId: event.id, nowConfirmed: confirmed };
+    return {
+      buyerId: order.buyerId,
+      eventId: event.id,
+      nowConfirmed: confirmed,
+      dueMillimes: due,
+      deadline: confirmed ? null : manualPaymentDeadline(now, event.startsAt),
+    };
   });
+  await notifyBuyer(
+    db,
+    deps,
+    own.id,
+    accepted.nowConfirmed
+      ? { kind: 'booking_confirmed' }
+      : {
+          kind: 'booking_reserved',
+          amountMillimes: accepted.dueMillimes,
+          deadline: accepted.deadline,
+        },
+  );
   trackPaid(deps, accepted);
 }
 

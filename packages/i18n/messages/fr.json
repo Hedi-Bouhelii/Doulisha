@@ -595,7 +595,12 @@
     "noSources": "Dès les premières réservations, vous verrez ici d’où elles viennent.",
     "noWaitlist": "Personne sur la liste d’attente",
     "thanksTitle": "Les belles expériences rassemblent",
-    "thanksHint": "Merci d’organiser avec Doulisha."
+    "thanksHint": "Merci d’organiser avec Doulisha.",
+    "changeTitle": "Vos participants ne connaissent pas encore ce changement",
+    "changeHint": "Vous avez modifié la date ou le lieu. Prévenez-les maintenant, ou Doulisha le fera demain matin.",
+    "changeSend": "Prévenir les participants",
+    "changeSent": "Participants prévenus.",
+    "changeUnreached": "{count, plural, one {# participant n’a pas d’adresse où lui écrire : appelez-le.} other {# participants n’ont pas d’adresse où leur écrire : appelez-les.}} Les autres sont prévenus."
   },
   "Wizard": {
     "newTitle": "Qu’organisez-vous ?",
@@ -962,12 +967,27 @@
     "verifyNow": "Vérifier maintenant"
   },
   "Notify": {
-    "payment_confirmed": "Doulisha : paiement reçu pour {event} ({reference}). Votre billet et son QR code : {url}",
+    "payment_confirmed": "Doulisha : paiement reçu pour {event} ({reference}). {when}. Votre billet et son QR code sont prêts.",
     "payment_confirmedSubject": "Votre billet pour {event}",
-    "receipt_rejected": "Doulisha : votre reçu pour {event} ({reference}) a été refusé : {reason}. {note} Envoyez-en un nouveau sous 24 heures : {url}",
+    "receipt_rejected": "Doulisha : votre reçu pour {event} ({reference}) a été refusé : {reason}. {note} Envoyez-en un nouveau sous 24 heures.",
     "receipt_rejectedSubject": "Reçu refusé pour {event}",
-    "reservation_cancelled": "Doulisha : votre réservation {reference} pour {event} a été annulée par l’organisateur (paiement non reçu). {url}",
-    "reservation_cancelledSubject": "Réservation annulée pour {event}"
+    "reservation_cancelled": "Doulisha : votre réservation {reference} pour {event} a été annulée par l’organisateur (paiement non reçu).",
+    "reservation_cancelledSubject": "Réservation annulée pour {event}",
+    "booking_confirmed": "Doulisha : votre place pour {event} est confirmée ({reference}). {when}. {place}",
+    "booking_confirmedSubject": "Votre billet pour {event}",
+    "booking_reserved": "Doulisha : réservation {reference} enregistrée pour {event}. Envoyez {amount} avant {deadline}, puis ajoutez votre reçu depuis votre billet.",
+    "booking_reservedSubject": "Réservation {reference} pour {event}",
+    "booking_waitlisted": "Doulisha : {event} est complet, vous êtes sur la liste d’attente ({reference}). Nous vous écrirons si une place se libère.",
+    "booking_waitlistedSubject": "Liste d’attente pour {event}",
+    "reminder": "Doulisha : rappel, {event} a lieu demain. {when}. {place}",
+    "reminderSubject": "Demain : {event}",
+    "event_changed": "Doulisha : la date ou le lieu de {event} a changé. Désormais : {when}. {place}",
+    "event_changedSubject": "Changement pour {event}",
+    "event_cancelled": "Doulisha : {event} ({reference}) est annulé par l’organisateur.",
+    "event_cancelledSubject": "{event} est annulé",
+    "event_cancelled_refund": "Doulisha : {event} ({reference}) est annulé par l’organisateur, qui doit vous rembourser {amount}.",
+    "event_cancelled_refundSubject": "{event} est annulé",
+    "open": "Voir ma réservation"
   },
   "Account": {
     "title": "Mon compte",

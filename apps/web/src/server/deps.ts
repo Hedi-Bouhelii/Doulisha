@@ -2,11 +2,9 @@ import 'server-only';
 
 import { createHmac } from 'node:crypto';
 
-import type { BuyerNotice, ServiceDeps } from '@doulisha/api';
-import { formatPrice } from '@doulisha/i18n';
-import { mockEmailSender, mockSmsSender } from '@doulisha/notifications';
-import { getTranslations } from 'next-intl/server';
+import type { ServiceDeps } from '@doulisha/api';
 import { withTransaction } from '@doulisha/db';
+import { after } from 'next/server';
 import { createMockProvider, manualProvider } from '@doulisha/payments';
 import {
   createCloudinaryStorage,
@@ -18,6 +16,7 @@ import {
 import { getServerEnv, onlinePaymentsEnabled } from '@/env';
 
 import { createTracker } from './analytics';
+import { getSenders, sendBuyerNotice } from './messages';
 
 /**
  * Secrets for the mock gateway and local uploads, derived from the auth secret
@@ -34,6 +33,7 @@ export function getServiceDeps(): ServiceDeps {
   if (deps) return deps;
   const env = getServerEnv();
   const appUrl = env.NEXT_PUBLIC_APP_URL.replace(/\/$/, '');
+  const { delivers } = getSenders();
   deps = {
     transaction: (fn) => withTransaction(env.DATABASE_URL, fn),
     payments: {
@@ -49,9 +49,14 @@ export function getServiceDeps(): ServiceDeps {
     storage: createLocalProvider({ secret: derivedSecret('uploads') }),
     media: mediaStorage(env),
     appUrl,
-    notify: (notice) => sendBuyerNotice(notice, appUrl),
+    background: (work) => after(work),
     track: createTracker(env),
   };
+  // While nothing can deliver, changes wait and no message passes for sent.
+  if (delivers.sms || delivers.email) {
+    deps.notify = (notice) => sendBuyerNotice(notice, appUrl);
+    deps.channels = delivers;
+  }
   return deps;
 }
 
@@ -75,33 +80,6 @@ function mediaStorage(env: ReturnType<typeof getServerEnv>): MediaStorage {
     });
   }
   return createLocalMediaStorage({ secret: derivedSecret('media'), folder });
-}
-
-/**
- * Buyer messages (ADR 0018) in the language of the booking: SMS when the buyer
- * gave a phone, email otherwise. Mock senders until Phase 6 (dev outbox).
- */
-async function sendBuyerNotice(notice: BuyerNotice, appUrl: string) {
-  const t = await getTranslations({ locale: notice.locale, namespace: 'Notify' });
-  const tReasons = await getTranslations({ locale: notice.locale, namespace: 'Payments.reasons' });
-  const values = {
-    reference: notice.reference,
-    event: notice.eventTitle,
-    amount: formatPrice(notice.amountMillimes ?? 0, notice.locale),
-    reason: notice.reason ? tReasons(notice.reason as 'other') : '',
-    note: notice.note ?? '',
-    url: `${appUrl}/${notice.locale}/tickets/${notice.reference}`,
-  };
-  const text = t(notice.kind, values);
-  if (notice.to.phone) {
-    await mockSmsSender.send({ to: notice.to.phone, body: text });
-  } else if (notice.to.email) {
-    await mockEmailSender.send({
-      to: notice.to.email,
-      subject: t(`${notice.kind}Subject`, values),
-      text,
-    });
-  }
 }
 
 /** The mock provider with its webhook builder (for the simulated gateway page). */

@@ -1,6 +1,9 @@
 /**
  * @doulisha/notifications: push, email and SMS adapters.
- * Development always uses the mock senders (CLAUDE.md); real providers come in Phase 6.
+ * Development uses the mock senders; the live site uses a real provider, or none.
  */
+export * from './email-html';
+export * from './missing';
 export * from './mock';
+export * from './resend';
 export type * from './types';

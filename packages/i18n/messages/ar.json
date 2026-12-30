@@ -595,7 +595,12 @@
     "noSources": "مع أول الحجوزات، سترى هنا من أين جاءت.",
     "noWaitlist": "لا أحد في قائمة الانتظار",
     "thanksTitle": "التجارب الجميلة تجمع الناس",
-    "thanksHint": "شكرًا لأنك تنظّم مع دوليشة."
+    "thanksHint": "شكرًا لأنك تنظّم مع دوليشة.",
+    "changeTitle": "لم يعلم المشاركون بهذا التغيير بعد",
+    "changeHint": "غيّرت الموعد أو المكان. أعلمهم الآن، أو ستعلمهم دوليشة صباح الغد.",
+    "changeSend": "إعلام المشاركين",
+    "changeSent": "تم إعلام المشاركين.",
+    "changeUnreached": "{count, plural, one {مشارك واحد لم يترك عنوانًا نكتب إليه: اتّصل به.} two {مشاركان لم يتركا عنوانًا نكتب إليه: اتّصل بهما.} few {# مشاركين لم يتركوا عنوانًا نكتب إليه: اتّصل بهم.} many {# مشاركًا لم يتركوا عنوانًا نكتب إليه: اتّصل بهم.} other {# مشارك لم يتركوا عنوانًا نكتب إليه: اتّصل بهم.}} تم إعلام الباقين."
   },
   "Wizard": {
     "newTitle": "ماذا تنظّم؟",
@@ -962,12 +967,27 @@
     "verifyNow": "راجع الآن"
   },
   "Notify": {
-    "payment_confirmed": "دوليشة: تم استلام الدفع لـ{event} ({reference}). تذكرتك ورمز QR: {url}",
+    "payment_confirmed": "دوليشة: تم استلام الدفع لـ{event} ({reference}). {when}. تذكرتك ورمز QR جاهزان.",
     "payment_confirmedSubject": "تذكرتك لـ{event}",
-    "receipt_rejected": "دوليشة: رُفض وصلك لـ{event} ({reference}): {reason}. {note} أرسل وصلًا جديدًا خلال 24 ساعة: {url}",
+    "receipt_rejected": "دوليشة: رُفض وصلك لـ{event} ({reference}): {reason}. {note} أرسل وصلًا جديدًا خلال 24 ساعة.",
     "receipt_rejectedSubject": "رُفض الوصل لـ{event}",
-    "reservation_cancelled": "دوليشة: ألغى المنظّم حجزك {reference} لـ{event} (لم يصل الدفع). {url}",
-    "reservation_cancelledSubject": "أُلغي الحجز لـ{event}"
+    "reservation_cancelled": "دوليشة: ألغى المنظّم حجزك {reference} لـ{event} (لم يصل الدفع).",
+    "reservation_cancelledSubject": "أُلغي الحجز لـ{event}",
+    "booking_confirmed": "دوليشة: تأكّد مكانك في {event} ({reference}). {when}. {place}",
+    "booking_confirmedSubject": "تذكرتك لـ{event}",
+    "booking_reserved": "دوليشة: سُجّل حجزك {reference} لـ{event}. أرسل {amount} قبل {deadline}، ثم أضف الوصل من تذكرتك.",
+    "booking_reservedSubject": "الحجز {reference} لـ{event}",
+    "booking_waitlisted": "دوليشة: اكتمل عدد المشاركين في {event} وأنت على قائمة الانتظار ({reference}). سنكتب لك إذا توفّر مكان.",
+    "booking_waitlistedSubject": "قائمة الانتظار لـ{event}",
+    "reminder": "دوليشة: تذكير، {event} غدًا. {when}. {place}",
+    "reminderSubject": "غدًا: {event}",
+    "event_changed": "دوليشة: تغيّر موعد أو مكان {event}. الموعد والمكان الآن: {when}. {place}",
+    "event_changedSubject": "تغيير في {event}",
+    "event_cancelled": "دوليشة: ألغى المنظّم {event} ({reference}).",
+    "event_cancelledSubject": "أُلغي {event}",
+    "event_cancelled_refund": "دوليشة: ألغى المنظّم {event} ({reference})، وعليه أن يعيد لك {amount}.",
+    "event_cancelled_refundSubject": "أُلغي {event}",
+    "open": "عرض حجزي"
   },
   "Account": {
     "title": "حسابي",
