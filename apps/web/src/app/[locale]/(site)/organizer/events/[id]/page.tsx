@@ -33,6 +33,7 @@ import { SourceBars } from '../../source-bars';
 import { ChangeNotice } from './change-notice';
 import { EventActions } from './event-actions';
 import { ManagePanel } from './manage-panel';
+import { StaffCard } from './staff-card';
 
 /** PRT-01..04: one event's attendees, payments, waitlist, refunds and sources. */
 export default async function ManageEventPage({
@@ -52,9 +53,10 @@ export default async function ManageEventPage({
   });
   // The inbox releases reservations past their deadline first, so the lists below are current.
   const inbox = await caller.organizer.payments({ eventId: id });
-  const [attendees, sources] = await Promise.all([
+  const [attendees, sources, staff] = await Promise.all([
     caller.organizer.attendees({ eventId: id }),
     caller.organizer.sources({ eventId: id }),
+    caller.staff.list({ eventId: id }),
   ]);
   const t = await getTranslations('Organizer');
   const tStudio = await getTranslations('Studio');
@@ -246,6 +248,14 @@ export default async function ManageEventPage({
               />
             )}
           </section>
+          {!locked && event.status !== 'draft' ? (
+            <StaffCard
+              eventId={event.id}
+              title={event.title}
+              initialStaff={staff}
+              linkBase={absoluteUrl(`/${locale}/staff/`)}
+            />
+          ) : null}
           {shareable ? (
             <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-card">
               <ShareBar

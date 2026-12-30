@@ -296,7 +296,8 @@
     "reasonRequired": "Please give the reason.",
     "cannotRestore": "This content was deleted by its author.",
     "tooManyPlans": "You already have 100 plans. Delete one to save another.",
-    "cannotReview": "Only people who were there can leave a review, once the trip is over."
+    "cannotReview": "Only people who were there can leave a review, once the trip is over.",
+    "tooManyStaff": "You already have 10 links for this trip. Remove one first."
   },
   "Dev": {
     "outboxTitle": "Dev outbox",
@@ -1875,5 +1876,26 @@
     "stoppedHint": "You can turn them on again in “My account”.",
     "badLink": "This link is not valid. You can stop these e-mails in “My account”.",
     "account": "My account"
+  },
+  "Staff": {
+    "title": "Help at the door",
+    "hint": "One link per person. They see the names and phone numbers of this trip and check people in, nothing else. Their access ends the next day.",
+    "name": "Person’s name",
+    "add": "Create a link",
+    "waiting": "Link not opened yet",
+    "joined": "Account: {name}",
+    "remove": "Remove",
+    "removeName": "Remove {name}",
+    "removed": "Access removed.",
+    "copy": "Copy the link",
+    "copied": "Link copied",
+    "shareText": "Can you help me at the door of “{title}”? Open this link:",
+    "invitedBy": "{name} asks for your help",
+    "inviteText": "You will see the list of participants (name, phone, ticket) and check people in from your phone. This information is for the door only: do not share it.",
+    "accept": "Yes, I will help",
+    "signIn": "Sign in to help",
+    "open": "Open check-in",
+    "ownTrip": "This is your trip: send this link to the person who helps you.",
+    "helpingAt": "You help at the door"
   }
 }

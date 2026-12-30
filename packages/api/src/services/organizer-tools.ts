@@ -11,6 +11,7 @@ import { track } from './analytics';
 import { randomCode } from './booking';
 import { loadManagedEvent } from './event-editor';
 import { recordManualPayment } from './payments';
+import { loadDoor } from './staff';
 import { lockEventStock, movePlaces, releaseExpired } from './stock';
 import { tellOffers } from './waitlist';
 import { loadMediaRefs, pickMedia } from './media-refs';
@@ -206,7 +207,7 @@ export type CheckInResult =
 
 /**
  * TKT-05 check-in by ticket code (QR). Only confirmed bookings of this event
- * are accepted. When money is still due (cash at the door, or the balance of
+ * are accepted, by those who manage it or help at the door. When money is still due (cash at the door, or the balance of
  * a deposit), the scanner first asks the organizer to collect it: with
  * `collect`, the cash payment is recorded and the person checked in.
  */
@@ -219,7 +220,7 @@ export async function checkIn(
   options: { collect?: boolean } = {},
   now = new Date(),
 ): Promise<CheckInResult> {
-  await loadManagedEvent(db, actor, eventId);
+  await loadDoor(db, actor, eventId);
   const find = () =>
     db
       .select({

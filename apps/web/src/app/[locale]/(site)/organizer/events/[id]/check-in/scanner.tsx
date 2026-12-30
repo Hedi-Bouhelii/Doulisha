@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils';
 import { useTRPC } from '@/trpc/client';
 import type { RouterOutputs } from '@/trpc/types';
 
-type Attendee = RouterOutputs['organizer']['attendees'][number];
+type Door = RouterOutputs['staff']['door'];
 
 type Result =
   | { tone: 'ok' | 'warn' | 'error'; text: string }
@@ -37,13 +37,7 @@ const plain = (value: string) =>
  * without their ticket are found by name (J5). Each result is shown big and
  * coloured so it reads at arm's length.
  */
-export function Scanner({
-  eventId,
-  initialAttendees,
-}: {
-  eventId: string;
-  initialAttendees: Attendee[];
-}) {
+export function Scanner({ eventId, initialDoor }: { eventId: string; initialDoor: Door }) {
   const t = useTranslations('Organizer');
   const locale = useLocale() as Locale;
   const trpc = useTRPC();
@@ -59,11 +53,11 @@ export function Scanner({
   const [cameraError, setCameraError] = useState(false);
 
   const list = useQuery({
-    ...trpc.organizer.attendees.queryOptions({ eventId }),
-    initialData: initialAttendees,
+    ...trpc.staff.door.queryOptions({ eventId }),
+    initialData: initialDoor,
     refetchInterval: REFRESH_MS,
   });
-  const expected = list.data.filter((a) => a.ticketCode && a.bookingStatus === 'confirmed');
+  const expected = list.data.people;
   const present = expected.filter((a) => a.checkedInAt).length;
   const total = expected.length;
   const needle = plain(query.trim());
@@ -291,7 +285,7 @@ export function Scanner({
                     {a.fullName}
                   </span>
                   <span className="block truncate text-xs text-muted-foreground">
-                    {[a.ticketName, a.phone && `\u2066${a.phone}\u2069`]
+                    {[a.ticketName, a.meetingPoint, a.phone && `\u2066${a.phone}\u2069`]
                       .filter(Boolean)
                       .join(' · ')}
                   </span>
@@ -306,7 +300,7 @@ export function Scanner({
                     type="button"
                     variant="outline"
                     disabled={checkIn.isPending}
-                    onClick={() => void submit(a.ticketCode!)}
+                    onClick={() => void submit(a.ticketCode)}
                     aria-label={`${t('checkInButton')}: ${a.fullName}`}
                   >
                     {t('checkInShort')}

@@ -296,7 +296,8 @@
     "reasonRequired": "Indiquez la raison.",
     "cannotRestore": "Ce contenu a été supprimé par son auteur.",
     "tooManyPlans": "Vous avez déjà 100 plans. Supprimez-en un pour en enregistrer un autre.",
-    "cannotReview": "Seuls les participants présents peuvent donner un avis, une fois la sortie terminée."
+    "cannotReview": "Seuls les participants présents peuvent donner un avis, une fois la sortie terminée.",
+    "tooManyStaff": "Vous avez déjà 10 liens pour cette sortie. Retirez-en un d’abord."
   },
   "Dev": {
     "outboxTitle": "Boîte d’envoi (développement)",
@@ -1875,5 +1876,26 @@
     "stoppedHint": "Vous pouvez les réactiver dans « Mon compte ».",
     "badLink": "Ce lien n’est pas valable. Vous pouvez arrêter ces e-mails dans « Mon compte ».",
     "account": "Mon compte"
+  },
+  "Staff": {
+    "title": "Aide à l’entrée",
+    "hint": "Un lien par personne. Elle voit les noms et les téléphones de cette sortie et valide les entrées, rien d’autre. Son accès s’arrête le lendemain.",
+    "name": "Nom de la personne",
+    "add": "Créer un lien",
+    "waiting": "Lien pas encore ouvert",
+    "joined": "Compte : {name}",
+    "remove": "Retirer",
+    "removeName": "Retirer {name}",
+    "removed": "Accès retiré.",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "shareText": "Peux-tu m’aider à l’entrée de « {title} » ? Ouvre ce lien :",
+    "invitedBy": "{name} vous demande un coup de main",
+    "inviteText": "Vous verrez la liste des participants (nom, téléphone, billet) et vous validerez les entrées depuis votre téléphone. Ces informations servent seulement à l’accueil : ne les partagez pas.",
+    "accept": "J’accepte d’aider",
+    "signIn": "Se connecter pour aider",
+    "open": "Ouvrir le contrôle d’entrée",
+    "ownTrip": "C’est votre sortie : envoyez ce lien à la personne qui vous aide.",
+    "helpingAt": "Vous aidez à l’entrée"
   }
 }

@@ -3,3 +3,4 @@ export * from './common';
 export * from './events';
 export * from './places';
 export * from './reviews';
+export * from './staff';
