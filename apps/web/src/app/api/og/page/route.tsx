@@ -6,14 +6,16 @@ import { ImageResponse } from 'next/og';
 
 import { ARABIC, coverDataUrl, imageDataUrl, jpegResponse, Line, loadFonts } from '@/server/og-kit';
 import { apiForLocale } from '@/trpc/server';
+import { intentPhotos, planTitle } from '@/lib/planner-text';
 
 const size = { width: 1200, height: 630 };
 
 /**
  * Link previews for pages other than events (F-06): the site itself, an
  * organizer, and an invitation. An invitation's image is the same for all of
- * them: its date, place and guests stay behind the link.
- * GET /api/og/page?for=site|invitation|organizer&locale=fr[&slug=…]
+ * them: its date, place and guests stay behind the link. A plan's image exists
+ * once its owner shares it.
+ * GET /api/og/page?for=site|invitation|organizer|plan&locale=fr[&slug=…|&id=…]
  */
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
@@ -38,6 +40,26 @@ export async function GET(request: Request) {
     title = organizer.name;
     line = t('organizerLine');
     cover = await coverDataUrl(organizer.coverMedia, organizer.coverUrl, 'og');
+  }
+
+  if (params.get('for') === 'plan') {
+    const caller = await apiForLocale(locale);
+    const plan = await caller.planner
+      .plan({ id: params.get('id') ?? '' })
+      .catch((error: unknown) => {
+        if (error instanceof TRPCError) return null;
+        throw error;
+      });
+    if (!plan) return new Response('Not found', { status: 404 });
+    title = planTitle(
+      await getTranslations({ locale, namespace: 'Planner' }),
+      locale,
+      plan.answers,
+    );
+    const names = [plan.trip?.event.title, ...plan.stops.map((stop) => stop.name)].filter(Boolean);
+    if (names.length > 0) line = names.join(' · ');
+    const photo = intentPhotos[plan.answers.intent ?? 'surprise'];
+    cover = await imageDataUrl(photo ? `/images/events/${photo}.webp` : null);
   }
 
   const rtl = getDirection(locale) === 'rtl';

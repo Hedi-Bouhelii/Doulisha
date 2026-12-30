@@ -1,14 +1,11 @@
 'use client';
 
-import { answersToQuery, type PlannerAnswers } from '@doulisha/templates';
+import type { PlannerAnswers } from '@doulisha/templates';
 import type { ComponentProps, MouseEvent } from 'react';
 
 import { Link } from '@/i18n/navigation';
 
-function planHref(answers: PlannerAnswers): string {
-  const query = answersToQuery(answers);
-  return query ? `/plan?${query}` : '/plan';
-}
+import { planHref } from './plan-href';
 
 /** Moves to other answers from code; `StepLink` does the same from a tap. */
 export function goTo(answers: PlannerAnswers, locale: string) {

@@ -8851,6 +8851,341 @@ declare const placeImports: drizzle_orm_pg_core.PgTableWithColumns<{
     dialect: "pg";
 }>;
 
+/**
+ * REC-06: a plan saved from the Planner. It keeps ids, read again each time it
+ * is shown, so it never repeats a price or a date that has changed.
+ */
+declare const plans: drizzle_orm_pg_core.PgTableWithColumns<{
+    name: "plans";
+    schema: undefined;
+    columns: {
+        createdAt: drizzle_orm_pg_core.PgColumn<{
+            name: "createdAt";
+            tableName: "plans";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        updatedAt: drizzle_orm_pg_core.PgColumn<{
+            name: "updatedAt";
+            tableName: "plans";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        id: drizzle_orm_pg_core.PgColumn<{
+            name: "id";
+            tableName: "plans";
+            dataType: "string";
+            columnType: "PgUUID";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: true;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        publicId: drizzle_orm_pg_core.PgColumn<{
+            name: "publicId";
+            tableName: "plans";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        userId: drizzle_orm_pg_core.PgColumn<{
+            name: "userId";
+            tableName: "plans";
+            dataType: "string";
+            columnType: "PgUUID";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        answers: drizzle_orm_pg_core.PgColumn<{
+            name: "answers";
+            tableName: "plans";
+            dataType: "json";
+            columnType: "PgJsonb";
+            data: {
+                refine: ("family" | "closer" | "easier" | "cheaper" | "scenic" | "indoor")[];
+                skipped: ("activity" | "level" | "when" | "who" | "budget" | "area")[];
+                intent?: "nature" | "sport" | "culture" | "food" | "relax" | "night" | "kids" | "surprise" | undefined;
+                activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity" | undefined;
+                when?: string | undefined;
+                who?: "kids" | "couple" | "friends" | "solo" | "family" | undefined;
+                level?: "easy" | "moderate" | "challenging" | undefined;
+                budget?: "free" | "under30" | "under100" | undefined;
+                area?: string | undefined;
+                radiusKm?: number | undefined;
+            };
+            driverParam: unknown;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {
+            $type: {
+                refine: ("family" | "closer" | "easier" | "cheaper" | "scenic" | "indoor")[];
+                skipped: ("activity" | "level" | "when" | "who" | "budget" | "area")[];
+                intent?: "nature" | "sport" | "culture" | "food" | "relax" | "night" | "kids" | "surprise" | undefined;
+                activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity" | undefined;
+                when?: string | undefined;
+                who?: "kids" | "couple" | "friends" | "solo" | "family" | undefined;
+                level?: "easy" | "moderate" | "challenging" | undefined;
+                budget?: "free" | "under30" | "under100" | undefined;
+                area?: string | undefined;
+                radiusKm?: number | undefined;
+            };
+        }>;
+        placeIds: drizzle_orm_pg_core.PgColumn<{
+            name: "placeIds";
+            tableName: "plans";
+            dataType: "array";
+            columnType: "PgArray";
+            data: string[];
+            driverParam: string | string[];
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: drizzle_orm.Column<{
+                name: "";
+                tableName: "plans";
+                dataType: "string";
+                columnType: "PgUUID";
+                data: string;
+                driverParam: string;
+                notNull: false;
+                hasDefault: false;
+                isPrimaryKey: false;
+                isAutoincrement: false;
+                hasRuntimeDefault: false;
+                enumValues: undefined;
+                baseColumn: never;
+                identity: undefined;
+                generated: undefined;
+            }, {}, {}>;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {
+            baseBuilder: drizzle_orm_pg_core.PgColumnBuilder<{
+                name: "";
+                dataType: "string";
+                columnType: "PgUUID";
+                data: string;
+                driverParam: string;
+                enumValues: undefined;
+            }, {}, {}, drizzle_orm.ColumnBuilderExtraConfig>;
+            size: undefined;
+        }>;
+        eventId: drizzle_orm_pg_core.PgColumn<{
+            name: "eventId";
+            tableName: "plans";
+            dataType: "string";
+            columnType: "PgUUID";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        sharedAt: drizzle_orm_pg_core.PgColumn<{
+            name: "sharedAt";
+            tableName: "plans";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+    };
+    dialect: "pg";
+}>;
+/**
+ * REC-06: a member would like a trip nobody organizes yet. Feeds the report to
+ * organizers; the alert itself comes later (V1).
+ */
+declare const demandAlerts: drizzle_orm_pg_core.PgTableWithColumns<{
+    name: "demand_alerts";
+    schema: undefined;
+    columns: {
+        createdAt: drizzle_orm_pg_core.PgColumn<{
+            name: "createdAt";
+            tableName: "demand_alerts";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        updatedAt: drizzle_orm_pg_core.PgColumn<{
+            name: "updatedAt";
+            tableName: "demand_alerts";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        id: drizzle_orm_pg_core.PgColumn<{
+            name: "id";
+            tableName: "demand_alerts";
+            dataType: "string";
+            columnType: "PgUUID";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: true;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        userId: drizzle_orm_pg_core.PgColumn<{
+            name: "userId";
+            tableName: "demand_alerts";
+            dataType: "string";
+            columnType: "PgUUID";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        answers: drizzle_orm_pg_core.PgColumn<{
+            name: "answers";
+            tableName: "demand_alerts";
+            dataType: "json";
+            columnType: "PgJsonb";
+            data: {
+                refine: ("family" | "closer" | "easier" | "cheaper" | "scenic" | "indoor")[];
+                skipped: ("activity" | "level" | "when" | "who" | "budget" | "area")[];
+                intent?: "nature" | "sport" | "culture" | "food" | "relax" | "night" | "kids" | "surprise" | undefined;
+                activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity" | undefined;
+                when?: string | undefined;
+                who?: "kids" | "couple" | "friends" | "solo" | "family" | undefined;
+                level?: "easy" | "moderate" | "challenging" | undefined;
+                budget?: "free" | "under30" | "under100" | undefined;
+                area?: string | undefined;
+                radiusKm?: number | undefined;
+            };
+            driverParam: unknown;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {
+            $type: {
+                refine: ("family" | "closer" | "easier" | "cheaper" | "scenic" | "indoor")[];
+                skipped: ("activity" | "level" | "when" | "who" | "budget" | "area")[];
+                intent?: "nature" | "sport" | "culture" | "food" | "relax" | "night" | "kids" | "surprise" | undefined;
+                activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity" | undefined;
+                when?: string | undefined;
+                who?: "kids" | "couple" | "friends" | "solo" | "family" | undefined;
+                level?: "easy" | "moderate" | "challenging" | undefined;
+                budget?: "free" | "under30" | "under100" | undefined;
+                area?: string | undefined;
+                radiusKm?: number | undefined;
+            };
+        }>;
+    };
+    dialect: "pg";
+}>;
+
 declare const usersRelations: drizzle_orm.Relations<"users", {
     profile: drizzle_orm.One<"profiles", true>;
     roles: drizzle_orm.Many<"user_roles">;
@@ -10519,6 +10854,7 @@ declare const schema_conversationReads: typeof conversationReads;
 declare const schema_conversations: typeof conversations;
 declare const schema_createdAt: typeof createdAt;
 declare const schema_deletedAt: typeof deletedAt;
+declare const schema_demandAlerts: typeof demandAlerts;
 declare const schema_discountKind: typeof discountKind;
 declare const schema_eventModel: typeof eventModel;
 declare const schema_eventStatus: typeof eventStatus;
@@ -10580,6 +10916,7 @@ declare const schema_placeImports: typeof placeImports;
 declare const schema_placeStatus: typeof placeStatus;
 declare const schema_places: typeof places;
 declare const schema_plannerQuestions: typeof plannerQuestions;
+declare const schema_plans: typeof plans;
 declare const schema_posts: typeof posts;
 declare const schema_profileSensitive: typeof profileSensitive;
 declare const schema_profileVisibility: typeof profileVisibility;
@@ -10624,7 +10961,7 @@ declare const schema_verifications: typeof verifications;
 declare const schema_whatsappLinks: typeof whatsappLinks;
 declare const schema_whatsappMessages: typeof whatsappMessages;
 declare namespace schema {
-  export { schema_accounts as accounts, schema_attendees as attendees, schema_attendeesRelations as attendeesRelations, schema_authTokens as authTokens, schema_blocks as blocks, schema_bookingQuestions as bookingQuestions, schema_bookingStatus as bookingStatus, schema_bookings as bookings, schema_bookingsRelations as bookingsRelations, schema_broadcasts as broadcasts, schema_cancellationPolicy as cancellationPolicy, schema_categories as categories, schema_categoriesRelations as categoriesRelations, schema_checklists as checklists, schema_comments as comments, schema_conversationKind as conversationKind, schema_conversationReads as conversationReads, schema_conversations as conversations, schema_createdAt as createdAt, schema_deletedAt as deletedAt, schema_discountKind as discountKind, schema_eventModel as eventModel, schema_eventStatus as eventStatus, schema_eventVisibility as eventVisibility, schema_events as events, schema_eventsRelations as eventsRelations, schema_feedback as feedback, schema_feedbackKind as feedbackKind, schema_feedbackStatus as feedbackStatus, schema_followTarget as followTarget, schema_follows as follows, schema_friendshipStatus as friendshipStatus, schema_friendships as friendships, schema_geographyPoint as geographyPoint, schema_id as id, schema_invitationChannel as invitationChannel, schema_invitations as invitations, schema_invitationsRelations as invitationsRelations, schema_inviteAudience as inviteAudience, schema_invoices as invoices, schema_itinerarySteps as itinerarySteps, schema_ledgerDirection as ledgerDirection, schema_ledgerEntries as ledgerEntries, schema_legalStatus as legalStatus, schema_locale as locale, schema_media as media, schema_mediaKind as mediaKind, schema_mediaProvider as mediaProvider, schema_mediaPurpose as mediaPurpose, schema_meetingPoints as meetingPoints, schema_meetingPointsRelations as meetingPointsRelations, schema_messages as messages, schema_notificationChannel as notificationChannel, schema_notificationLog as notificationLog, schema_notificationPreferences as notificationPreferences, schema_occurrences as occurrences, schema_orderKind as orderKind, schema_orderSource as orderSource, schema_orderStatus as orderStatus, schema_orders as orders, schema_ordersRelations as ordersRelations, schema_organizerAgreements as organizerAgreements, schema_organizerPhotos as organizerPhotos, schema_organizerPhotosRelations as organizerPhotosRelations, schema_organizerProfiles as organizerProfiles, schema_organizerProfilesRelations as organizerProfilesRelations, schema_osmType as osmType, schema_parseEwkbPoint as parseEwkbPoint, schema_paymentMethod as paymentMethod, schema_paymentProofs as paymentProofs, schema_paymentProvider as paymentProvider, schema_paymentStatus as paymentStatus, schema_payments as payments, schema_paymentsRelations as paymentsRelations, schema_payoutStatus as payoutStatus, schema_payouts as payouts, schema_placeCategory as placeCategory, schema_placeImports as placeImports, schema_placeStatus as placeStatus, schema_places as places, schema_plannerQuestions as plannerQuestions, schema_posts as posts, schema_profileSensitive as profileSensitive, schema_profileVisibility as profileVisibility, schema_profiles as profiles, schema_profilesRelations as profilesRelations, schema_promoCodes as promoCodes, schema_providerProfiles as providerProfiles, schema_providerType as providerType, schema_questionType as questionType, schema_reactionKind as reactionKind, schema_reactionTarget as reactionTarget, schema_reactions as reactions, schema_refundStatus as refundStatus, schema_refunds as refunds, schema_registrationType as registrationType, schema_reportStatus as reportStatus, schema_reportTarget as reportTarget, schema_reports as reports, schema_reviewStatus as reviewStatus, schema_rsvpStatus as rsvpStatus, schema_rsvps as rsvps, schema_rsvpsRelations as rsvpsRelations, schema_sessions as sessions, schema_storageBucket as storageBucket, schema_subscriptionPlan as subscriptionPlan, schema_subscriptionStatus as subscriptionStatus, schema_subscriptions as subscriptions, schema_templates as templates, schema_templatesRelations as templatesRelations, schema_ticketKind as ticketKind, schema_ticketTypes as ticketTypes, schema_ticketTypesRelations as ticketTypesRelations, schema_timestamps as timestamps, schema_updatedAt as updatedAt, schema_userRole as userRole, schema_userRoles as userRoles, schema_userRolesRelations as userRolesRelations, schema_users as users, schema_usersRelations as usersRelations, schema_verificationDocument as verificationDocument, schema_verifications as verifications, schema_whatsappLinks as whatsappLinks, schema_whatsappMessages as whatsappMessages };
+  export { schema_accounts as accounts, schema_attendees as attendees, schema_attendeesRelations as attendeesRelations, schema_authTokens as authTokens, schema_blocks as blocks, schema_bookingQuestions as bookingQuestions, schema_bookingStatus as bookingStatus, schema_bookings as bookings, schema_bookingsRelations as bookingsRelations, schema_broadcasts as broadcasts, schema_cancellationPolicy as cancellationPolicy, schema_categories as categories, schema_categoriesRelations as categoriesRelations, schema_checklists as checklists, schema_comments as comments, schema_conversationKind as conversationKind, schema_conversationReads as conversationReads, schema_conversations as conversations, schema_createdAt as createdAt, schema_deletedAt as deletedAt, schema_demandAlerts as demandAlerts, schema_discountKind as discountKind, schema_eventModel as eventModel, schema_eventStatus as eventStatus, schema_eventVisibility as eventVisibility, schema_events as events, schema_eventsRelations as eventsRelations, schema_feedback as feedback, schema_feedbackKind as feedbackKind, schema_feedbackStatus as feedbackStatus, schema_followTarget as followTarget, schema_follows as follows, schema_friendshipStatus as friendshipStatus, schema_friendships as friendships, schema_geographyPoint as geographyPoint, schema_id as id, schema_invitationChannel as invitationChannel, schema_invitations as invitations, schema_invitationsRelations as invitationsRelations, schema_inviteAudience as inviteAudience, schema_invoices as invoices, schema_itinerarySteps as itinerarySteps, schema_ledgerDirection as ledgerDirection, schema_ledgerEntries as ledgerEntries, schema_legalStatus as legalStatus, schema_locale as locale, schema_media as media, schema_mediaKind as mediaKind, schema_mediaProvider as mediaProvider, schema_mediaPurpose as mediaPurpose, schema_meetingPoints as meetingPoints, schema_meetingPointsRelations as meetingPointsRelations, schema_messages as messages, schema_notificationChannel as notificationChannel, schema_notificationLog as notificationLog, schema_notificationPreferences as notificationPreferences, schema_occurrences as occurrences, schema_orderKind as orderKind, schema_orderSource as orderSource, schema_orderStatus as orderStatus, schema_orders as orders, schema_ordersRelations as ordersRelations, schema_organizerAgreements as organizerAgreements, schema_organizerPhotos as organizerPhotos, schema_organizerPhotosRelations as organizerPhotosRelations, schema_organizerProfiles as organizerProfiles, schema_organizerProfilesRelations as organizerProfilesRelations, schema_osmType as osmType, schema_parseEwkbPoint as parseEwkbPoint, schema_paymentMethod as paymentMethod, schema_paymentProofs as paymentProofs, schema_paymentProvider as paymentProvider, schema_paymentStatus as paymentStatus, schema_payments as payments, schema_paymentsRelations as paymentsRelations, schema_payoutStatus as payoutStatus, schema_payouts as payouts, schema_placeCategory as placeCategory, schema_placeImports as placeImports, schema_placeStatus as placeStatus, schema_places as places, schema_plannerQuestions as plannerQuestions, schema_plans as plans, schema_posts as posts, schema_profileSensitive as profileSensitive, schema_profileVisibility as profileVisibility, schema_profiles as profiles, schema_profilesRelations as profilesRelations, schema_promoCodes as promoCodes, schema_providerProfiles as providerProfiles, schema_providerType as providerType, schema_questionType as questionType, schema_reactionKind as reactionKind, schema_reactionTarget as reactionTarget, schema_reactions as reactions, schema_refundStatus as refundStatus, schema_refunds as refunds, schema_registrationType as registrationType, schema_reportStatus as reportStatus, schema_reportTarget as reportTarget, schema_reports as reports, schema_reviewStatus as reviewStatus, schema_rsvpStatus as rsvpStatus, schema_rsvps as rsvps, schema_rsvpsRelations as rsvpsRelations, schema_sessions as sessions, schema_storageBucket as storageBucket, schema_subscriptionPlan as subscriptionPlan, schema_subscriptionStatus as subscriptionStatus, schema_subscriptions as subscriptions, schema_templates as templates, schema_templatesRelations as templatesRelations, schema_ticketKind as ticketKind, schema_ticketTypes as ticketTypes, schema_ticketTypesRelations as ticketTypesRelations, schema_timestamps as timestamps, schema_updatedAt as updatedAt, schema_userRole as userRole, schema_userRoles as userRoles, schema_userRolesRelations as userRolesRelations, schema_users as users, schema_usersRelations as usersRelations, schema_verificationDocument as verificationDocument, schema_verifications as verifications, schema_whatsappLinks as whatsappLinks, schema_whatsappMessages as whatsappMessages };
   export type { schema_AnnouncedEvent as AnnouncedEvent, schema_GeoPoint as GeoPoint, LocalizedText$1 as LocalizedText, schema_MediaCropData as MediaCropData, schema_Utm as Utm };
 }
 
@@ -16888,6 +17225,18 @@ declare const explorableTables: {
 };
 type ExplorableTable = keyof typeof explorableTables;
 
+interface PlannerPlace {
+    id: string;
+    /** Null when OpenStreetMap has no name: show its kind. */
+    name: string | null;
+    kind: string;
+    governorate: string;
+    point: {
+        lat: number;
+        lng: number;
+    };
+}
+
 interface Point {
     lat: number;
     lng: number;
@@ -16952,14 +17301,10 @@ interface EventCardDto {
     featured: boolean;
 }
 
-interface PlannerPlace {
-    id: string;
-    /** Null when OpenStreetMap has no name: show its kind. */
-    name: string | null;
-    kind: string;
-    governorate: string;
-    point: Point;
-}
+/** `km` is the distance from the previous stop. */
+type PlanStop = PlannerPlace & {
+    km: number | null;
+};
 interface PlannerResults {
     /** The town or position distances are measured from. */
     center: Point | null;
@@ -16981,10 +17326,7 @@ interface PlannerResults {
             title: string;
             slug: string;
         } | null;
-        /** `km` is the distance from the previous stop. */
-        stops: (PlannerPlace & {
-            km: number | null;
-        })[];
+        stops: PlanStop[];
     } | null;
 }
 
@@ -17210,7 +17552,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 categorySlug?: string | undefined;
                 query?: string | undefined;
                 city?: string | undefined;
-                when?: "today" | "tonight" | "weekend" | "week" | "month" | undefined;
+                when?: "today" | "weekend" | "tonight" | "week" | "month" | undefined;
                 price?: "paid" | "free" | undefined;
                 maxPriceMillimes?: number | undefined;
                 audience?: ("kids" | "couple" | "friends" | "solo" | "family")[] | undefined;
@@ -18868,6 +19210,89 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
             output: PlannerResults;
             meta: object;
         }>;
+        savePlan: _trpc_server.TRPCMutationProcedure<{
+            input: {
+                answers: Record<string, unknown>;
+                placeIds: string[];
+                eventId?: string | null | undefined;
+                share?: boolean | undefined;
+            };
+            output: {
+                id: string;
+            };
+            meta: object;
+        }>;
+        plan: _trpc_server.TRPCQueryProcedure<{
+            input: {
+                id: string;
+            };
+            output: {
+                id: string;
+                isOwner: boolean;
+                shared: boolean;
+                answers: {
+                    refine: ("family" | "closer" | "easier" | "cheaper" | "scenic" | "indoor")[];
+                    skipped: ("activity" | "level" | "when" | "who" | "budget" | "area")[];
+                    intent?: "nature" | "sport" | "culture" | "food" | "relax" | "night" | "kids" | "surprise" | undefined;
+                    activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity" | undefined;
+                    when?: string | undefined;
+                    who?: "kids" | "couple" | "friends" | "solo" | "family" | undefined;
+                    level?: "easy" | "moderate" | "challenging" | undefined;
+                    budget?: "free" | "under30" | "under100" | undefined;
+                    area?: string | undefined;
+                    radiusKm?: number | undefined;
+                };
+                trip: {
+                    event: EventCardDto;
+                    state: "cancelled" | "open" | "past";
+                    point: GeoPoint | null;
+                } | null;
+                stops: PlanStop[];
+            };
+            meta: object;
+        }>;
+        plans: _trpc_server.TRPCQueryProcedure<{
+            input: void;
+            output: {
+                id: string;
+                answers: {
+                    refine: ("family" | "closer" | "easier" | "cheaper" | "scenic" | "indoor")[];
+                    skipped: ("activity" | "level" | "when" | "who" | "budget" | "area")[];
+                    intent?: "nature" | "sport" | "culture" | "food" | "relax" | "night" | "kids" | "surprise" | undefined;
+                    activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity" | undefined;
+                    when?: string | undefined;
+                    who?: "kids" | "couple" | "friends" | "solo" | "family" | undefined;
+                    level?: "easy" | "moderate" | "challenging" | undefined;
+                    budget?: "free" | "under30" | "under100" | undefined;
+                    area?: string | undefined;
+                    radiusKm?: number | undefined;
+                };
+                shared: boolean;
+                createdAt: Date;
+            }[];
+            meta: object;
+        }>;
+        sharePlan: _trpc_server.TRPCMutationProcedure<{
+            input: {
+                id: string;
+            };
+            output: void;
+            meta: object;
+        }>;
+        deletePlan: _trpc_server.TRPCMutationProcedure<{
+            input: {
+                id: string;
+            };
+            output: void;
+            meta: object;
+        }>;
+        wantTrip: _trpc_server.TRPCMutationProcedure<{
+            input: {
+                answers: Record<string, unknown>;
+            };
+            output: void;
+            meta: object;
+        }>;
     }>>;
     members: _trpc_server.TRPCBuiltRouter<{
         ctx: Context;
@@ -18952,13 +19377,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
             input: {
                 ids: string[];
             };
-            output: {
-                id: string;
-                name: string | null;
-                kind: string;
-                governorate: string;
-                point: GeoPoint;
-            }[];
+            output: PlannerPlace[];
             meta: object;
         }>;
     }>>;

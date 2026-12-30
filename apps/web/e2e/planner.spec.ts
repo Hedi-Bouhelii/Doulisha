@@ -119,6 +119,16 @@ test.describe('the map of the results (REC-04)', () => {
   });
 });
 
+/** Signs in on the page the visitor was sent to, without choosing where to go next. */
+async function signInHere(page: Page) {
+  await page.waitForURL(/\/sign-in\?next=/);
+  await page.getByTestId('use-code').click();
+  await page.locator('#phone').fill('22000001');
+  const since = Date.now() - 1000;
+  await page.getByTestId('send-code').click();
+  await enterCode(page, 'sms', '+21622000001', since);
+}
+
 /** J9: from the Planner to a ticket of an organizer's trip. */
 test('a trip found in the Planner is booked, and counts for it (J9)', async ({
   page,
@@ -145,12 +155,7 @@ test('a plan becomes a private trip with an invitation to share (J10)', async ({
   await place.getByTestId('make-mine').click();
 
   // Signing in comes back to the form, still filled.
-  await page.waitForURL(/\/sign-in\?next=/);
-  await page.getByTestId('use-code').click();
-  await page.locator('#phone').fill('22000001');
-  const since = Date.now() - 1000;
-  await page.getByTestId('send-code').click();
-  await enterCode(page, 'sms', '+21622000001', since);
+  await signInHere(page);
   await page.waitForURL(/\/fr\/host\/new\?places=/);
   const title = await page.getByTestId('host-title').inputValue();
   expect(title.length).toBeGreaterThan(2);
@@ -177,4 +182,55 @@ test('a plan becomes a private trip with an invitation to share (J10)', async ({
   await expect(guest.getByTestId('invite-plan')).toContainText(title);
   await expect(guest.getByTestId('plan-edit')).toHaveCount(0);
   await context.close();
+});
+
+/** J11, R7: the account is asked at the end, and the link opens the same plan elsewhere. */
+test('a plan is shared, and its reader plans something similar (J11, R7)', async ({
+  page,
+  browser,
+}, testInfo) => {
+  test.setTimeout(180_000);
+  await page.goto('/fr/plan?do=culture&act=heritage_site&when=2099-06-01&skip=who&area=Tunis');
+  await page.getByTestId('plan-share').click();
+  // Signing in finishes what was asked, without another tap.
+  await signInHere(page);
+  await page.waitForURL(/\/fr\/plan\/[\w-]{16}$/);
+  await expect(page.getByTestId('plan-whatsapp')).toHaveAttribute('href', /wa\.me/);
+  const stops = await page.getByTestId('plan-stops').getByRole('listitem').allInnerTexts();
+  expect(stops.length).toBeGreaterThan(1);
+
+  const { guest, context } = await guestPage(browser, testInfo);
+  await guest.goto(page.url());
+  await expect(guest.getByRole('heading', { level: 1 })).toHaveText('Site historique · Tunis');
+  expect(await guest.getByTestId('plan-stops').getByRole('listitem').allInnerTexts()).toEqual(
+    stops,
+  );
+  await expect(guest.getByTestId('plan-delete')).toHaveCount(0);
+  await expect(guest.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  const image = await guest.locator('meta[property="og:image"]').getAttribute('content');
+  const response = await guest.request.get(new URL(image!).pathname + new URL(image!).search);
+  expect(response.headers()['content-type']).toBe('image/jpeg');
+  // The reader starts from the same wish, at their own place and date.
+  await guest.getByTestId('plan-similar').click();
+  await expect(guest).toHaveURL('/fr/plan?do=culture&act=heritage_site');
+  await context.close();
+
+  await page.goto('/fr/plan/mine');
+  await expect(page.getByTestId('my-plans')).toContainText('Site historique · Tunis');
+  const url = await page.getByTestId('my-plans').getByRole('link').first().getAttribute('href');
+  await page.goto(url!);
+  page.on('dialog', (dialog) => void dialog.accept());
+  await page.getByTestId('plan-delete').click();
+  await page.waitForURL(/\/plan\/mine$/);
+  expect((await page.goto(url!))?.status()).toBe(404);
+});
+
+test('a trip nobody organizes yet can be wished for', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/fr/plan?do=night&act=show&when=2099-06-01&skip=who&area=Tunis');
+  await page.getByTestId('want-trip').click();
+  await signInHere(page);
+  await expect(
+    page.getByText('Merci, c’est noté. Les alertes arriveront plus tard.').first(),
+  ).toBeVisible();
 });

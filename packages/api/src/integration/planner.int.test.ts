@@ -22,7 +22,18 @@ import { count, eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { distanceKm } from '../domain/planner-rank';
-import { loadQuestionBank, plannerResults, type PlannerResults } from '../services/planner';
+import type { Actor } from '../permissions';
+import {
+  deletePlan,
+  getPlan,
+  listPlans,
+  loadQuestionBank,
+  plannerResults,
+  savePlan,
+  sharePlan,
+  wantTrip,
+  type PlannerResults,
+} from '../services/planner';
 import { placeName } from '../services/places';
 
 loadRootEnv();
@@ -215,5 +226,61 @@ describe('Planner results', () => {
     expect(bank.map((q) => q.key)).toEqual(
       expect.arrayContaining(questionBank.filter((q) => q.field === 'area').map((q) => q.key)),
     );
+  });
+});
+
+describe('saved plans (REC-06, R7)', () => {
+  const answers = readPlannerAnswers({ activity: 'hiking', area: 'here', radiusKm: 15 });
+  const owner = (): Actor => ({ userId, roles: ['participant'], isAnonymous: false });
+  const save = (share: boolean) =>
+    savePlan(db, owner(), { answers, placeIds: [], eventId: hidden.id, share }, 'fr');
+
+  it('open for their owner only, until they are shared, and never say where the owner was', async () => {
+    const { id } = await save(false);
+    await expect(getPlan(db, 'fr', null, id)).rejects.toThrow('errors.notFound');
+    const mine = await getPlan(db, 'fr', owner(), id);
+    expect(mine).toMatchObject({ isOwner: true, shared: false, trip: { state: 'open' } });
+    expect(mine.answers).toMatchObject({ intent: 'nature', activity: 'hiking' });
+    expect(mine.answers.area).toBeUndefined();
+
+    await sharePlan(db, owner(), id);
+    const read = await getPlan(db, 'ar', null, id);
+    expect(read).toMatchObject({ isOwner: false, shared: true });
+    // The hidden address of the trip stays hidden here too.
+    expect(JSON.stringify(read)).not.toContain(String(HIDDEN.lat));
+    expect((await listPlans(db, owner())).map((plan) => plan.id)).toContain(id);
+
+    await deletePlan(db, owner(), id);
+    await expect(getPlan(db, 'fr', owner(), id)).rejects.toThrow('errors.notFound');
+  });
+
+  it('follow the trip: cancelled is said, taken off the site disappears', async () => {
+    const { id } = await save(true);
+    const set = (values: Partial<typeof schema.events.$inferInsert>) =>
+      db.update(schema.events).set(values).where(eq(schema.events.id, hidden.id));
+    await set({ status: 'cancelled' });
+    expect((await getPlan(db, 'fr', null, id)).trip?.state).toBe('cancelled');
+    await set({ status: 'published', hiddenAt: new Date() });
+    expect((await getPlan(db, 'fr', null, id)).trip).toBeNull();
+    await set({ hiddenAt: null });
+  });
+
+  it('belong to one member', async () => {
+    const { id } = await save(false);
+    const other: Actor = { ...owner(), userId: '00000000-0000-7000-8000-000000000000' };
+    await expect(sharePlan(db, other, id)).rejects.toThrow('errors.notFound');
+    await deletePlan(db, other, id);
+    expect((await getPlan(db, 'fr', owner(), id)).shared).toBe(false);
+  });
+
+  it('keep a wish once per member, without the position', async () => {
+    await wantTrip(db, owner(), answers);
+    await wantTrip(db, owner(), { ...answers, refine: ['closer'] });
+    const rows = await db
+      .select()
+      .from(schema.demandAlerts)
+      .where(eq(schema.demandAlerts.userId, userId));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.answers.area).toBeUndefined();
   });
 });

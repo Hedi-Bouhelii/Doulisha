@@ -27,7 +27,8 @@
     "messages": "Messages",
     "logoLabel": "Doulisha home",
     "mySpace": "My space",
-    "signUpShort": "Sign up"
+    "signUpShort": "Sign up",
+    "plans": "My plans"
   },
   "Home": {
     "heroLine1": "Discover",
@@ -293,7 +294,8 @@
     "whatsappFailed": "WhatsApp could not send the code. Check that this number has WhatsApp.",
     "alreadyVerified": "Your profile is already verified.",
     "reasonRequired": "Please give the reason.",
-    "cannotRestore": "This content was deleted by its author."
+    "cannotRestore": "This content was deleted by its author.",
+    "tooManyPlans": "You already have 100 plans. Delete one to save another."
   },
   "Dev": {
     "outboxTitle": "Dev outbox",
@@ -1362,7 +1364,6 @@
         "activity": "No exact match for now: here is what comes close."
       },
       "placesWidened": "Nothing within that distance: here are the closest.",
-      "noTrips": "No organizer offers this trip for now.",
       "reasons": {
         "distance": "{km} km away",
         "free": "free",
@@ -1395,6 +1396,33 @@
       "scrollHint": "Use Ctrl + scroll to zoom",
       "scrollHintMac": "Use ⌘ + scroll to zoom",
       "touchHint": "Use two fingers to move the map"
+    },
+    "plan": {
+      "save": "Save",
+      "share": "Share this plan",
+      "saving": "One moment…",
+      "saved": "Plan saved",
+      "removed": "Plan deleted",
+      "remove": "Delete",
+      "removeConfirm": "Delete this plan? Its link will stop working.",
+      "by": "A Doulisha plan",
+      "lead": "Places and trips chosen in the Planner, up to date each time you open it.",
+      "privateHint": "Only you can open this plan until you share it.",
+      "sharedHint": "Anyone with the link can open this plan.",
+      "similar": "Plan something similar",
+      "mine": "My plans",
+      "mineHint": "Plans you saved from the Planner.",
+      "none": "No plan yet",
+      "noneHint": "Pick what you feel like, then save the plan you like.",
+      "start": "Find an idea",
+      "cancelled": "This trip is cancelled.",
+      "past": "This trip is over.",
+      "emptied": "These places are no longer available.",
+      "stops": "The plan",
+      "want": "I’m interested",
+      "wantHint": "No trip matches exactly. Tell us you would like this one, and we will let organizers know.",
+      "wanted": "Thank you, noted. Alerts will come later.",
+      "message": "Look at this plan on Doulisha: {title}"
     }
   },
   "Places": {

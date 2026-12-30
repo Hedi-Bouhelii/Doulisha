@@ -42,6 +42,7 @@ export async function SiteHeader() {
     ? [
         { href: '/feed', label: t('feed') },
         { href: '/messages', label: t('messages'), badge: unread },
+        { href: '/plan/mine', label: t('plans') },
         { href: '/account', label: t('account') },
         { href: '/organizer', label: t('organizer') },
         { href: '/host', label: t('host') },

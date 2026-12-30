@@ -64,6 +64,7 @@ pnpm --filter @doulisha/db exec drizzle-kit check   # CI: migrations consistent 
 - `0016_admin_tools.sql` (ACC-03, ADM-01, TRS-01): `events.featured_at`, `events.hidden_at` and `messages.deleted_at`; `verifications.document_type` and `file_key` become optional; one open request per organizer. No row is changed. To roll back, drop the three columns and the index `verifications_one_pending`; hidden events and removed messages would show again.
 - `0017_planner_questions.sql` (REC-03), additive: table `planner_questions`, filled at deployment like categories. To roll back, drop the table: the starting questions are in the code.
 - `0018_plan_places.sql` (INV-04), additive: `itinerary_steps.place_id`, the catalog place of a step. To roll back, drop the column: steps keep their title and position.
+- `0019_saved_plans.sql` (REC-06), additive: tables `plans` and `demand_alerts`, deleted with their member. To roll back, drop both: nothing else refers to them.
 - Never run `drizzle-kit push` against production.
 - **Production migrates itself** (ADR 0020): the web build starts with `pnpm --filter @doulisha/db db:deploy`, which, on a Vercel production deployment only, applies the migrations and adds missing categories and templates (`ensureReferenceData`, also used by the seed). Keep migrations backward compatible: the new schema is live a few minutes before the new code.
 

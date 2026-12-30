@@ -4,6 +4,12 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: save and share a plan (REC-06, 2026-12-30)
+
+- A plan is saved or shared from the results; the account is asked only then, and the action finishes by itself after signing in. `/plan/<id>` shows it with today's data and a preview image; its reader can make it their trip or plan something similar. "My plans" is in the account menu.
+- When no trip matches exactly, a member can say they would like it. This is kept for organizers; alerts come later.
+- Migration `0019_saved_plans.sql`, additive: tables `plans` and `demand_alerts`. Neither holds the visitor's position.
+
 ### Added: from the Planner to a trip (REC-06, INV-04, 2026-12-30)
 
 - "Make it my trip" opens the private invitation already filled with the places, the date and the plan, also after signing in. The host edits the plan (places, words, times, order) before and after sending; guests see it with directions, or only once they are going when the address is hidden.

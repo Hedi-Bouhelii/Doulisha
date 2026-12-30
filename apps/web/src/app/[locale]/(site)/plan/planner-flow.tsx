@@ -1,6 +1,6 @@
 'use client';
 
-import { cityName, formatDate, toTunisInput, type Locale } from '@doulisha/i18n';
+import { toTunisInput, type Locale } from '@doulisha/i18n';
 import {
   answersFromQuery,
   answerWith,
@@ -13,7 +13,6 @@ import {
   stepBack,
   type AnswerField,
   type PlannerAnswers,
-  type PlannerIntent,
   type PlannerQuestion,
 } from '@doulisha/templates';
 import { ArrowLeft, ArrowRight, CalendarDays, RotateCcw, X } from 'lucide-react';
@@ -25,63 +24,30 @@ import { useEffect, useRef, useState } from 'react';
 import { accentOf } from '@/components/doulisha/category-icon';
 import { activityIcons, intentIcons } from '@/components/doulisha/planner-icons';
 import { Button } from '@/components/ui/button';
+import { ANSWERED, answerText, intentPhotos, type AnsweredField } from '@/lib/planner-text';
 import { cn } from '@/lib/utils';
 
 import { PlannerResults } from './planner-results';
 import { goTo, StepLink } from './step-link';
+import { usePlanActions } from './use-plan-actions';
 import { WhereStep, type Position } from './where-step';
 
 /** Kept while the tab is open, so coming back to the results does not ask again. Never stored or sent elsewhere. */
 let lastPosition: Position | null = null;
 
-const FIELDS = ['intent', 'activity', 'when', 'who', 'level', 'budget', 'area'] as const;
-
-const tilePhotos: Partial<Record<PlannerIntent, string>> = {
-  sport: 'beach-volleyball',
-  nature: 'zaghouan-sunset-hike',
-  food: 'traditional-cooking',
-  culture: 'djerba-getaway',
-  relax: 'rtiba-hike',
-  night: 'live-music-night',
-  surprise: 'desert-escape',
-};
-
-/** The words of an answer, for its choice and for the chip at the top. */
-function useAnswerText() {
-  const t = useTranslations('Planner');
-  const locale = useLocale() as Locale;
-  return (field: (typeof FIELDS)[number], value: string): string => {
-    switch (field) {
-      case 'intent':
-        return t(`intents.${value as 'sport'}`);
-      case 'activity':
-        return t(`activities.${value as 'hiking'}`);
-      case 'level':
-        return t(`levels.${value as 'easy'}`);
-      case 'who':
-        return t(`flow.who.${value as 'solo'}`);
-      case 'budget':
-        return t(`flow.budgets.${value as 'free'}`);
-      case 'when':
-        return /^\d/.test(value)
-          ? formatDate(new Date(`${value}T12:00:00+01:00`), locale)
-          : t(`flow.when.${value as 'today'}`);
-      case 'area':
-        return value === HERE ? t('flow.here') : cityName(value, locale);
-    }
-  };
-}
-
 /** REC-01: intent, up to four questions, the place last, then the results. */
-export function PlannerFlow({ bank }: { bank: PlannerQuestion[] }) {
+export function PlannerFlow({ bank, isMember }: { bank: PlannerQuestion[]; isMember: boolean }) {
   const t = useTranslations('Planner.flow');
   const locale = useLocale() as Locale;
   const params = useSearchParams();
-  const textOf = useAnswerText();
+  const tPlanner = useTranslations('Planner');
+  const textOf = (field: AnsweredField, value: string) =>
+    answerText(tPlanner, locale, field, value);
   const [position, setPosition] = useState(lastPosition);
   const answers = answersFromQuery(Object.fromEntries(params));
   const step = plannerStep(answers, bank);
   const back = stepBack(answers, bank);
+  const actions = usePlanActions(isMember, answers);
 
   // A new step is announced: the focus moves to its title.
   const title = useRef<HTMLHeadingElement>(null);
@@ -98,7 +64,7 @@ export function PlannerFlow({ bank }: { bank: PlannerQuestion[] }) {
     setPosition(found);
   }
 
-  const given = FIELDS.flatMap((field) => {
+  const given = ANSWERED.flatMap((field) => {
     const value = answers[field];
     return value ? [{ field, text: textOf(field, value) }] : [];
   });
@@ -191,7 +157,12 @@ export function PlannerFlow({ bank }: { bank: PlannerQuestion[] }) {
         </>
       ) : null}
       {step.kind === 'results' ? (
-        <PlannerResults answers={answers} position={position} onPosition={remember} />
+        <PlannerResults
+          answers={answers}
+          position={position}
+          onPosition={remember}
+          actions={actions}
+        />
       ) : null}
     </div>
   );
@@ -220,7 +191,7 @@ function IntentTiles({ answers }: { answers: PlannerAnswers }) {
     <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {PLANNER_INTENTS.map((intent, i) => {
         const Icon = intentIcons[intent];
-        const photo = tilePhotos[intent];
+        const photo = intentPhotos[intent];
         return (
           <li key={intent}>
             <StepLink
@@ -268,7 +239,8 @@ function Choices({
   onDay: (day: string) => void;
 }) {
   const t = useTranslations('Planner.flow');
-  const textOf = useAnswerText();
+  const tPlanner = useTranslations('Planner');
+  const locale = useLocale() as Locale;
   const today = toTunisInput(new Date()).slice(0, 10);
   return (
     <ul className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 lg:grid-cols-3">
@@ -282,7 +254,9 @@ function Choices({
               className="flex h-full min-h-16 items-center gap-3 rounded-2xl border border-border/70 bg-card px-4 py-3 font-semibold shadow-card transition-[border-color,box-shadow] hover:border-primary/35 hover:shadow-raised"
             >
               {Icon ? <Icon className="size-5 shrink-0 text-primary" aria-hidden="true" /> : null}
-              <span className="min-w-0 leading-snug">{textOf(field, choice)}</span>
+              <span className="min-w-0 leading-snug">
+                {answerText(tPlanner, locale, field, choice)}
+              </span>
             </StepLink>
           </li>
         );

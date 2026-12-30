@@ -63,6 +63,25 @@ export async function searchPlaces(db: Executor, locale: Locale, query: string) 
   }));
 }
 
+export interface PlannerPlace {
+  id: string;
+  /** Null when OpenStreetMap has no name: show its kind. */
+  name: string | null;
+  kind: string;
+  governorate: string;
+  point: { lat: number; lng: number };
+}
+
+export function toPlannerPlace(row: PlaceRow, locale: Locale): PlannerPlace {
+  return {
+    id: row.id,
+    name: placeName(row, locale),
+    kind: row.kind,
+    governorate: cityName(GOVERNORATES[row.governorate] ?? row.governorate, locale),
+    point: row.location,
+  };
+}
+
 /** Places by id, in the order asked; those no longer proposed are left out. */
 export async function placesByIds(db: Executor, locale: Locale, ids: string[]) {
   if (ids.length === 0) return [];
@@ -73,13 +92,7 @@ export async function placesByIds(db: Executor, locale: Locale, ids: string[]) {
   return ids.flatMap((id) => {
     const row = rows.find((place) => place.id === id);
     if (!row) return [];
-    return {
-      id: row.id,
-      name: placeName(row, locale),
-      kind: row.kind,
-      governorate: cityName(GOVERNORATES[row.governorate] ?? row.governorate, locale),
-      point: row.location,
-    };
+    return toPlannerPlace(row, locale);
   });
 }
 

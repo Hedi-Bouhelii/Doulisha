@@ -4,5 +4,6 @@ export * from './enums';
 export * from './events';
 export * from './identity';
 export * from './places';
+export * from './planner';
 export * from './relations';
 export * from './social';
