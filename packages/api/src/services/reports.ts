@@ -60,7 +60,7 @@ async function targetExists(db: Executor, actor: Actor, type: ReportTarget, id: 
 }
 
 /**
- * TRS-03 report: stored for the moderation queue (ADM-02, Phase 5). Reporting
+ * TRS-03 report: stored for the moderation queue (`moderation.ts`). Reporting
  * the same thing twice keeps one open report; 20 reports a day at most.
  */
 export async function createReport(

@@ -1,6 +1,6 @@
 import type { EventCardDto } from '@doulisha/api';
 import { cityName, formatEventDateTime, type Locale } from '@doulisha/i18n';
-import { CalendarDays, MapPin, Users } from 'lucide-react';
+import { CalendarDays, MapPin, Star, Users } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { Link } from '@/i18n/navigation';
@@ -66,6 +66,12 @@ export function EventCard({
             )}
           >
             {isFull ? t('full') : t('placesLeft', { count: event.placesLeft ?? 0 })}
+          </span>
+        ) : null}
+        {event.featured ? (
+          <span className="absolute start-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground shadow-xs">
+            <Star className="size-3.5" aria-hidden="true" />
+            {t('featured')}
           </span>
         ) : null}
       </div>

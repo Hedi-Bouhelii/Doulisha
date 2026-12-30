@@ -282,6 +282,8 @@ export const messages = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     body: text().notNull(),
     createdAt: createdAt(),
+    /** TRS-01: removed by an admin after a report. */
+    deletedAt: deletedAt(),
   },
   (t) => [
     index().on(t.conversationId, t.createdAt),

@@ -7,6 +7,7 @@ import { api } from '@/trpc/server';
 
 import { BecomeOrganizerButton } from './become-organizer-button';
 import { ProfileTab } from './profile-tab';
+import { VerificationCard } from './verification-card';
 import { WhatsAppAlerts } from './whatsapp-alerts';
 
 /** ACC-03: the organizer profile as participants see it, with an edit mode. */
@@ -38,6 +39,9 @@ export default async function OrganizerProfilePage({
         profile={profile}
         categories={categories.map((c) => ({ slug: c.slug, name: c.name }))}
       />
+      {profile.verifiedAt ? null : (
+        <VerificationCard profileId={profile.id} verification={profile.verification} />
+      )}
       {whatsapp ? <WhatsAppAlerts status={whatsapp} /> : null}
     </>
   );

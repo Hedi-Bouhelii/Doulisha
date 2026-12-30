@@ -29,7 +29,7 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | P1-21 | STU-01: poster and story templates, editable text                           | done   |
 | P1-22 | STU-02: captions in three languages                                         | done   |
 | P1-23 | WAP-02: WhatsApp alerts behind `WHATSAPP_ENABLED`                           | done   |
-| P1-24 | ACC-03, ADM-01: verification, moderation, featured trips                    | todo   |
+| P1-24 | ACC-03, ADM-01: verification, moderation, featured trips                    | done   |
 | P1-25 | ADM-02: KPI page                                                            | todo   |
 
 ## Task notes
@@ -189,3 +189,12 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - Without keys, development sends to `/dev/outbox`, and a live site shows nothing.
 - Fixed on the way: `offline-payment.int.test.ts` failed at times because the daily job of another test file released its expired offer.
 - Tests: `whatsapp.test.ts`, `whatsapp.int.test.ts`, `whatsapp.spec.ts`. Not tried against Meta: it needs founder actions 12 to 12c. Group messages, questions and answers (WAP-01, WAP-03) are phase 2.
+
+### P1-24 Verification, moderation, featured trips (ACC-03, ADM-01, TRS-01, done 2026-12-30)
+
+- Plan: a request button for organizers and three admin pages (organizers, reports, events), with counts of what waits on the back office's first page.
+- Verification is done by phone: no identity papers are collected (question for the founder). A refusal needs a reason, which the organizer reads. Every decision keeps its author and date.
+- Taking an event off the site hides it from lists, its page, bookings and its wall. Bookings and tickets stay valid and the organizer sees a notice. Everything an admin removes can be put back, except what its author deleted.
+- Featured trips lead "Trending" on the home page, with a label. Reports about people are only marked as handled; there is no account suspension yet.
+- The question bank named in ADM-01 belongs to the Planner (phase 2).
+- Tests: `admin.int.test.ts`, `home-sections.test.ts`, `admin.spec.ts`.

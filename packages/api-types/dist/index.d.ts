@@ -1,7 +1,7 @@
 import * as _trpc_server from '@trpc/server';
 import { inferRouterInputs, inferRouterOutputs } from '@trpc/server';
-import * as drizzle_orm from 'drizzle-orm';
 import * as drizzle_orm_pg_core from 'drizzle-orm/pg-core';
+import * as drizzle_orm from 'drizzle-orm';
 import * as _better_auth_expo from '@better-auth/expo';
 import * as better_auth_plugins from 'better-auth/plugins';
 import * as zod_v4_core from 'zod/v4/core';
@@ -4076,6 +4076,40 @@ declare const events: drizzle_orm_pg_core.PgTableWithColumns<{
             identity: undefined;
             generated: undefined;
         }, {}, {}>;
+        featuredAt: drizzle_orm_pg_core.PgColumn<{
+            name: "featuredAt";
+            tableName: "events";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        hiddenAt: drizzle_orm_pg_core.PgColumn<{
+            name: "hiddenAt";
+            tableName: "events";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
         cancelledAt: drizzle_orm_pg_core.PgColumn<{
             name: "cancelledAt";
             tableName: "events";
@@ -7575,7 +7609,10 @@ declare const providerProfiles: drizzle_orm_pg_core.PgTableWithColumns<{
     };
     dialect: "pg";
 }>;
-/** ACC-04 verification requests; files live in the private bucket. */
+/**
+ * ACC-03 verification requests and decisions. Doulisha checks organizers by
+ * phone; the document columns are for papers, if they are ever asked for.
+ */
 declare const verifications: drizzle_orm_pg_core.PgTableWithColumns<{
     name: "verifications";
     schema: undefined;
@@ -7672,7 +7709,7 @@ declare const verifications: drizzle_orm_pg_core.PgTableWithColumns<{
             columnType: "PgEnumColumn";
             data: "national_id" | "jort" | "rne" | "tourism_licence";
             driverParam: string;
-            notNull: true;
+            notNull: false;
             hasDefault: false;
             isPrimaryKey: false;
             isAutoincrement: false;
@@ -7689,7 +7726,7 @@ declare const verifications: drizzle_orm_pg_core.PgTableWithColumns<{
             columnType: "PgText";
             data: string;
             driverParam: string;
-            notNull: true;
+            notNull: false;
             hasDefault: false;
             isPrimaryKey: false;
             isAutoincrement: false;
@@ -7770,7 +7807,6 @@ declare const verifications: drizzle_orm_pg_core.PgTableWithColumns<{
     };
     dialect: "pg";
 }>;
-/** COM-04 per type and channel (table in MVP, settings UI in V1). */
 /**
  * WAP-02: the WhatsApp number an organizer proved is theirs, and the alerts
  * they want on it. A new number waits in `pendingPhone` until its code is typed.
@@ -7995,6 +8031,7 @@ declare const whatsappLinks: drizzle_orm_pg_core.PgTableWithColumns<{
     };
     dialect: "pg";
 }>;
+/** COM-04 per type and channel (table in MVP, settings UI in V1). */
 declare const notificationPreferences: drizzle_orm_pg_core.PgTableWithColumns<{
     name: "notification_preferences";
     schema: undefined;
@@ -10102,6 +10139,23 @@ declare const messages: drizzle_orm_pg_core.PgTableWithColumns<{
             identity: undefined;
             generated: undefined;
         }, {}, {}>;
+        deletedAt: drizzle_orm_pg_core.PgColumn<{
+            name: "deletedAt";
+            tableName: "messages";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
     };
     dialect: "pg";
 }>;
@@ -11931,6 +11985,203 @@ type CheckInResult = {
 } | {
     status: 'invalid';
 };
+
+declare const r: drizzle_orm_pg_core.PgTableWithColumns<{
+    name: "reports";
+    schema: undefined;
+    columns: {
+        id: drizzle_orm_pg_core.PgColumn<{
+            name: "id";
+            tableName: "reports";
+            dataType: "string";
+            columnType: "PgUUID";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: true;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        reporterId: drizzle_orm_pg_core.PgColumn<{
+            name: "reporterId";
+            tableName: "reports";
+            dataType: "string";
+            columnType: "PgUUID";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        targetType: drizzle_orm_pg_core.PgColumn<{
+            name: "targetType";
+            tableName: "reports";
+            dataType: "string";
+            columnType: "PgEnumColumn";
+            data: "provider" | "message" | "organizer" | "user" | "post" | "comment" | "event";
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: ["event", "post", "comment", "user", "organizer", "provider", "message"];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        targetId: drizzle_orm_pg_core.PgColumn<{
+            name: "targetId";
+            tableName: "reports";
+            dataType: "string";
+            columnType: "PgUUID";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        reason: drizzle_orm_pg_core.PgColumn<{
+            name: "reason";
+            tableName: "reports";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        details: drizzle_orm_pg_core.PgColumn<{
+            name: "details";
+            tableName: "reports";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        status: drizzle_orm_pg_core.PgColumn<{
+            name: "status";
+            tableName: "reports";
+            dataType: "string";
+            columnType: "PgEnumColumn";
+            data: "open" | "reviewing" | "actioned" | "dismissed";
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: ["open", "reviewing", "actioned", "dismissed"];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        handledBy: drizzle_orm_pg_core.PgColumn<{
+            name: "handledBy";
+            tableName: "reports";
+            dataType: "string";
+            columnType: "PgUUID";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        handledAt: drizzle_orm_pg_core.PgColumn<{
+            name: "handledAt";
+            tableName: "reports";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        createdAt: drizzle_orm_pg_core.PgColumn<{
+            name: "createdAt";
+            tableName: "reports";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+    };
+    dialect: "pg";
+}>;
+interface ReportedItem {
+    targetType: (typeof r.$inferSelect)['targetType'];
+    targetId: string;
+    reports: {
+        reason: string;
+        details: string | null;
+        reporter: string;
+        createdAt: Date;
+    }[];
+    /** What was reported; null when it no longer exists. */
+    target: {
+        text: string;
+        author: string | null;
+        /** Path on the site, without the language. */
+        href: string | null;
+        removed: boolean;
+    } | null;
+    removable: boolean;
+}
 
 /**
  * Tables the admin data explorer may show. Secrets (sessions, accounts,
@@ -14314,6 +14565,40 @@ declare const explorableTables: {
                 identity: undefined;
                 generated: undefined;
             }, {}, {}>;
+            featuredAt: drizzle_orm_pg_core.PgColumn<{
+                name: "featuredAt";
+                tableName: "events";
+                dataType: "date";
+                columnType: "PgTimestamp";
+                data: Date;
+                driverParam: string;
+                notNull: false;
+                hasDefault: false;
+                isPrimaryKey: false;
+                isAutoincrement: false;
+                hasRuntimeDefault: false;
+                enumValues: undefined;
+                baseColumn: never;
+                identity: undefined;
+                generated: undefined;
+            }, {}, {}>;
+            hiddenAt: drizzle_orm_pg_core.PgColumn<{
+                name: "hiddenAt";
+                tableName: "events";
+                dataType: "date";
+                columnType: "PgTimestamp";
+                data: Date;
+                driverParam: string;
+                notNull: false;
+                hasDefault: false;
+                isPrimaryKey: false;
+                isAutoincrement: false;
+                hasRuntimeDefault: false;
+                enumValues: undefined;
+                baseColumn: never;
+                identity: undefined;
+                generated: undefined;
+            }, {}, {}>;
             cancelledAt: drizzle_orm_pg_core.PgColumn<{
                 name: "cancelledAt";
                 tableName: "events";
@@ -16349,6 +16634,7 @@ interface EventCardDto {
         slug: string;
         verified: boolean;
     } | null;
+    featured: boolean;
 }
 
 /** ACC-06 choices shown today: friends-only options wait for friendships (Q27). */
@@ -16570,6 +16856,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 maxPriceMillimes?: number | undefined;
                 audience?: ("kids" | "couple" | "friends" | "solo" | "family")[] | undefined;
                 available?: boolean | undefined;
+                featured?: boolean | undefined;
                 near?: {
                     lat: number;
                     lng: number;
@@ -16712,6 +16999,8 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                     whatsappGroupUrl: string | null;
                     announced: AnnouncedEvent | null;
                     publishedAt: Date | null;
+                    featuredAt: Date | null;
+                    hiddenAt: Date | null;
                     cancelledAt: Date | null;
                 };
                 template: {
@@ -17296,6 +17585,10 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                     url: string | null;
                     caption: string | null;
                 }[];
+                verification: {
+                    status: "pending" | "approved" | "rejected";
+                    notes: string | null;
+                } | null;
                 deletedAt: Date | null;
                 createdAt: Date;
                 updatedAt: Date;
@@ -17322,6 +17615,13 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 };
                 verifiedAt: Date | null;
             } | null;
+            meta: object;
+        }>;
+        requestVerification: _trpc_server.TRPCMutationProcedure<{
+            input: {
+                profileId: string;
+            };
+            output: void;
             meta: object;
         }>;
         addPhoto: _trpc_server.TRPCMutationProcedure<{
@@ -18385,6 +18685,119 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 id: string;
                 status: "open" | "done";
             };
+            meta: object;
+        }>;
+        queues: _trpc_server.TRPCQueryProcedure<{
+            input: void;
+            output: {
+                reports: number;
+                verifications: number;
+                feedback: number;
+            };
+            meta: object;
+        }>;
+        verifications: _trpc_server.TRPCQueryProcedure<{
+            input: void;
+            output: {
+                requests: {
+                    profileId: string;
+                    name: string;
+                    slug: string;
+                    legalStatus: "association" | "company" | "independent";
+                    contactPhone: string | null;
+                    contactEmail: string | null;
+                    socialLinks: Record<string, string>;
+                    verifiedAt: Date | null;
+                    requestedAt: Date | null;
+                    owner: {
+                        name: string;
+                        phone: string | null;
+                    };
+                    events: number;
+                }[];
+                verified: {
+                    profileId: string;
+                    name: string;
+                    slug: string;
+                    legalStatus: "association" | "company" | "independent";
+                    contactPhone: string | null;
+                    contactEmail: string | null;
+                    socialLinks: Record<string, string>;
+                    verifiedAt: Date | null;
+                    requestedAt: Date | null;
+                    owner: {
+                        name: string;
+                        phone: string | null;
+                    };
+                    events: number;
+                }[];
+            };
+            meta: object;
+        }>;
+        setVerified: _trpc_server.TRPCMutationProcedure<{
+            input: {
+                profileId: string;
+                verified: boolean;
+                reason?: string | null | undefined;
+            };
+            output: void;
+            meta: object;
+        }>;
+        reports: _trpc_server.TRPCQueryProcedure<{
+            input: void;
+            output: {
+                open: ReportedItem[];
+                handled: ReportedItem[];
+            };
+            meta: object;
+        }>;
+        answerReports: _trpc_server.TRPCMutationProcedure<{
+            input: {
+                targetType: "message" | "organizer" | "user" | "post" | "comment" | "event";
+                targetId: string;
+                remove: boolean;
+            };
+            output: void;
+            meta: object;
+        }>;
+        restoreReported: _trpc_server.TRPCMutationProcedure<{
+            input: {
+                targetType: "message" | "organizer" | "user" | "post" | "comment" | "event";
+                targetId: string;
+            };
+            output: void;
+            meta: object;
+        }>;
+        events: _trpc_server.TRPCQueryProcedure<{
+            input: {
+                query?: string | undefined;
+            };
+            output: {
+                id: string;
+                slug: string;
+                title: string;
+                startsAt: Date;
+                city: string | null;
+                featuredAt: Date | null;
+                hiddenAt: Date | null;
+                organizer: string;
+            }[];
+            meta: object;
+        }>;
+        setEventFeatured: _trpc_server.TRPCMutationProcedure<{
+            input: {
+                eventId: string;
+                featured: boolean;
+            };
+            output: void;
+            meta: object;
+        }>;
+        setEventHidden: _trpc_server.TRPCMutationProcedure<{
+            input: {
+                eventId: string;
+                hidden: boolean;
+            };
+            output: void;
             meta: object;
         }>;
         templates: _trpc_server.TRPCQueryProcedure<{

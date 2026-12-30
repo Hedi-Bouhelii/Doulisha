@@ -54,6 +54,7 @@ export function isBookable(event: typeof schema.events.$inferSelect, now = new D
     (event.status === 'published' || event.status === 'full') &&
     event.visibility !== 'private' &&
     event.deletedAt === null &&
+    event.hiddenAt === null &&
     event.startsAt > now &&
     (event.bookingOpensAt === null || event.bookingOpensAt <= now) &&
     (event.bookingClosesAt === null || event.bookingClosesAt > now)

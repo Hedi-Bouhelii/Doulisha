@@ -161,6 +161,10 @@ export const events = pgTable(
     announced: jsonb().$type<AnnouncedEvent>(),
 
     publishedAt: timestamp({ withTimezone: true }),
+    /** ADM-01: put first on the home page by an admin. */
+    featuredAt: timestamp({ withTimezone: true }),
+    /** TRS-01: taken off the site by an admin; bookings stay valid. */
+    hiddenAt: timestamp({ withTimezone: true }),
     cancelledAt: timestamp({ withTimezone: true }),
     ...timestamps(),
     deletedAt: deletedAt(),

@@ -3,7 +3,7 @@ import type { Db, Executor } from '@doulisha/db';
 import { schema } from '@doulisha/db';
 import type { Locale } from '@doulisha/i18n';
 import { isPlaceholderEmail, type organizerProfileInputSchema } from '@doulisha/validators';
-import { and, asc, count, eq, isNull } from 'drizzle-orm';
+import { and, asc, count, desc, eq, isNull } from 'drizzle-orm';
 import type { z } from 'zod';
 
 import type { ServiceDeps } from '../deps';
@@ -157,16 +157,30 @@ export async function ensureProfileFromAccount(db: Executor, actor: Actor) {
 export async function getOwnProfileDetail(db: Executor, actor: Actor) {
   const [profile] = await listOwnProfiles(db, actor);
   if (!profile) return null;
-  const [photos, media] = await Promise.all([
+  const [photos, media, verification] = await Promise.all([
     listPhotos(db, profile.id),
     loadMediaRefs(db, [profile.logoMediaId, profile.coverMediaId]),
+    verificationStatus(db, profile.id),
   ]);
   return {
     ...profile,
     logoMedia: pickMedia(media, profile.logoMediaId),
     coverMedia: pickMedia(media, profile.coverMediaId),
     photos,
+    verification,
   };
+}
+
+/** ACC-03: where an organizer's latest request stands; null when there is none. */
+async function verificationStatus(db: Executor, organizerProfileId: string) {
+  const v = schema.verifications;
+  const [latest] = await db
+    .select({ status: v.status, notes: v.notes })
+    .from(v)
+    .where(eq(v.organizerProfileId, organizerProfileId))
+    .orderBy(desc(v.createdAt))
+    .limit(1);
+  return latest ?? null;
 }
 
 async function listPhotos(db: Executor, organizerProfileId: string) {

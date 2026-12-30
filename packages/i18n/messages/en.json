@@ -290,7 +290,10 @@
     "tooManyFeedback": "You have already sent several messages today. Please try again tomorrow.",
     "tooManyCodes": "Too many codes asked for today. Please try again tomorrow.",
     "wrongCode": "This code is wrong or has expired.",
-    "whatsappFailed": "WhatsApp could not send the code. Check that this number has WhatsApp."
+    "whatsappFailed": "WhatsApp could not send the code. Check that this number has WhatsApp.",
+    "alreadyVerified": "Your profile is already verified.",
+    "reasonRequired": "Please give the reason.",
+    "cannotRestore": "This content was deleted by its author."
   },
   "Dev": {
     "outboxTitle": "Dev outbox",
@@ -628,7 +631,8 @@
     "byName": "Without a ticket: by name",
     "nobodyFound": "Nobody with that name.",
     "checkInShort": "Check in",
-    "offeredUntil": "Place offered until {date}"
+    "offeredUntil": "Place offered until {date}",
+    "hiddenByTeam": "The Doulisha team took this event off the site. Bookings stay valid. Write to us with “A problem?” to talk about it."
   },
   "Wizard": {
     "newTitle": "What are you organizing?",
@@ -1379,5 +1383,55 @@
       "awaiting_payment": "waiting for payment",
       "waitlisted": "on the waitlist"
     }
+  },
+  "AdminTools": {
+    "organizers": "Organizer verification",
+    "organizersHint": "Call the organizer, look at their page and social media, then decide.",
+    "requests": "Requests ({count})",
+    "noRequests": "No request is waiting.",
+    "verified": "Verified ({count})",
+    "published": "{count, plural, =0 {no published event} one {# published event} other {# published events}}",
+    "asked": "asked on {date}",
+    "verify": "Verify",
+    "refuse": "Refuse",
+    "removeBadge": "Remove the badge",
+    "reason": "Reason",
+    "reasonHint": "The organizer will read this text.",
+    "cancel": "Cancel",
+    "reports": "Reports",
+    "reportsHint": "What members reported. Anything you remove can be put back.",
+    "noReports": "No report is waiting.",
+    "handled": "Latest reports answered",
+    "targets": {
+      "event": "Event",
+      "post": "Post",
+      "comment": "Comment",
+      "message": "Message",
+      "user": "Member",
+      "organizer": "Organizer"
+    },
+    "removed": "Removed",
+    "gone": "This content no longer exists.",
+    "open": "See the page",
+    "remove": "Remove",
+    "hide": "Take off the site",
+    "keep": "Leave online",
+    "markHandled": "Mark as handled",
+    "restore": "Put back online",
+    "events": "Featured events",
+    "eventsHint": "Put a trip forward on the home page, or take it off the site. Its bookings stay valid.",
+    "search": "Title or town",
+    "noEvents": "No upcoming event.",
+    "featured": "Featured",
+    "hidden": "Off the site",
+    "feature": "Feature",
+    "unfeature": "Stop featuring"
+  },
+  "Verification": {
+    "title": "Verified badge",
+    "hint": "The badge shows participants that the Doulisha team knows you. Ask for it: we will call the number on your profile.",
+    "pending": "Request sent. The team will call the number on your profile.",
+    "refused": "The badge was not granted:",
+    "ask": "Ask for verification"
   }
 }

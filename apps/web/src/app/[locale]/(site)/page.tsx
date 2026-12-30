@@ -249,12 +249,14 @@ async function EventSections() {
   const t = await getTranslations('Home');
   const tStates = await getTranslations('States');
   const { events } = await api();
-  const [next, tonightEvents, weekendEvents] = await Promise.all([
+  const [featured, next, tonightEvents, weekendEvents] = await Promise.all([
+    events.upcoming({ limit: 8, featured: true }),
     events.upcoming({ limit: 24 }),
     events.upcoming({ limit: 8, when: 'tonight' }),
     events.upcoming({ limit: 12, when: 'weekend' }),
   ]);
   const { trending, tonight, weekend } = homeSections({
+    featured,
     next,
     tonight: tonightEvents,
     weekend: weekendEvents,

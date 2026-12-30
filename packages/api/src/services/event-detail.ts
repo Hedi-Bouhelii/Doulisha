@@ -108,6 +108,7 @@ export async function getEventBySlug(
         inArray(e.visibility, ['public', 'unlisted']),
         inArray(e.status, [...viewableStatuses]),
         isNull(e.deletedAt),
+        isNull(e.hiddenAt),
       ),
     )
     .limit(1);
