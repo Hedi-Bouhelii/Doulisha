@@ -2768,6 +2768,102 @@ declare const whatsappMessages: drizzle_orm_pg_core.PgTableWithColumns<{
     };
     dialect: "pg";
 }>;
+/**
+ * WAP-01: messages received on WhatsApp, so each is answered once and nobody
+ * is answered without end. What was written is never kept.
+ */
+declare const whatsappInbound: drizzle_orm_pg_core.PgTableWithColumns<{
+    name: "whatsapp_inbound";
+    schema: undefined;
+    columns: {
+        id: drizzle_orm_pg_core.PgColumn<{
+            name: "id";
+            tableName: "whatsapp_inbound";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: true;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        userId: drizzle_orm_pg_core.PgColumn<{
+            name: "userId";
+            tableName: "whatsapp_inbound";
+            dataType: "string";
+            columnType: "PgUUID";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        onceKey: drizzle_orm_pg_core.PgColumn<{
+            name: "onceKey";
+            tableName: "whatsapp_inbound";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        answer: drizzle_orm_pg_core.PgColumn<{
+            name: "answer";
+            tableName: "whatsapp_inbound";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        createdAt: drizzle_orm_pg_core.PgColumn<{
+            name: "createdAt";
+            tableName: "whatsapp_inbound";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+    };
+    dialect: "pg";
+}>;
 /** Messages an organizer sent to everyone with a booking (COM-02). */
 declare const broadcasts: drizzle_orm_pg_core.PgTableWithColumns<{
     name: "broadcasts";
@@ -11809,10 +11905,11 @@ declare const schema_users: typeof users;
 declare const schema_usersRelations: typeof usersRelations;
 declare const schema_verificationDocument: typeof verificationDocument;
 declare const schema_verifications: typeof verifications;
+declare const schema_whatsappInbound: typeof whatsappInbound;
 declare const schema_whatsappLinks: typeof whatsappLinks;
 declare const schema_whatsappMessages: typeof whatsappMessages;
 declare namespace schema {
-  export { schema_accounts as accounts, schema_aiCalls as aiCalls, schema_attendees as attendees, schema_attendeesRelations as attendeesRelations, schema_authTokens as authTokens, schema_blocks as blocks, schema_bookingQuestions as bookingQuestions, schema_bookingStatus as bookingStatus, schema_bookings as bookings, schema_bookingsRelations as bookingsRelations, schema_broadcasts as broadcasts, schema_cancellationPolicy as cancellationPolicy, schema_categories as categories, schema_categoriesRelations as categoriesRelations, schema_checklists as checklists, schema_comments as comments, schema_conversationKind as conversationKind, schema_conversationReads as conversationReads, schema_conversations as conversations, schema_createdAt as createdAt, schema_deletedAt as deletedAt, schema_demandAlerts as demandAlerts, schema_discountKind as discountKind, schema_eventModel as eventModel, schema_eventStatus as eventStatus, schema_eventVisibility as eventVisibility, schema_events as events, schema_eventsRelations as eventsRelations, schema_favorites as favorites, schema_feedback as feedback, schema_feedbackKind as feedbackKind, schema_feedbackStatus as feedbackStatus, schema_followTarget as followTarget, schema_follows as follows, schema_friendshipStatus as friendshipStatus, schema_friendships as friendships, schema_geographyPoint as geographyPoint, schema_id as id, schema_invitationChannel as invitationChannel, schema_invitations as invitations, schema_invitationsRelations as invitationsRelations, schema_inviteAudience as inviteAudience, schema_invoices as invoices, schema_itinerarySteps as itinerarySteps, schema_ledgerDirection as ledgerDirection, schema_ledgerEntries as ledgerEntries, schema_legalStatus as legalStatus, schema_locale as locale, schema_media as media, schema_mediaKind as mediaKind, schema_mediaProvider as mediaProvider, schema_mediaPurpose as mediaPurpose, schema_meetingPoints as meetingPoints, schema_meetingPointsRelations as meetingPointsRelations, schema_messages as messages, schema_notificationChannel as notificationChannel, schema_notificationLog as notificationLog, schema_notificationPreferences as notificationPreferences, schema_occurrences as occurrences, schema_orderKind as orderKind, schema_orderSource as orderSource, schema_orderStatus as orderStatus, schema_orders as orders, schema_ordersRelations as ordersRelations, schema_organizerAgreements as organizerAgreements, schema_organizerPhotos as organizerPhotos, schema_organizerPhotosRelations as organizerPhotosRelations, schema_organizerProfiles as organizerProfiles, schema_organizerProfilesRelations as organizerProfilesRelations, schema_osmType as osmType, schema_parseEwkbPoint as parseEwkbPoint, schema_paymentMethod as paymentMethod, schema_paymentProofs as paymentProofs, schema_paymentProvider as paymentProvider, schema_paymentStatus as paymentStatus, schema_payments as payments, schema_paymentsRelations as paymentsRelations, schema_payoutStatus as payoutStatus, schema_payouts as payouts, schema_placeCategory as placeCategory, schema_placeDetails as placeDetails, schema_placeImports as placeImports, schema_placeStatus as placeStatus, schema_places as places, schema_plannerQuestions as plannerQuestions, schema_plannerSearches as plannerSearches, schema_plannerSteps as plannerSteps, schema_plans as plans, schema_posts as posts, schema_profileSensitive as profileSensitive, schema_profileVisibility as profileVisibility, schema_profiles as profiles, schema_profilesRelations as profilesRelations, schema_promoCodes as promoCodes, schema_providerProfiles as providerProfiles, schema_providerType as providerType, schema_questionType as questionType, schema_reactionKind as reactionKind, schema_reactionTarget as reactionTarget, schema_reactions as reactions, schema_refundStatus as refundStatus, schema_refunds as refunds, schema_registrationType as registrationType, schema_reportStatus as reportStatus, schema_reportTarget as reportTarget, schema_reports as reports, schema_reviewStatus as reviewStatus, schema_rsvpStatus as rsvpStatus, schema_rsvps as rsvps, schema_rsvpsRelations as rsvpsRelations, schema_sessions as sessions, schema_storageBucket as storageBucket, schema_subscriptionPlan as subscriptionPlan, schema_subscriptionStatus as subscriptionStatus, schema_subscriptions as subscriptions, schema_templates as templates, schema_templatesRelations as templatesRelations, schema_ticketKind as ticketKind, schema_ticketTypes as ticketTypes, schema_ticketTypesRelations as ticketTypesRelations, schema_timestamps as timestamps, schema_updatedAt as updatedAt, schema_userRole as userRole, schema_userRoles as userRoles, schema_userRolesRelations as userRolesRelations, schema_users as users, schema_usersRelations as usersRelations, schema_verificationDocument as verificationDocument, schema_verifications as verifications, schema_whatsappLinks as whatsappLinks, schema_whatsappMessages as whatsappMessages };
+  export { schema_accounts as accounts, schema_aiCalls as aiCalls, schema_attendees as attendees, schema_attendeesRelations as attendeesRelations, schema_authTokens as authTokens, schema_blocks as blocks, schema_bookingQuestions as bookingQuestions, schema_bookingStatus as bookingStatus, schema_bookings as bookings, schema_bookingsRelations as bookingsRelations, schema_broadcasts as broadcasts, schema_cancellationPolicy as cancellationPolicy, schema_categories as categories, schema_categoriesRelations as categoriesRelations, schema_checklists as checklists, schema_comments as comments, schema_conversationKind as conversationKind, schema_conversationReads as conversationReads, schema_conversations as conversations, schema_createdAt as createdAt, schema_deletedAt as deletedAt, schema_demandAlerts as demandAlerts, schema_discountKind as discountKind, schema_eventModel as eventModel, schema_eventStatus as eventStatus, schema_eventVisibility as eventVisibility, schema_events as events, schema_eventsRelations as eventsRelations, schema_favorites as favorites, schema_feedback as feedback, schema_feedbackKind as feedbackKind, schema_feedbackStatus as feedbackStatus, schema_followTarget as followTarget, schema_follows as follows, schema_friendshipStatus as friendshipStatus, schema_friendships as friendships, schema_geographyPoint as geographyPoint, schema_id as id, schema_invitationChannel as invitationChannel, schema_invitations as invitations, schema_invitationsRelations as invitationsRelations, schema_inviteAudience as inviteAudience, schema_invoices as invoices, schema_itinerarySteps as itinerarySteps, schema_ledgerDirection as ledgerDirection, schema_ledgerEntries as ledgerEntries, schema_legalStatus as legalStatus, schema_locale as locale, schema_media as media, schema_mediaKind as mediaKind, schema_mediaProvider as mediaProvider, schema_mediaPurpose as mediaPurpose, schema_meetingPoints as meetingPoints, schema_meetingPointsRelations as meetingPointsRelations, schema_messages as messages, schema_notificationChannel as notificationChannel, schema_notificationLog as notificationLog, schema_notificationPreferences as notificationPreferences, schema_occurrences as occurrences, schema_orderKind as orderKind, schema_orderSource as orderSource, schema_orderStatus as orderStatus, schema_orders as orders, schema_ordersRelations as ordersRelations, schema_organizerAgreements as organizerAgreements, schema_organizerPhotos as organizerPhotos, schema_organizerPhotosRelations as organizerPhotosRelations, schema_organizerProfiles as organizerProfiles, schema_organizerProfilesRelations as organizerProfilesRelations, schema_osmType as osmType, schema_parseEwkbPoint as parseEwkbPoint, schema_paymentMethod as paymentMethod, schema_paymentProofs as paymentProofs, schema_paymentProvider as paymentProvider, schema_paymentStatus as paymentStatus, schema_payments as payments, schema_paymentsRelations as paymentsRelations, schema_payoutStatus as payoutStatus, schema_payouts as payouts, schema_placeCategory as placeCategory, schema_placeDetails as placeDetails, schema_placeImports as placeImports, schema_placeStatus as placeStatus, schema_places as places, schema_plannerQuestions as plannerQuestions, schema_plannerSearches as plannerSearches, schema_plannerSteps as plannerSteps, schema_plans as plans, schema_posts as posts, schema_profileSensitive as profileSensitive, schema_profileVisibility as profileVisibility, schema_profiles as profiles, schema_profilesRelations as profilesRelations, schema_promoCodes as promoCodes, schema_providerProfiles as providerProfiles, schema_providerType as providerType, schema_questionType as questionType, schema_reactionKind as reactionKind, schema_reactionTarget as reactionTarget, schema_reactions as reactions, schema_refundStatus as refundStatus, schema_refunds as refunds, schema_registrationType as registrationType, schema_reportStatus as reportStatus, schema_reportTarget as reportTarget, schema_reports as reports, schema_reviewStatus as reviewStatus, schema_rsvpStatus as rsvpStatus, schema_rsvps as rsvps, schema_rsvpsRelations as rsvpsRelations, schema_sessions as sessions, schema_storageBucket as storageBucket, schema_subscriptionPlan as subscriptionPlan, schema_subscriptionStatus as subscriptionStatus, schema_subscriptions as subscriptions, schema_templates as templates, schema_templatesRelations as templatesRelations, schema_ticketKind as ticketKind, schema_ticketTypes as ticketTypes, schema_ticketTypesRelations as ticketTypesRelations, schema_timestamps as timestamps, schema_updatedAt as updatedAt, schema_userRole as userRole, schema_userRoles as userRoles, schema_userRolesRelations as userRolesRelations, schema_users as users, schema_usersRelations as usersRelations, schema_verificationDocument as verificationDocument, schema_verifications as verifications, schema_whatsappInbound as whatsappInbound, schema_whatsappLinks as whatsappLinks, schema_whatsappMessages as whatsappMessages };
   export type { schema_AnnouncedEvent as AnnouncedEvent, schema_GeoPoint as GeoPoint, LocalizedText$1 as LocalizedText, schema_MediaCropData as MediaCropData, schema_Utm as Utm };
 }
 
@@ -13297,6 +13394,79 @@ interface MediaStorage {
     }): string | null;
 }
 
+/** WAP-03: what an organizer can ask. All of them only read. */
+declare const QUESTION_TOOLS: readonly ["summary", "unpaid", "pickup"];
+type QuestionTool = (typeof QUESTION_TOOLS)[number];
+/** WAP-06: the questions with a written answer and a page to open. */
+declare const HELP_TOPICS: readonly ["create", "payments", "checkin", "share", "change", "cancel", "message", "export", "waitlist"];
+type HelpTopic = (typeof HELP_TOPICS)[number];
+
+interface Actor {
+    userId: string;
+    roles: readonly UserRole[];
+    isAnonymous: boolean;
+}
+
+interface WhatsAppEvent {
+    id: string;
+    title: string;
+    startsAt: Date;
+}
+/** What to say, without the words: the web app writes it in the reader's language. */
+type WhatsAppAnswer = 
+/** W1: this number is not linked to an account. */
+{
+    kind: 'unknown_number';
+} | {
+    kind: 'menu';
+}
+/** W6: not about their Doulisha trips. */
+ | {
+    kind: 'other';
+} | {
+    kind: 'too_many';
+} | {
+    kind: 'no_trip';
+} | {
+    kind: 'help';
+    topic: HelpTopic | null;
+}
+/** `missed`: nothing on the day that was asked. `more`: trips that did not fit. */
+ | {
+    kind: 'choose';
+    tool: QuestionTool;
+    events: WhatsAppEvent[];
+    missed: boolean;
+    more: number;
+} | {
+    kind: 'summary';
+    event: WhatsAppEvent;
+    capacity: number | null;
+    placesTaken: number;
+    confirmed: number;
+    /** Reservations that still wait for their payment. */
+    held: number;
+    waitlisted: number;
+    dueMillimes: number;
+} | {
+    kind: 'unpaid';
+    event: WhatsAppEvent;
+    orders: {
+        name: string;
+        people: number;
+        dueMillimes: number;
+        receipt: boolean;
+    }[];
+    dueMillimes: number;
+} | {
+    kind: 'pickup';
+    event: WhatsAppEvent;
+    points: {
+        name: string | null;
+        people: string[];
+    }[];
+};
+
 /**
  * Infrastructure the services need, injected by the app so the API package
  * never reads environment variables (and tests can pass fakes).
@@ -13322,6 +13492,12 @@ interface ServiceDeps {
             to: string;
             locale: Locale;
             code: string;
+        }) => Promise<void>;
+        /** WAP-01: answers someone who just wrote. */
+        sendAnswer: (message: {
+            to: string;
+            locale: Locale;
+            answer: WhatsAppAnswer;
         }) => Promise<void>;
         sendAlert: (alert: OrganizerAlert & {
             to: string;
@@ -13418,12 +13594,6 @@ interface BuyerNotice {
     /** For rejected receipts: wrong_amount, unreadable, not_received or other. */
     reason?: string | null;
     note?: string | null;
-}
-
-interface Actor {
-    userId: string;
-    roles: readonly UserRole[];
-    isAnonymous: boolean;
 }
 
 /**

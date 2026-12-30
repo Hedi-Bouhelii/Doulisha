@@ -36,6 +36,9 @@ const schema = z
     WHATSAPP_ENABLED: z.enum(['true', 'false']).default('false'),
     WHATSAPP_TOKEN: optional,
     WHATSAPP_PHONE_NUMBER_ID: optional,
+    /** Questions by WhatsApp (WAP-01): Meta signs its calls with the first and shows the second once. */
+    WHATSAPP_APP_SECRET: optional,
+    WHATSAPP_VERIFY_TOKEN: optional,
     /** Online payments: the simulated gateway until Konnect/Flouci (Phase 6). */
     PAYMENT_PROVIDER: z.enum(['mock']).default('mock'),
     /** Payments are offline (docs/decisions.md D1). `true` shows the simulated gateway, never in production. */

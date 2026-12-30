@@ -60,6 +60,15 @@ export const mockWhatsAppSender: WhatsAppSender = {
       `${renderWhatsAppTemplate(template, locale, values.map(templateValue))}\n[${path}]`,
     ),
   sendCode: ({ to, code }) => pushWhatsApp(to, `Doulisha: ${code}`),
+  // What can be tapped follows the text, with its id for tests.
+  reply: ({ to, body, buttons, list }) =>
+    pushWhatsApp(
+      to,
+      [
+        body,
+        ...[...(buttons ?? []), ...(list?.rows ?? [])].map((c) => `[${c.title}](${c.id})`),
+      ].join('\n'),
+    ),
 };
 
 /** Latest messages first. Only exposed by the web app outside production. */

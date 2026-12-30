@@ -61,6 +61,7 @@ const deps: ServiceDeps = {
       codes.push(message);
       return Promise.resolve();
     },
+    sendAnswer: () => Promise.reject(new Error('unused')),
     sendAlert: (alert) => {
       if (broken) return Promise.reject(new Error('refused'));
       alerts.push(alert);

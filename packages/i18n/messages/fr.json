@@ -1788,5 +1788,47 @@
     "remove": "Retirer des favoris",
     "added": "Ajouté aux favoris",
     "removed": "Retiré des favoris"
+  },
+  "WhatsAppAnswers": {
+    "unknownNumber": "Ce numéro n’est pas encore relié à un compte Doulisha. Créez votre compte, puis reliez-le ici : {url}",
+    "menu": "Bonjour ! Que voulez-vous savoir sur vos sorties ? Vous pouvez aussi écrire, par exemple « combien de confirmés samedi ? ».",
+    "other": "Je réponds seulement aux questions sur vos sorties Doulisha. Vous pouvez me demander :",
+    "tooMany": "Vous avez atteint la limite de questions pour aujourd’hui. Tout est ici : {url}",
+    "noTrip": "Je ne trouve pas de sortie à venir sur votre compte. Pour en créer une : {url}",
+    "tools": {
+      "summary": "Où en est-on ?",
+      "unpaid": "Qui doit payer ?",
+      "pickup": "Liste de départ"
+    },
+    "chooseTrip": "De quelle sortie parlez-vous ?",
+    "missed": "Vous n’avez pas de sortie ce jour-là. En voici d’autres :",
+    "choose": "Choisir",
+    "moreTrips": "{count, plural, one {Une autre sortie est ici : {url}} other {# autres sorties sont ici : {url}}}",
+    "booked": "{count, plural, one {# place réservée} other {# places réservées}}",
+    "bookedOf": "Places réservées : {taken} sur {capacity}",
+    "confirmed": "Confirmés : {count}",
+    "held": "En attente de paiement : {count}",
+    "waitlisted": "Liste d’attente : {count}",
+    "due": "Reste à encaisser : {amount}",
+    "unpaid": "{count, plural, one {# réservation à payer} other {# réservations à payer}}, {amount} en tout :",
+    "allPaid": "Personne ne vous doit d’argent pour cette sortie.",
+    "people": "{count, plural, one {# personne} other {# personnes}}",
+    "receipt": "reçu à vérifier",
+    "coming": "{count, plural, one {# participant} other {# participants}}",
+    "nobody": "Personne n’est encore inscrit.",
+    "noPoint": "Sans point de rendez-vous",
+    "more": "… et {count} de plus, sur la page de la sortie.",
+    "help": {
+      "general": "Tout se fait depuis votre espace organisateur : {url}\nVous pouvez me demander, par exemple, comment vérifier un paiement ou scanner les billets.",
+      "create": "Pour créer une sortie, choisissez un modèle, remplissez les étapes, puis touchez « Publier » : {url}",
+      "payments": "Les reçus D17 et les virements à vérifier sont ici. Ouvrez le reçu, comparez le montant, puis confirmez ou refusez : {url}",
+      "checkin": "Ouvrez la sortie, puis la page d’entrée : vous scannez le QR du billet ou cochez le nom. {url}",
+      "share": "Ouvrez la sortie, puis le studio : affiches prêtes, textes et lien à partager. {url}",
+      "change": "Ouvrez la sortie, puis « Modifier ». Si la date ou le lieu change, vous pouvez prévenir les participants depuis la même page. {url}",
+      "cancel": "Ouvrez la sortie : vous pouvez y annuler la sortie entière. Les participants sont prévenus. {url}",
+      "message": "Ouvrez la sortie : vous pouvez y écrire à tous les inscrits en une fois. {url}",
+      "export": "Ouvrez la sortie : la liste des participants s’y télécharge ou s’y imprime. {url}",
+      "waitlist": "Quand la sortie est complète, les suivants vont en liste d’attente. Une place libérée est proposée au premier. {url}"
+    }
   }
 }

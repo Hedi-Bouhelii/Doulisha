@@ -1788,5 +1788,47 @@
     "remove": "Remove from favorites",
     "added": "Added to favorites",
     "removed": "Removed from favorites"
+  },
+  "WhatsAppAnswers": {
+    "unknownNumber": "This number is not linked to a Doulisha account yet. Create your account, then link it here: {url}",
+    "menu": "Hello! What would you like to know about your trips? You can also write, for example “how many confirmed for Saturday?”.",
+    "other": "I only answer questions about your Doulisha trips. You can ask me:",
+    "tooMany": "You have reached today’s limit of questions. Everything is here: {url}",
+    "noTrip": "I can’t find an upcoming trip on your account. To create one: {url}",
+    "tools": {
+      "summary": "How is it going?",
+      "unpaid": "Who has to pay?",
+      "pickup": "Pick-up list"
+    },
+    "chooseTrip": "Which trip do you mean?",
+    "missed": "You have no trip on that day. Here are others:",
+    "choose": "Choose",
+    "moreTrips": "{count, plural, one {One more trip is here: {url}} other {# more trips are here: {url}}}",
+    "booked": "{count, plural, one {# place booked} other {# places booked}}",
+    "bookedOf": "Places booked: {taken} of {capacity}",
+    "confirmed": "Confirmed: {count}",
+    "held": "Waiting for payment: {count}",
+    "waitlisted": "Waitlist: {count}",
+    "due": "Still to collect: {amount}",
+    "unpaid": "{count, plural, one {# booking to pay} other {# bookings to pay}}, {amount} in total:",
+    "allPaid": "Nobody owes you money for this trip.",
+    "people": "{count, plural, one {# person} other {# people}}",
+    "receipt": "receipt to check",
+    "coming": "{count, plural, one {# participant} other {# participants}}",
+    "nobody": "Nobody has booked yet.",
+    "noPoint": "No meeting point",
+    "more": "… and {count} more, on the trip’s page.",
+    "help": {
+      "general": "Everything is in your organizer space: {url}\nYou can ask me, for example, how to check a payment or scan tickets.",
+      "create": "To create a trip, choose a template, fill in the steps, then tap “Publish”: {url}",
+      "payments": "D17 receipts and bank transfers to check are here. Open the receipt, compare the amount, then confirm or refuse it: {url}",
+      "checkin": "Open the trip, then its check-in page: scan the QR code of the ticket or tick the name. {url}",
+      "share": "Open the trip, then the studio: ready-made posters, texts and a link to share. {url}",
+      "change": "Open the trip, then “Edit”. If the date or place changes, you can tell the participants from the same page. {url}",
+      "cancel": "Open the trip: you can cancel the whole trip there. Participants are told. {url}",
+      "message": "Open the trip: you can write to everyone who booked at once. {url}",
+      "export": "Open the trip: the list of participants can be downloaded or printed there. {url}",
+      "waitlist": "When a trip is full, the next people join the waitlist. A place that frees up is offered to the first one. {url}"
+    }
   }
 }

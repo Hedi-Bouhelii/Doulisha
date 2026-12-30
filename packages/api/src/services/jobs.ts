@@ -9,6 +9,7 @@ import { notifyOnce, ordersOf } from './notices';
 import { lockEventStock, releaseExpired } from './stock';
 import { tellOffers } from './waitlist';
 import { sendAlerts } from './whatsapp';
+import { forgetUnknownNumbers } from './whatsapp-questions';
 
 const DAY = 24 * 3_600_000;
 const LISTED = ['published', 'full'] as const;
@@ -82,6 +83,8 @@ export async function runDailyJob(db: Executor, deps: ServiceDeps, now = new Dat
       result.changes += (await sendChange(db, inline, id)).told;
     });
   }
+
+  await attempt(() => forgetUnknownNumbers(db, now));
 
   const { from } = tomorrowInTunis(now);
   const tomorrow = await eventsTomorrow(db, now);

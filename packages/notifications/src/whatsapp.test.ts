@@ -74,6 +74,42 @@ describe('WhatsApp Cloud API (WAP-02)', () => {
     });
   });
 
+  it('answers with text, buttons or a list, cut to what Meta takes', async () => {
+    const choice = (n: number) => ({ id: `summary:${n}`, title: 'Randonnée à Zaghouan et Zriba' });
+    const answer = async (message: object) => {
+      const { sender, sent } = setup(() => Response.json({}));
+      await sender.reply({ to: '+21620123456', body: 'x'.repeat(5000), ...message });
+      return sent().body as { type: string; text: { body: string }; interactive: never };
+    };
+    const text = await answer({});
+    expect(text).toMatchObject({ to: '21620123456', type: 'text', text: { preview_url: false } });
+    expect(text.text.body).toHaveLength(4096);
+
+    const buttons = await answer({ buttons: [1, 2, 3, 4].map(choice) });
+    expect(buttons.interactive).toMatchObject({
+      type: 'button',
+      body: { text: expect.stringMatching(/^x{1023}…$/) as string },
+      action: {
+        buttons: [1, 2, 3].map((n) => ({
+          type: 'reply',
+          reply: { id: `summary:${n}`, title: 'Randonnée à Zaghoua…' },
+        })),
+      },
+    });
+
+    const rows = Array.from({ length: 12 }, (_, n) => ({ ...choice(n), description: 'd' }));
+    const list = await answer({ list: { button: 'Choisir', rows } });
+    expect(list.interactive).toMatchObject({ type: 'list', action: { button: 'Choisir' } });
+    const [section] = (list.interactive as { action: { sections: { rows: object[] }[] } }).action
+      .sections;
+    expect(section!.rows).toHaveLength(10);
+    expect(section!.rows[0]).toEqual({
+      id: 'summary:0',
+      title: 'Randonnée à Zaghouan et…',
+      description: 'd',
+    });
+  });
+
   it('reports a refusal without the number or the token', async () => {
     const { sender } = setup(() => Response.json({ error: { code: 131026 } }, { status: 400 }));
     const error = await sender

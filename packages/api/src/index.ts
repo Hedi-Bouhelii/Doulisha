@@ -13,6 +13,11 @@ export {
 } from './domain/sign-in-methods';
 export { handlePaymentEvent } from './services/payments';
 export { runDailyJob, runEveningJob } from './services/jobs';
+export {
+  answerWhatsApp,
+  type WhatsAppAnswer,
+  type WhatsAppEvent,
+} from './services/whatsapp-questions';
 export { getProofForViewer } from './services/tickets';
 export { loadProofMedia } from './services/media-refs';
 export { loadManagedEvent } from './services/event-editor';

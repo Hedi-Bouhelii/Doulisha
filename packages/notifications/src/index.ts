@@ -9,3 +9,4 @@ export * from './resend';
 export * from './whatsapp';
 export * from './whatsapp-templates';
 export type * from './types';
+export * from './whatsapp-webhook';

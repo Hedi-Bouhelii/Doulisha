@@ -7,7 +7,7 @@ export const aiCalls = pgTable(
   'ai_calls',
   {
     id: id(),
-    /** `sentence`, `caption_hook`… */
+    /** `sentence`, `caption_hook`, `whatsapp_question`… */
     task: text().notNull(),
     model: text().notNull(),
     inputTokens: integer().notNull(),

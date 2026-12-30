@@ -50,7 +50,7 @@ Design in [tech-spec/phase-2.md](tech-spec/phase-2.md).
 | P2-10 | REC-07: funnel, no-supply report, question bank editor                         | done   |
 | P2-11 | DSC-04, PLC-02: place pages, enrichment, photos, reports                       | done   |
 | P2-12 | DSC-06: favorites                                                              | done   |
-| P2-13 | WAP-01, WAP-03, WAP-06: questions on WhatsApp, read only                       | todo   |
+| P2-13 | WAP-01, WAP-03, WAP-06: questions on WhatsApp, read only                       | done   |
 | P2-14 | TRS-02: reviews by people who were there                                       | todo   |
 | P2-15 | SOC-01: followers hear about new trips                                         | todo   |
 | P2-16 | PRT-06: past attendees and re-invite; staff who check in                       | todo   |
@@ -231,6 +231,13 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - An order is one booking, whatever its number of tickets; only confirmed ones count. "Booked on Doulisha" is the share participants made themselves, against bookings the organizer added.
 - Not measured yet: organizers ready to pay (ask them), and the Planner's figures (phase 2). Numbers are too small for charts; the table is enough.
 - Tests: `kpis.test.ts`, `admin.int.test.ts`, `admin.spec.ts`.
+
+### P2-13 Questions on WhatsApp (WAP-01, WAP-03, WAP-06, done 2026-12-30)
+
+- Plan: a signed webhook, word lists in four languages, answers from the dashboard's own services, the model only for sentences the lists miss. No tool that writes: that is phase 3.
+- With several trips the organizer taps one; when nothing is on the day asked, the answer says so.
+- Tests: `whatsapp-question.test.ts` (W2, W6), `whatsapp-questions.int.test.ts` (W1, W3, W4, W6, W7), `whatsapp-webhook.test.ts`, `whatsapp-answer.test.ts`, `whatsapp.spec.ts` (signed calls).
+- Not tested: a real message from Meta (founder action 12d); Tunisian words by a native speaker (11).
 
 ### P2-12 Favorites (DSC-06, done 2026-12-30)
 
