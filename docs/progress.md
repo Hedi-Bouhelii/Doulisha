@@ -247,7 +247,7 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - Causes: activities without kinds of their own fell back to their theme; the import skipped most indoor places; the wizard ignored the category; picking a place only set the region; the organizer space only checked that someone was signed in.
 - One table for activity → places and category → activities, used by the Planner, the wizard and the server.
 - Not verified: real calls to Google, which need the founder's keys. Without them the catalog and MapLibre answer.
-- Activities without a fitting free photo show their icon: a picture of something else would mislead.
+- Photos of 17 activities come from Wikimedia Commons, with their author and licence (`public/images/CREDITS.md`). Bowling, camping, picnic, medina walk, kids, animals and wellness show their icon until a fitting photo is chosen: a picture of something else would mislead.
 - Tests: `activity-places.test.ts`, `google-maps.test.ts`, `discovery.int.test.ts`, `discovery.spec.ts`.
 
 ### P2-16 Helpers at the door, past participants (PRT-06, done 2026-12-30)
