@@ -33,9 +33,22 @@ export const templateActivity: Record<string, Activity | undefined> = {
   padel_match: 'ball_sports',
 };
 
-/** The hiking template's 1–5 difficulty, in the Planner's three levels. */
-export function levelForDifficulty(difficulty: unknown): Level | null {
-  if (typeof difficulty !== 'number') return null;
-  if (difficulty <= 2) return 'easy';
-  return difficulty <= 3 ? 'moderate' : 'challenging';
+/** Template fields that already say how hard an event is: the wizard asks for no other level. */
+export const LEVEL_FIELDS = ['difficulty', 'level'];
+
+const LEVEL_WORDS: Record<string, Level | undefined> = {
+  all: 'easy',
+  beginner: 'easy',
+  intermediate: 'moderate',
+  advanced: 'challenging',
+};
+
+/** The Planner's level, from a hike's 1–5 difficulty or a class's own level. */
+export function levelFromDetails(details: Record<string, unknown>): Level | null {
+  const { difficulty, level } = details;
+  if (typeof difficulty === 'number') {
+    if (difficulty <= 2) return 'easy';
+    return difficulty <= 3 ? 'moderate' : 'challenging';
+  }
+  return typeof level === 'string' ? (LEVEL_WORDS[level] ?? null) : null;
 }

@@ -7,6 +7,7 @@ import {
   INTENT_ACTIVITIES,
   INTENTS,
   type Level,
+  LEVEL_FIELDS,
   LEVELS,
   MAX_MOODS,
   MOODS,
@@ -501,8 +502,8 @@ export function DetailsStep({ form, patchForm, fields }: StepProps & { fields: T
             ))}
           </NativeSelect>
         </Field>
-        {/* A template with its own difficulty (hiking) sets the level from it. */}
-        {fields.some((field) => field.key === 'difficulty') ? null : (
+        {/* A template with its own difficulty or level sets this one from it. */}
+        {fields.some((field) => LEVEL_FIELDS.includes(field.key)) ? null : (
           <Field id="level" label={t('level')}>
             <NativeSelect
               id="level"

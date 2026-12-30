@@ -9,7 +9,7 @@
  *
  * Arabic content needs review by a native speaker. TODO(i18n-review)
  */
-import { levelForDifficulty, templateActivity } from '@doulisha/templates';
+import { levelFromDetails, templateActivity } from '@doulisha/templates';
 import { eq, getTableName, isTable, sql } from 'drizzle-orm';
 
 import { createPoolDb, type PoolDb } from '../client';
@@ -727,7 +727,7 @@ async function seed(tx: Tx) {
       .update(s.events)
       .set({
         activity: templateActivity[key] ?? null,
-        level: levelForDifficulty(event.details.difficulty),
+        level: levelFromDetails(event.details),
       })
       .where(eq(s.events.id, event.id));
   }

@@ -3,7 +3,7 @@ import { schema } from '@doulisha/db';
 import type { Locale } from '@doulisha/i18n';
 import {
   buildDetailsSchema,
-  levelForDifficulty,
+  levelFromDetails,
   localizeBrief,
   templateActivity,
   type TemplateDefinitionData,
@@ -211,8 +211,8 @@ export async function updateEvent(
     const template = await loadTemplate(db, event.templateId);
     details = validateDetails(template.definition, { ...event.details, ...patch.details });
   }
-  // A hike's difficulty is its level: the organizer is not asked twice (EVT-08).
-  const level = levelForDifficulty(details.difficulty);
+  // A hike's difficulty or a class's level says it: the organizer is not asked twice (EVT-08).
+  const level = levelFromDetails(details);
   const { details: _ignored, coverMediaId: newCover, ...rest } = patch;
   const coverMediaId = await attachableMedia(db, actor, newCover, 'cover');
   // A new cover (or none) replaces any cover uploaded before MED.

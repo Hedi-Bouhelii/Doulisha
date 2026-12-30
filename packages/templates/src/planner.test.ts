@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { templateDefinitions } from './definitions';
-import { ACTIVITIES, levelForDifficulty, templateActivity } from './planner';
+import { ACTIVITIES, levelFromDetails, templateActivity } from './planner';
 
 describe('Planner metadata (EVT-08)', () => {
   it('lists each activity once', () => {
@@ -13,14 +13,16 @@ describe('Planner metadata (EVT-08)', () => {
     for (const key of Object.keys(templateActivity)) expect(keys).toContain(key);
   });
 
-  it('reads a level from the difficulty of a hike', () => {
-    expect([1, 2, 3, 4, 5].map(levelForDifficulty)).toEqual([
+  it('reads a level from a hike’s difficulty or a class’s level', () => {
+    expect([1, 2, 3, 4, 5].map((difficulty) => levelFromDetails({ difficulty }))).toEqual([
       'easy',
       'easy',
       'moderate',
       'challenging',
       'challenging',
     ]);
-    expect(levelForDifficulty(undefined)).toBeNull();
+    expect(levelFromDetails({ level: 'intermediate' })).toBe('moderate');
+    expect(levelFromDetails({ level: 'unknown' })).toBeNull();
+    expect(levelFromDetails({})).toBeNull();
   });
 });

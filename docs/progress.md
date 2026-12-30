@@ -144,7 +144,7 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 ### P1-18 Planner metadata (EVT-08, done 2026-12-30)
 
 - Plan: one activity (from the Planner's question bank, cahier 3.4), one level and up to three moods per event, asked in the wizard's Details step.
-- The activity is pre-filled from the template when there is no doubt (hike, concert, workshop, padel) and required to publish a public event. A hike's difficulty sets its level, so it is not asked twice.
+- The activity is pre-filled from the template when there is no doubt (hike, concert, workshop, padel) and required to publish a public event. A hike's difficulty or a class's own level sets it, so it is not asked twice.
 - Budget is not asked or stored: the Planner reads the lowest price.
 - New dependency link: `@doulisha/validators` uses `@doulisha/templates`, where the lists live.
 - Migration `0012_planner_metadata.sql`, additive; it fills the new columns of existing events. To undo: `alter table events drop column activity, drop column level, drop column moods;`.

@@ -11,10 +11,13 @@ UPDATE "events" e SET
     WHEN 'padel_match' THEN 'ball_sports'
   END,
   "level" = CASE
+    WHEN e."details"->>'level' IN ('all', 'beginner') THEN 'easy'
+    WHEN e."details"->>'level' = 'intermediate' THEN 'moderate'
+    WHEN e."details"->>'level' = 'advanced' THEN 'challenging'
     WHEN jsonb_typeof(e."details"->'difficulty') IS DISTINCT FROM 'number' THEN NULL
     WHEN (e."details"->>'difficulty')::numeric <= 2 THEN 'easy'
     WHEN (e."details"->>'difficulty')::numeric <= 3 THEN 'moderate'
     ELSE 'challenging'
   END
 FROM "templates" t
-WHERE t."id" = e."template_id" AND (e."details" ? 'difficulty' OR t."key" IN ('hiking_trip', 'concert_party', 'workshop_class', 'padel_match'));
+WHERE t."id" = e."template_id" AND (e."details" ?| ARRAY['difficulty', 'level'] OR t."key" IN ('hiking_trip', 'concert_party', 'workshop_class', 'padel_match'));
