@@ -10,6 +10,8 @@ import { useRouter } from '@/i18n/navigation';
 import { useErrorMessage } from '@/lib/errors';
 import { useTRPC } from '@/trpc/client';
 
+import { ContactYourself } from './contact-yourself';
+
 /** After a new date or place: participants do not know yet (F-05). */
 export function ChangeNotice({ eventId }: { eventId: string }) {
   const t = useTranslations('Organizer');
@@ -19,14 +21,21 @@ export function ChangeNotice({ eventId }: { eventId: string }) {
   const announce = useMutation(
     trpc.organizer.announceChange.mutationOptions({
       onSuccess: ({ unreached }) => {
-        // Those who gave only a phone number, while SMS does not work, need a call.
-        if (unreached > 0) toast.warning(t('changeUnreached', { count: unreached }));
-        else toast.success(t('changeSent'));
+        // The list of people to contact stays on screen until the next visit.
+        if (unreached.length > 0) return;
+        toast.success(t('changeSent'));
         router.refresh();
       },
       onError: (error) => toast.error(errorMessage(error)),
     }),
   );
+  if (announce.data?.unreached.length) {
+    return (
+      <section role="status" className="rounded-2xl bg-warning-soft p-5 text-warning">
+        <ContactYourself people={announce.data.unreached} />
+      </section>
+    );
+  }
   return (
     <section
       role="status"

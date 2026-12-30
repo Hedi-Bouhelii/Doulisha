@@ -1,4 +1,8 @@
-import { manualAttendeeSchema, organizerProfileInputSchema } from '@doulisha/validators';
+import {
+  broadcastSchema,
+  manualAttendeeSchema,
+  organizerProfileInputSchema,
+} from '@doulisha/validators';
 import { z } from 'zod';
 
 import { AppError } from '../errors';
@@ -27,6 +31,7 @@ import {
   REJECTION_REASONS,
   reviewProof,
 } from '../services/payments';
+import { listBroadcasts, sendBroadcast } from '../services/broadcasts';
 import { announceChange } from '../services/changes';
 import { cancelEvent, decideRefund } from '../services/refunds';
 import { protectedProcedure, router } from '../trpc';
@@ -206,6 +211,15 @@ export const organizerRouter = router({
     await loadManagedEvent(ctx.db, ctx.actor, input.eventId);
     return cancelEvent(ctx.db, ctx.deps, ctx.actor.userId, input.eventId);
   }),
+
+  /** COM-02: writes to everyone who has a place. Returns the people it could not reach. */
+  broadcast: protectedProcedure
+    .input(broadcastSchema)
+    .mutation(({ ctx, input }) => sendBroadcast(ctx.db, ctx.deps, ctx.actor, input)),
+
+  broadcasts: protectedProcedure
+    .input(eventId)
+    .query(({ ctx, input }) => listBroadcasts(ctx.db, ctx.actor, input.eventId)),
 
   /** Tells participants about a new date or place (F-05). Does nothing when they already know. */
   announceChange: protectedProcedure

@@ -67,7 +67,7 @@ export const templates = pgTable(
   (t) => [index().on(t.categoryId)],
 );
 
-/** One table for every kind of event (ARCHITECTURE section 4). */
+/** What participants were last told about an event (F-05). */
 export interface AnnouncedEvent {
   /** ISO date. */
   startsAt: string;
@@ -76,6 +76,7 @@ export interface AnnouncedEvent {
   city: string | null;
 }
 
+/** One table for every kind of event (ARCHITECTURE section 4). */
 export const events = pgTable(
   'events',
   {
@@ -140,6 +141,9 @@ export const events = pgTable(
     cancellationPolicy: cancellationPolicy().notNull().default('moderate'),
     /** Template-specific fields, validated by the template's schema on write. */
     details: jsonb().$type<Record<string, unknown>>().notNull().default({}),
+
+    /** COM-02: invitation link of the participants' WhatsApp group, for confirmed bookings only. */
+    whatsappGroupUrl: text(),
 
     /** Date and place participants were last told, while they differ from the ones above (F-05). */
     announced: jsonb().$type<AnnouncedEvent>(),

@@ -54,6 +54,7 @@ pnpm --filter @doulisha/db exec drizzle-kit check   # CI: migrations consistent 
 - `0004_payment_review.sql`: `orders.locale` (language of the buyer's messages) and `payment_proofs.rejection_reason` (ADR 0018). D17 and transfer reservations use the existing `bookings.hold_expires_at` as their deadline.
 - `0007_media_cloudinary.sql` (MED, ADR 0026), additive only: `media` gains `provider`, `purpose`, `version`, `format`, `bytes`, `checksum_sha256` and `crop`; `events.cover_media_id`, `organizer_profiles.logo_media_id` and `cover_media_id`, `organizer_photos.media_id` (its `url` becomes optional, one of the two is required) and `payment_proofs.media_id`, each indexed.
 - `0008_messages.sql` (F-05, ADR 0028), additive only: table `notification_log` and `events.announced` (what participants were last told while the event differs).
+- `0009_broadcasts.sql` (COM-02), additive only: table `broadcasts` and `events.whatsapp_group_url`.
 - Never run `drizzle-kit push` against production.
 - **Production migrates itself** (ADR 0020): the web build starts with `pnpm --filter @doulisha/db db:deploy`, which, on a Vercel production deployment only, applies the migrations and adds missing categories and templates (`ensureReferenceData`, also used by the seed). Keep migrations backward compatible: the new schema is live a few minutes before the new code.
 
@@ -167,6 +168,7 @@ erDiagram
 | `refunds`                                             | PAY-04 refunds from the cancellation policy.                                                                         |
 | `ledger_entries`                                      | Double-entry ledger; entries sharing a `transaction_id` must balance.                                                |
 | `notification_log`                                    | One row per reminder already sent, so the daily job never repeats one (ADR 0028).                                    |
+| `broadcasts`                                          | COM-02 messages from an organizer to everyone with a place, with how many people were reached.                       |
 | `payouts`, `subscriptions`, `promo_codes`, `invoices` | PAY-06, ORG-02 and the trial, TKT-06, PAY-08 (VAT 19%). Flows arrive in later phases.                                |
 
 V1 tables (communities, venues, slots, services, quotes, vehicles, gift pools, reviews, badges…) are created when their phase starts.

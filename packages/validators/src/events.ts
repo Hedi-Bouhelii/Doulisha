@@ -32,6 +32,22 @@ export const eventBriefSchema = z.object({
  * optional so drafts can be auto-saved step by step; `publish` checks
  * completeness.
  */
+/**
+ * COM-02: a WhatsApp group invitation, and nothing else: participants trust
+ * this link because Doulisha shows it. Tracking parameters are dropped.
+ */
+export const whatsappGroupSchema = z
+  .string()
+  .trim()
+  .regex(/^(https:\/\/)?chat\.whatsapp\.com\/(invite\/)?[A-Za-z0-9]{10,40}\/?(\?.*)?$/)
+  .transform((v) => `https://${v.replace(/^https:\/\//, '').replace(/\/?(\?.*)?$/, '')}`);
+
+/** COM-02: an organizer's message to everyone with a booking. */
+export const broadcastSchema = z.object({
+  eventId: z.uuid(),
+  message: z.string().trim().min(5).max(500),
+});
+
 export const eventPatchSchema = z.object({
   title: z.string().trim().max(120).optional(),
   description: z.string().trim().max(5000).nullish(),
@@ -45,6 +61,7 @@ export const eventPatchSchema = z.object({
   city: z.string().trim().max(80).nullish(),
   location: geoPointSchema.nullish(),
   locationHiddenUntilBooking: z.boolean().optional(),
+  whatsappGroupUrl: whatsappGroupSchema.nullish(),
   minAge: z.number().int().min(0).max(99).nullish(),
   audience: z.array(audienceSchema).max(5).optional(),
   capacity: z.number().int().min(1).max(100_000).nullish(),

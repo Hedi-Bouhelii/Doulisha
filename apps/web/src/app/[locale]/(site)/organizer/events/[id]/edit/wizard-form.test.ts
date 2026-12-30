@@ -22,6 +22,7 @@ const form: EventForm = {
   address: '',
   city: ' Zaghouan ',
   locationHiddenUntilBooking: false,
+  whatsappGroup: '',
   minAge: '',
   audience: ['friends'],
   capacity: '30',

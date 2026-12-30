@@ -15,6 +15,7 @@ import {
   Hourglass,
   Info,
   MapPin,
+  MessageCircle,
   PartyPopper,
   type LucideIcon,
 } from 'lucide-react';
@@ -28,7 +29,7 @@ import { BackLink } from '@/components/doulisha/page';
 import { toneOf } from '@/components/doulisha/status-badge';
 import { TicketQR } from '@/components/doulisha/ticket-qr';
 import { Badge } from '@/components/ui/badge';
-import { buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { MediaImage } from '@/components/doulisha/media-image';
 import { resolveLocale } from '@/i18n/locale';
 import { Link } from '@/i18n/navigation';
@@ -250,6 +251,15 @@ export default async function TicketPage({
           </p>
           <PdfTicketButton reference={order.reference} autoDownload prominent />
         </section>
+      ) : null}
+
+      {order.whatsappGroupUrl && !closed ? (
+        <Button asChild variant="outline" className="mt-5 w-full" data-testid="whatsapp-group">
+          <a href={order.whatsappGroupUrl} target="_blank" rel="noreferrer">
+            <MessageCircle aria-hidden="true" />
+            {t('whatsappGroup')}
+          </a>
+        </Button>
       ) : null}
 
       {/* Tickets. */}

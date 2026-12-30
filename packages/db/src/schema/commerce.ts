@@ -358,3 +358,21 @@ export const notificationLog = pgTable('notification_log', {
     .references(() => orders.id, { onDelete: 'cascade' }),
   sentAt: createdAt(),
 });
+
+/** Messages an organizer sent to everyone with a booking (COM-02). */
+export const broadcasts = pgTable(
+  'broadcasts',
+  {
+    id: id(),
+    eventId: uuid()
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    authorId: uuid().references(() => users.id, { onDelete: 'set null' }),
+    message: text().notNull(),
+    /** People the message went to, and people without a contact that works. */
+    told: integer().notNull(),
+    unreached: integer().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index().on(t.eventId, t.createdAt)],
+);

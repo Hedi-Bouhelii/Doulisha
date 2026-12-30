@@ -51,6 +51,7 @@ import {
   type StepForm,
   type TicketForm,
   type Visibility,
+  whatsappGroupValid,
 } from './wizard-form';
 
 interface StepProps {
@@ -391,6 +392,25 @@ export function PlaceStep({ form, patchForm }: StepProps) {
         checked={form.locationHiddenUntilBooking}
         onChange={(value) => patchForm({ locationHiddenUntilBooking: value })}
       />
+      <Field
+        id="whatsapp-group"
+        label={t('whatsappGroup')}
+        hint={t('whatsappGroupHint')}
+        error={whatsappGroupValid(form.whatsappGroup) ? undefined : t('whatsappGroupInvalid')}
+      >
+        <Input
+          id="whatsapp-group"
+          type="url"
+          inputMode="url"
+          dir="ltr"
+          placeholder="https://chat.whatsapp.com/…"
+          value={form.whatsappGroup}
+          onChange={(e) => patchForm({ whatsappGroup: e.target.value })}
+          maxLength={200}
+          className={inputClass}
+          data-testid="wizard-whatsapp-group"
+        />
+      </Field>
     </div>
   );
 }

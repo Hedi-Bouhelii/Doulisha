@@ -1,5 +1,6 @@
 import { fromTunisInput, type Locale, toTunisInput } from '@doulisha/i18n';
 import type { MediaRef } from '@doulisha/storage/delivery';
+import { whatsappGroupSchema } from '@doulisha/validators';
 
 import { millimesToInput, parseDinars } from '@/lib/money';
 import type { RouterInputs, RouterOutputs } from '@/trpc/types';
@@ -31,6 +32,7 @@ export interface EventForm {
   address: string;
   city: string;
   locationHiddenUntilBooking: boolean;
+  whatsappGroup: string;
   minAge: string;
   audience: Audience[];
   capacity: string;
@@ -98,6 +100,7 @@ export function toForm(event: EventRow, coverMedia: MediaRef | null = null): Eve
     address: text(event.address),
     city: text(event.city),
     locationHiddenUntilBooking: event.locationHiddenUntilBooking,
+    whatsappGroup: text(event.whatsappGroupUrl),
     minAge: event.minAge === null ? '' : String(event.minAge),
     audience: event.audience as Audience[],
     capacity: event.capacity === null ? '' : String(event.capacity),
@@ -113,6 +116,11 @@ export function toForm(event: EventRow, coverMedia: MediaRef | null = null): Eve
     details: event.details,
     organizerProfileId: event.organizerProfileId ?? '',
   };
+}
+
+/** Empty, or an invitation to a WhatsApp group (COM-02). */
+export function whatsappGroupValid(value: string): boolean {
+  return value.trim() === '' || whatsappGroupSchema.safeParse(value).success;
 }
 
 /** Everything but the cover, which is saved on its own when a file is uploaded. */
@@ -138,6 +146,10 @@ export function toPatch(form: EventForm): EventPatch {
     address: optionalText(form.address),
     city: optionalText(form.city),
     locationHiddenUntilBooking: form.locationHiddenUntilBooking,
+    // A link being typed is not saved until it is one.
+    ...(whatsappGroupValid(form.whatsappGroup)
+      ? { whatsappGroupUrl: optionalText(form.whatsappGroup) }
+      : {}),
     minAge: parseCount(form.minAge),
     audience: form.audience,
     capacity: parseCount(form.capacity) || null,

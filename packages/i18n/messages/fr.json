@@ -283,7 +283,8 @@
     "tooManyPosts": "Trop de publications d’un coup. Réessayez dans une heure.",
     "commentLength": "Le commentaire doit faire entre 1 et 1000 caractères.",
     "tooManyComments": "Trop de commentaires d’un coup. Réessayez plus tard.",
-    "tooManyReports": "Trop de signalements aujourd’hui. Réessayez demain."
+    "tooManyReports": "Trop de signalements aujourd’hui. Réessayez demain.",
+    "tooManyBroadcasts": "Cinq messages par jour au plus pour un événement. Réessayez demain."
   },
   "Dev": {
     "outboxTitle": "Boîte d’envoi (développement)",
@@ -489,7 +490,8 @@
     "expiredHint": "Cette réservation a expiré : le paiement n’est pas arrivé à temps. Vous pouvez réserver à nouveau s’il reste des places.",
     "writeReference": "Indiquez votre référence {reference} dans le message du paiement, pour que l’organisateur le retrouve.",
     "confirmPlace": "Confirmer ma place",
-    "chooseMethod": "Comment allez-vous payer ?"
+    "chooseMethod": "Comment allez-vous payer ?",
+    "whatsappGroup": "Rejoindre le groupe WhatsApp"
   },
   "Organizer": {
     "title": "Espace organisateur",
@@ -605,7 +607,14 @@
     "changeHint": "Vous avez modifié la date ou le lieu. Prévenez-les maintenant, ou Doulisha le fera demain matin.",
     "changeSend": "Prévenir les participants",
     "changeSent": "Participants prévenus.",
-    "changeUnreached": "{count, plural, one {# participant n’a pas d’adresse où lui écrire : appelez-le.} other {# participants n’ont pas d’adresse où leur écrire : appelez-les.}} Les autres sont prévenus."
+    "message": "Écrire aux participants",
+    "messageHint": "Le message part à toutes les personnes qui ont une place, confirmée ou réservée.",
+    "messageLabel": "Votre message",
+    "messageSend": "Envoyer",
+    "messageSent": "{count, plural, =0 {Personne n’a pu être prévenu par Doulisha.} one {Message envoyé à # personne.} other {Message envoyé à # personnes.}}",
+    "messageHistory": "Messages envoyés",
+    "contactTitle": "{count, plural, one {# personne à prévenir vous-même} other {# personnes à prévenir vous-même}}",
+    "contactNoPhone": "Aucun numéro"
   },
   "Wizard": {
     "newTitle": "Qu’organisez-vous ?",
@@ -739,7 +748,10 @@
       "logistics": "Points de rendez-vous, programme et questions à la réservation.",
       "brief": "Ce que les participants doivent savoir avant de venir.",
       "publish": "Vérifiez ce qui manque, puis mettez votre événement en ligne."
-    }
+    },
+    "whatsappGroup": "Groupe WhatsApp des participants (facultatif)",
+    "whatsappGroupHint": "Le lien d’invitation du groupe. Seules les personnes dont la place est confirmée le voient.",
+    "whatsappGroupInvalid": "Collez un lien d’invitation qui commence par chat.whatsapp.com."
   },
   "Host": {
     "newTitle": "Invitez vos amis",
@@ -992,7 +1004,9 @@
     "event_cancelledSubject": "{event} est annulé",
     "event_cancelled_refund": "Doulisha : {event} ({reference}) est annulé par l’organisateur, qui doit vous rembourser {amount}.",
     "event_cancelled_refundSubject": "{event} est annulé",
-    "open": "Voir ma réservation"
+    "open": "Voir ma réservation",
+    "broadcast": "Doulisha : message de l’organisateur de {event} : « {note} »",
+    "broadcastSubject": "Message pour {event}"
   },
   "Account": {
     "title": "Mon compte",

@@ -10,13 +10,15 @@ export type NoticeDeps = Pick<ServiceDeps, 'notify' | 'background' | 'channels'>
 /**
  * What a message to the buyer of an order needs, and where to reach them: the
  * phone or e-mail they gave for themselves at checkout, else their account's
- * verified phone or e-mail.
+ * verified phone or e-mail. The account behind a booking the organizer typed in
+ * is the organizer's: only the contact written for the person counts.
  */
 export async function buyerContact(db: Executor, orderId: string) {
   const [row] = await db
     .select({
       locale: schema.orders.locale,
       reference: schema.orders.reference,
+      source: schema.orders.source,
       event: {
         title: schema.events.title,
         startsAt: schema.events.startsAt,
@@ -46,13 +48,16 @@ export async function buyerContact(db: Executor, orderId: string) {
     .innerJoin(schema.bookings, eq(schema.bookings.id, schema.attendees.bookingId))
     .where(eq(schema.bookings.orderId, orderId))
     .orderBy(asc(schema.attendees.createdAt));
-  const self = people.find((p) => p.userId !== null);
+  const manual = row.source === 'manual';
+  const self = manual ? people[0] : people.find((p) => p.userId !== null);
   const { event } = row;
   // An address hidden until booking is for confirmed places only.
   const exact = !event.hidden || people.some((p) => p.status === 'confirmed');
   return {
     locale: row.locale,
     reference: row.reference,
+    hasPage: !manual,
+    name: self?.fullName ?? people[0]?.fullName ?? row.reference,
     eventTitle: event.title,
     startsAt: event.startsAt,
     place: (exact ? [event.venueName, event.address, event.city] : [event.city])
@@ -65,9 +70,10 @@ export async function buyerContact(db: Executor, orderId: string) {
         : [],
     ),
     to: {
-      phone: self?.phone ?? row.userPhone ?? null,
+      phone: self?.phone ?? (manual ? null : row.userPhone),
       email:
-        self?.email ?? (row.userEmail && !isPlaceholderEmail(row.userEmail) ? row.userEmail : null),
+        self?.email ??
+        (!manual && row.userEmail && !isPlaceholderEmail(row.userEmail) ? row.userEmail : null),
     },
   };
 }
@@ -141,4 +147,38 @@ export async function ordersOf(
     .from(schema.bookings)
     .where(and(eq(schema.bookings.eventId, eventId), inArray(schema.bookings.status, statuses)));
   return rows.map((row) => row.orderId);
+}
+
+/** Someone we could not write to: the organizer calls them, or writes on WhatsApp. */
+export interface Unreached {
+  name: string;
+  phone: string | null;
+}
+
+/**
+ * Sends each booking its message, after the answer, and says at once who has
+ * no contact that works. With `once`, a person with several bookings gets one.
+ */
+export async function reachBuyers(
+  db: Executor,
+  deps: NoticeDeps,
+  messages: { orderId: string; notice: Notice }[],
+  { once = false } = {},
+): Promise<{ told: number; unreached: Unreached[] }> {
+  const seen = new Set<string>();
+  const sending: typeof messages = [];
+  const unreached: Unreached[] = [];
+  for (const message of messages) {
+    const contact = await buyerContact(db, message.orderId);
+    if (!contact) continue;
+    const person = contact.to.phone ?? contact.to.email ?? message.orderId;
+    if (once && seen.has(person)) continue;
+    seen.add(person);
+    if (canReach(deps, contact.to)) sending.push(message);
+    else unreached.push({ name: contact.name, phone: contact.to.phone });
+  }
+  await inBackground(deps, async () => {
+    for (const { orderId, notice } of sending) await notifyBuyer(db, deps, orderId, notice);
+  });
+  return { told: sending.length, unreached };
 }

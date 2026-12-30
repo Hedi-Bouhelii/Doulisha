@@ -283,7 +283,8 @@
     "tooManyPosts": "Too many posts at once. Try again in an hour.",
     "commentLength": "A comment must be between 1 and 1000 characters.",
     "tooManyComments": "Too many comments at once. Try again later.",
-    "tooManyReports": "Too many reports today. Try again tomorrow."
+    "tooManyReports": "Too many reports today. Try again tomorrow.",
+    "tooManyBroadcasts": "Five messages a day at most for one event. Try again tomorrow."
   },
   "Dev": {
     "outboxTitle": "Dev outbox",
@@ -489,7 +490,8 @@
     "expiredHint": "This reservation expired: the payment did not arrive before the deadline. You can book again if places are left.",
     "writeReference": "Write your reference {reference} in the payment message, so the organizer can find it.",
     "confirmPlace": "Confirm my place",
-    "chooseMethod": "How will you pay?"
+    "chooseMethod": "How will you pay?",
+    "whatsappGroup": "Join the WhatsApp group"
   },
   "Organizer": {
     "title": "Organizer space",
@@ -605,7 +607,14 @@
     "changeHint": "You changed the date or the place. Tell them now, or Doulisha will tomorrow morning.",
     "changeSend": "Tell participants",
     "changeSent": "Participants told.",
-    "changeUnreached": "{count, plural, one {# participant left no address we can write to: call them.} other {# participants left no address we can write to: call them.}} The others have been told."
+    "message": "Message participants",
+    "messageHint": "The message goes to everyone who has a place, confirmed or reserved.",
+    "messageLabel": "Your message",
+    "messageSend": "Send",
+    "messageSent": "{count, plural, =0 {Doulisha could not reach anyone.} one {Message sent to # person.} other {Message sent to # people.}}",
+    "messageHistory": "Sent messages",
+    "contactTitle": "{count, plural, one {To contact yourself: # person} other {To contact yourself: # people}}",
+    "contactNoPhone": "No phone number"
   },
   "Wizard": {
     "newTitle": "What are you organizing?",
@@ -739,7 +748,10 @@
       "logistics": "Pick-up points, programme and questions at booking.",
       "brief": "What participants should know before they come.",
       "publish": "Check what is missing, then put your event online."
-    }
+    },
+    "whatsappGroup": "Participants’ WhatsApp group (optional)",
+    "whatsappGroupHint": "The group’s invitation link. Only people whose place is confirmed see it.",
+    "whatsappGroupInvalid": "Paste an invitation link that starts with chat.whatsapp.com."
   },
   "Host": {
     "newTitle": "Invite your friends",
@@ -992,7 +1004,9 @@
     "event_cancelledSubject": "{event} is cancelled",
     "event_cancelled_refund": "Doulisha: {event} ({reference}) was cancelled by the organizer, who owes you a refund of {amount}.",
     "event_cancelled_refundSubject": "{event} is cancelled",
-    "open": "See my booking"
+    "open": "See my booking",
+    "broadcast": "Doulisha: message from the organizer of {event}: “{note}”",
+    "broadcastSubject": "Message about {event}"
   },
   "Account": {
     "title": "My account",

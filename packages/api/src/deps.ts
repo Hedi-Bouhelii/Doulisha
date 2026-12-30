@@ -62,9 +62,14 @@ export interface BuyerNotice {
     | 'reservation_cancelled'
     | 'reminder'
     | 'event_changed'
-    | 'event_cancelled';
+    | 'event_cancelled'
+    | 'broadcast';
   locale: Locale;
   reference: string;
+  /** The buyer, or the person the organizer added. */
+  name: string;
+  /** False for people the organizer added: the ticket page would not open for them. */
+  hasPage: boolean;
   eventTitle: string;
   startsAt: Date;
   /** Venue, address and city; only the city while the address is hidden from this buyer. */
