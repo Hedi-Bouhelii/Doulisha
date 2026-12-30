@@ -7,12 +7,14 @@ import {
   type Locale,
   locales,
 } from '@doulisha/i18n';
+import { anchorArea } from '@doulisha/templates';
 import { TRPCError } from '@trpc/server';
 import {
   ArrowLeft,
   BadgeCheck,
   CalendarDays,
   Check,
+  Compass,
   EyeOff,
   MapPin,
   Settings2,
@@ -153,6 +155,7 @@ export default async function EventPage({ params }: PageProps<'/[locale]/events/
   const t = await getTranslations('Event');
   const tLang = await getTranslations('Languages');
   const tShare = await getTranslations('Share');
+  const tPlan = await getTranslations('Planner.flow');
   const accent = accentOf(event.category.accent);
   const isFree = event.registrationType === 'free_rsvp';
   const soldOut = event.placesLeft === 0;
@@ -417,6 +420,20 @@ export default async function EventPage({ params }: PageProps<'/[locale]/events/
               <EmptyState icon={Star} size="compact" title={t('reviews')} hint={t('noReviews')} />
             </TabsContent>
           </Tabs>
+
+          {/* DSC-03: the rest of the day, around a public trip that is still to come. */}
+          {event.visibility === 'public' && event.startsAt > new Date() ? (
+            <Button asChild variant="outline" size="lg" className="mt-10 w-full sm:w-auto">
+              <Link
+                href={`/plan?area=${anchorArea('trip', event.id)}`}
+                rel="nofollow"
+                data-testid="plan-around"
+              >
+                <Compass aria-hidden="true" />
+                {tPlan('planAroundTrip')}
+              </Link>
+            </Button>
+          ) : null}
 
           <section className="mt-10 rounded-3xl border border-border/70 bg-card p-5 shadow-card sm:p-6">
             <ShareBar

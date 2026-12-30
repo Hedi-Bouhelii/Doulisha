@@ -25,7 +25,8 @@ function fresh(moves: PlannerMove[]): PlannerMove[] {
     // Counted in memory only.
   }
   const added = moves.filter(({ step, detail }) => {
-    const name = `${step}:${detail}`;
+    // One intent per visit, the first: trying others is not another visitor.
+    const name = step === 'intent' ? step : `${step}:${detail}`;
     return !counted.has(name) && counted.add(name);
   });
   try {

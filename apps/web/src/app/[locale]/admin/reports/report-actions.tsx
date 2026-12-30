@@ -57,7 +57,7 @@ export function ReportActions({
           onClick={() => answer.mutate({ targetType, targetId, remove: true })}
           data-testid="report-remove"
         >
-          {t(targetType === 'event' ? 'hide' : 'remove')}
+          {t(targetType === 'event' || targetType === 'place' ? 'hide' : 'remove')}
         </Button>
       ) : null}
       <Button

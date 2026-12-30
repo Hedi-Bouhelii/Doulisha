@@ -126,8 +126,10 @@ export function filterConditions(input: ListUpcomingInput, now: Date): SQL[] {
   }
   if (input.featured) conditions.push(isNotNull(e.featuredAt));
   if (input.near) {
+    // An address given only after booking counts from a coarse grid (about 10 km).
+    const where = sql`case when ${e.locationHiddenUntilBooking} then ST_SnapToGrid(${e.location}::geometry, 0.1)::geography else ${e.location} end`;
     conditions.push(
-      sql`ST_DWithin(${e.location}, ST_SetSRID(ST_MakePoint(${input.near.lng}, ${input.near.lat}), 4326)::geography, ${input.near.radiusKm * 1000})`,
+      sql`ST_DWithin(${where}, ST_SetSRID(ST_MakePoint(${input.near.lng}, ${input.near.lat}), 4326)::geography, ${input.near.radiusKm * 1000})`,
     );
   }
   return conditions;
@@ -174,7 +176,7 @@ export function textSearchCondition(query: string): SQL {
 
 /** Upcoming public events, soonest first. */
 export async function listUpcomingPublicEvents(
-  db: Db,
+  db: Executor,
   locale: Locale,
   input: ListUpcomingInput,
   now = new Date(),

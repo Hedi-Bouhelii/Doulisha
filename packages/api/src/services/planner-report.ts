@@ -1,6 +1,7 @@
 import { schema, type Executor } from '@doulisha/db';
-import { cityPosition, toTunisInput } from '@doulisha/i18n';
+import { cityPosition, nearestCity, toTunisInput } from '@doulisha/i18n';
 import {
+  anchorOf,
   ANSWER_FIELDS,
   HERE,
   isPlannerMove,
@@ -41,15 +42,20 @@ export async function countPlannerMoves(db: Executor, moves: PlannerMove[], now 
 export async function recordSearch(
   db: Executor,
   answers: PlannerAnswers,
-  { trips, tripsWidened, places }: PlannerResults,
+  { center, trips, tripsWidened, places }: PlannerResults,
 ) {
   if (!answers.intent || answers.refine.length > 0) return;
   await db.insert(schema.plannerSearches).values({
     intent: answers.intent,
     activity: answers.activity ?? null,
-    // The address bar can hold anything: only a town we know is kept.
+    // The address bar can hold anything: only a town we know is kept, or the
+    // one closest to the place or trip the search started from.
     area:
-      answers.area && (answers.area === HERE || cityPosition(answers.area)) ? answers.area : null,
+      answers.area === HERE || (answers.area && cityPosition(answers.area))
+        ? answers.area
+        : anchorOf(answers.area) && center
+          ? nearestCity(center)
+          : null,
     trips: tripsWidened === null ? trips.length : 0,
     places: places.length,
   });

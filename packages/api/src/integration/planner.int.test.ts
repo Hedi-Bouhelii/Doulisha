@@ -274,8 +274,8 @@ describe('saved plans (REC-06, R7)', () => {
   });
 
   it('keep a wish once per member, without the position', async () => {
-    await wantTrip(db, owner(), answers);
-    await wantTrip(db, owner(), { ...answers, refine: ['closer'] });
+    await wantTrip(db, owner(), answers, 'fr');
+    await wantTrip(db, owner(), { ...answers, refine: ['closer'] }, 'fr');
     const rows = await db
       .select()
       .from(schema.demandAlerts)

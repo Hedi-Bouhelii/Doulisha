@@ -28,26 +28,30 @@ export function placeName(
 const folded = (value: SQL) =>
   sql`translate(immutable_unaccent(lower(${value})), 'أإآةى', 'اااهي')`;
 
+/** One of the place's names, in any language, contains every word typed; null for less than two letters. */
+export function placeNamed(query: string): SQL | null {
+  const p = schema.places;
+  const words = query.trim().split(/\s+/).filter(Boolean).slice(0, 6);
+  if (words.join('').length < 2) return null;
+  const names = folded(sql`concat_ws(' ', ${p.name}, ${p.nameFr}, ${p.nameEn}, ${p.nameAr})`);
+  return and(
+    ...words.map((word) => sql`${names} like ${folded(sql`${`%${escapeLike(word)}%`}`)}`),
+  )!;
+}
+
 /**
  * EVT-02: places of the catalog whose names, in any language, contain every
  * word typed. The closest names come first: starting with the text, then short.
  */
 export async function searchPlaces(db: Executor, locale: Locale, query: string) {
   const p = schema.places;
-  const words = query.trim().split(/\s+/).filter(Boolean).slice(0, 6);
-  if (words.join('').length < 2) return [];
-  const names = folded(sql`concat_ws(' ', ${p.name}, ${p.nameFr}, ${p.nameEn}, ${p.nameAr})`);
+  const named = placeNamed(query);
+  if (!named) return [];
   const starts = folded(sql`${`${escapeLike(query.trim())}%`}`);
   const rows = await db
     .select()
     .from(p)
-    .where(
-      and(
-        proposablePlace(),
-        isNotNull(p.name),
-        ...words.map((word) => sql`${names} like ${folded(sql`${`%${escapeLike(word)}%`}`)}`),
-      ),
-    )
+    .where(and(proposablePlace(), isNotNull(p.name), named))
     .orderBy(
       sql`(${folded(sql`coalesce(${p.nameFr}, '')`)} like ${starts} or ${folded(sql`coalesce(${p.nameAr}, '')`)} like ${starts} or ${folded(sql`${p.name}`)} like ${starts}) desc`,
       sql`length(${p.name})`,

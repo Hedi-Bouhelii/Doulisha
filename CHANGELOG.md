@@ -4,6 +4,20 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: a page for each place (DSC-04, PLC-02, 2026-12-30)
+
+- `/places/<id>-<name>`: what the place is, practical information, photos, directions, trips and other places nearby. Only what is known is shown. Pages with neither a photo nor a description are not indexed.
+- "Plan around this", on a place and on a trip, opens the Planner with that starting point.
+- `/admin/places`: the team adds a description in three languages, access, parking, season, difficulty, shade, family, entry fee and photos, and marks a place as checked or takes it off the site. The weekly OpenStreetMap import never touches this.
+- Members report a closed, wrong or dangerous place; admins answer on the reports page.
+- Privacy: a trip whose address is given after booking now counts from an area of about 10 km in distance filters.
+- Fixed: in the Planner report, trying a second idea no longer counts as another visit.
+- Migration `0022_place_details.sql`, additive: table `place_details`, and `place` in `media_purpose` and `report_target`.
+
+### Fixed: a new logo could be lost (2026-12-30)
+
+- Saving the organizer profile while a logo or cover was still uploading kept the old image without a word. The save button now waits for the upload.
+
 ### Added: Planner report and question editor (REC-07, REC-03, 2026-12-30)
 
 - `/admin/planner`: the funnel from the Planner to a booking over 30 days, question by question (answered, skipped, left there), and the searches that found no trip with the members who would like one: whom to recruit. Admins change the words, order, intents and choices of each question there.

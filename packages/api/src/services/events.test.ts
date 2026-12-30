@@ -76,7 +76,7 @@ describe('filterConditions (DSC-01, DSC-02)', () => {
 
   it('filters by distance with PostGIS', () => {
     const { sql, params } = render({ limit: 10, near: { lat: 36.8, lng: 10.18, radiusKm: 25 } });
-    expect(sql).toContain('ST_DWithin("events"."location"');
+    expect(sql).toContain('ST_DWithin(case when "events"."location_hidden_until_booking" then');
     expect(params).toEqual([10.18, 36.8, 25_000]);
   });
 

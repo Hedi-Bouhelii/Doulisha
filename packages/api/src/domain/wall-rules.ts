@@ -10,10 +10,28 @@ export const WALL_PAGE = 20;
 export const REACTION_KINDS = ['like', 'love', 'fire', 'clap', 'haha'] as const;
 export type ReactionKind = (typeof REACTION_KINDS)[number];
 
-export const REPORT_REASONS = ['spam', 'harassment', 'inappropriate', 'scam', 'other'] as const;
+export const REPORT_REASONS = [
+  'spam',
+  'harassment',
+  'inappropriate',
+  'scam',
+  // For places (PLC-02).
+  'closed',
+  'wrong',
+  'unsafe',
+  'other',
+] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
 
-export const REPORT_TARGETS = ['event', 'post', 'comment', 'user', 'organizer', 'message'] as const;
+export const REPORT_TARGETS = [
+  'event',
+  'post',
+  'comment',
+  'user',
+  'organizer',
+  'message',
+  'place',
+] as const;
 export type ReportTarget = (typeof REPORT_TARGETS)[number];
 
 /** Events whose page has a wall: public or unlisted, published or over. Private events use their group chat. */

@@ -103,6 +103,9 @@ export function OrganizerProfileEditor({
   const [form, setForm] = useState<FormState>(() => toState(profile));
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  /** Images on their way: saving now would keep the old ones without a word. */
+  const [uploading, setUploading] = useState(0);
+  const onUploading = (by: 1 | -1) => setUploading((n) => n + by);
   const update = useMutation(trpc.organizer.updateProfile.mutationOptions());
   const index = PROFILE_SECTIONS.indexOf(section);
   const set = (patch: Partial<FormState>) => {
@@ -213,6 +216,7 @@ export function OrganizerProfileEditor({
                 profileId={profile.id}
                 image={form.cover}
                 wide
+                onUploading={onUploading}
                 onUploaded={(u) => set({ cover: { mediaId: u.id, media: u.media, url: null } })}
                 onRemove={() => set({ cover: { mediaId: null, media: null, url: null } })}
               />
@@ -221,6 +225,7 @@ export function OrganizerProfileEditor({
                 kind="organizer-logo"
                 profileId={profile.id}
                 image={form.logo}
+                onUploading={onUploading}
                 onUploaded={(u) => set({ logo: { mediaId: u.id, media: u.media, url: null } })}
                 onRemove={() => set({ logo: { mediaId: null, media: null, url: null } })}
                 onCropped={(media) => {
@@ -428,7 +433,7 @@ export function OrganizerProfileEditor({
             type="button"
             className="min-w-32"
             onClick={() => void next()}
-            disabled={update.isPending || form.name.trim().length < 2}
+            disabled={update.isPending || uploading > 0 || form.name.trim().length < 2}
             data-testid="profile-save"
           >
             {update.isPending ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
@@ -451,6 +456,7 @@ function ImagePicker({
   profileId,
   image,
   wide = false,
+  onUploading,
   onUploaded,
   onRemove,
   onCropped,
@@ -460,6 +466,8 @@ function ImagePicker({
   profileId: string;
   image: ImageState;
   wide?: boolean;
+  /** One more upload running (1), or one less (-1). */
+  onUploading: (by: 1 | -1) => void;
   onUploaded: (uploaded: UploadedMedia) => void;
   onRemove: () => void;
   /** Logos can be cropped to their square; the crop is saved at once. */
@@ -477,6 +485,7 @@ function ImagePicker({
 
   async function pick(file: File) {
     setBusy(true);
+    onUploading(1);
     setError(null);
     setLowWidth(null);
     try {
@@ -488,6 +497,7 @@ function ImagePicker({
       setError(errorMessage(e));
     } finally {
       setBusy(false);
+      onUploading(-1);
     }
   }
 

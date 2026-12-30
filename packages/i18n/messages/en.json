@@ -1155,7 +1155,8 @@
       "comment": "Report this comment",
       "user": "Report this member",
       "organizer": "Report this organizer",
-      "message": "Report this message"
+      "message": "Report this message",
+      "place": "Report a problem with this place"
     },
     "reportHint": "Your report stays confidential. The Doulisha team reviews it.",
     "reasons": {
@@ -1163,6 +1164,9 @@
       "harassment": "Harassment or insults",
       "inappropriate": "Shocking or inappropriate content",
       "scam": "Scam or false information",
+      "closed": "Closed or gone",
+      "wrong": "Wrong information or position",
+      "unsafe": "Dangerous",
       "other": "Something else"
     },
     "details": "Details (optional)",
@@ -1392,7 +1396,11 @@
       "nothingHint": "Change an answer, or create your own trip.",
       "makeMine": "Make it my trip",
       "makeMineOf": "Make it my trip: {place}",
-      "join": "Join this trip"
+      "join": "Join this trip",
+      "around": "Around {name}",
+      "aroundPlace": "Around this place",
+      "planAroundTrip": "What to do around this trip?",
+      "anchorGone": "This starting point is no longer available: here is what there is all over Tunisia."
     },
     "map": {
       "label": "Map of the results",
@@ -1462,6 +1470,61 @@
       "historic_site": "Historic site",
       "attraction": "Sight",
       "public_bath": "Hammam"
+    },
+    "page": {
+      "practical": "Practical information",
+      "about": "About",
+      "photos": "Photos",
+      "credit": "Photos: {credit}",
+      "verified": "Checked by Doulisha",
+      "verifiedOn": "Checked on {date}",
+      "nothingYet": "We have no practical information about this place yet. Ask around before you go.",
+      "checkFirst": "Opening hours and access can change: check before you go.",
+      "planAround": "Plan around this place",
+      "makeMine": "Organize an outing here",
+      "trips": "Trips nearby",
+      "nearby": "Other places nearby",
+      "metaDescription": "{kind} · {governorate}. Practical information, directions and trips nearby.",
+      "openPage": "See the place",
+      "access": "Getting there",
+      "parking": "Parking",
+      "season": "Best season",
+      "difficulty": "Difficulty",
+      "shade": "Shade",
+      "family": "With family",
+      "fee": "Entry",
+      "hours": "Opening hours",
+      "website": "Website",
+      "phone": "Phone",
+      "wheelchair": "Wheelchair",
+      "accessible": "Accessible",
+      "familyYes": "Good for children",
+      "familyNo": "Not ideal for children",
+      "free": "Free",
+      "paid": "Paid",
+      "perPerson": "{price} per person"
+    },
+    "accessKinds": {
+      "car": "By car",
+      "offroad": "By 4x4",
+      "foot": "On foot",
+      "public_transport": "By public transport"
+    },
+    "parkingKinds": {
+      "yes": "On site",
+      "nearby": "Nearby",
+      "no": "No parking"
+    },
+    "seasons": {
+      "spring": "Spring",
+      "summer": "Summer",
+      "autumn": "Autumn",
+      "winter": "Winter"
+    },
+    "shadeKinds": {
+      "yes": "Shaded",
+      "some": "Some shade",
+      "no": "No shade"
     }
   },
   "Studio": {
@@ -1565,7 +1628,8 @@
       "comment": "Comment",
       "message": "Message",
       "user": "Member",
-      "organizer": "Organizer"
+      "organizer": "Organizer",
+      "place": "Place"
     },
     "removed": "Removed",
     "gone": "This content no longer exists.",
@@ -1669,5 +1733,43 @@
     },
     "save": "Save",
     "saved": "Question saved."
+  },
+  "AdminPlaces": {
+    "title": "Places",
+    "hint": "Add what the team knows about a place: description, practical information, photos. The weekly import never touches it.",
+    "search": "Name of the place",
+    "recent": "Places completed last",
+    "none": "No place found.",
+    "noneYet": "No place completed yet. Search for a place by its name.",
+    "photoCount": "{count, plural, =0 {no photo} one {# photo} other {# photos}}",
+    "described": "described",
+    "missing": "Gone from OpenStreetMap",
+    "status": "Status",
+    "statuses": {
+      "imported": "Imported",
+      "verified": "Checked",
+      "claimed": "Run by its owner",
+      "hidden": "Off the site"
+    },
+    "statusHint": "“Checked” saves today’s date.",
+    "description": {
+      "ar": "Description in Arabic",
+      "fr": "Description in French",
+      "en": "Description in English"
+    },
+    "unknown": "Unknown",
+    "yes": "Yes",
+    "no": "No",
+    "fee": "Entry per person (TND)",
+    "feeHint": "0 when free, empty when unknown.",
+    "photosHint": "Your own photos, or photos whose author agreed. Never photos from Google.",
+    "addPhotos": "Add photos",
+    "removePhoto": "Remove photo {number}",
+    "credit": "Who took the photos",
+    "save": "Save",
+    "saved": "Saved.",
+    "see": "See the page",
+    "osm": "See on OpenStreetMap",
+    "badFee": "The price must be a number between 0 and 1,000."
   }
 }

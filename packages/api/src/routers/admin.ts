@@ -1,3 +1,4 @@
+import { placeDetailsSchema } from '@doulisha/validators';
 import { z } from 'zod';
 
 import { REPORT_TARGETS } from '../domain/wall-rules';
@@ -13,6 +14,7 @@ import {
   setEventFeatured,
   setEventHidden,
 } from '../services/moderation';
+import { getPlaceForAdmin, listPlacesForAdmin, updatePlace } from '../services/place-page';
 import { loadQuestionBank } from '../services/planner';
 import { plannerReport, updatePlannerQuestion } from '../services/planner-report';
 import { listTemplates, updateTemplate } from '../services/templates-admin';
@@ -68,6 +70,20 @@ export const adminRouter = router({
       }),
     )
     .mutation(({ ctx, input: { key, ...change } }) => updatePlannerQuestion(ctx.db, key, change)),
+
+  /** Admins only: places by name, or the last ones completed (PLC-02). */
+  places: adminProcedure
+    .input(z.object({ query: z.string().trim().max(80).optional() }))
+    .query(({ ctx, input }) => listPlacesForAdmin(ctx.db, ctx.locale, input.query)),
+
+  place: adminProcedure
+    .input(z.object({ id: z.uuid() }))
+    .query(({ ctx, input }) => getPlaceForAdmin(ctx.db, ctx.locale, input.id)),
+
+  /** Admins only: practical information, photos and status of a place. */
+  updatePlace: adminProcedure
+    .input(z.object({ id: z.uuid(), details: placeDetailsSchema }))
+    .mutation(({ ctx, input }) => updatePlace(ctx.deps, ctx.actor, input.id, input.details)),
 
   /** Admins only: how many reports, requests and messages wait for an answer. */
   queues: adminProcedure.query(({ ctx }) => adminQueues(ctx.db)),

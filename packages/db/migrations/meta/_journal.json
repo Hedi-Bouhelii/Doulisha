@@ -155,6 +155,13 @@
       "when": 1798603515535,
       "tag": "0021_planner_report",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798604182190,
+      "tag": "0022_place_details",
+      "breakpoints": true
     }
   ]
 }

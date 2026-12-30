@@ -39,11 +39,11 @@ export default async function AdminPlannerPage({ params }: PageProps<'/[locale]/
                   <p className="flex items-baseline justify-between gap-3 text-sm">
                     <span className="font-medium">{t(`steps.${step}`)}</span>
                     <span className="shrink-0 tabular-nums">
-                      <span className="font-semibold">{number(count)}</span>
+                      <bdi className="font-semibold">{number(count)}</bdi>
                       {step === 'opened' ? null : (
-                        <span className="ms-2 text-muted-foreground">
+                        <bdi className="ms-2 text-muted-foreground">
                           {t('ofOpened', { share: formatPercent(count / opened, locale) })}
-                        </span>
+                        </bdi>
                       )}
                     </span>
                   </p>
