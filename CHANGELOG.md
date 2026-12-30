@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Fixed: a new logo could be lost (2026-12-30)
+
+- Saving the organizer profile while a logo or cover was still uploading kept the old image without a word. The save button now waits for the upload.
+
 ### Added: Planner report and question editor (REC-07, REC-03, 2026-12-30)
 
 - `/admin/planner`: the funnel from the Planner to a booking over 30 days, question by question (answered, skipped, left there), and the searches that found no trip with the members who would like one: whom to recruit. Admins change the words, order, intents and choices of each question there.

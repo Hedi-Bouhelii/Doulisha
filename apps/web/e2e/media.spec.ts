@@ -104,6 +104,7 @@ test('a logo is cropped without a new file, and the crop can be changed later (T
     .nth(1)
     .setInputFiles(await photo(3000, 2000));
   await expect(page.getByTestId('crop-logo')).toBeVisible();
+  // Waits for the upload: an earlier logo shows the crop button at once.
   await page.getByTestId('profile-save').click();
   await expect(page.getByTestId('edit-profile')).toBeVisible();
   const sent = uploads.length;
@@ -112,6 +113,8 @@ test('a logo is cropped without a new file, and the crop can be changed later (T
   await openLogo();
   await page.getByTestId('crop-logo').click();
   const whole = await placed();
+  // The new logo, not the cropped one of an earlier run.
+  expect(whole).toContain('width: 150%');
   await page.getByTestId('crop-zoom').fill('2');
   await frame.focus();
   await page.keyboard.press('ArrowRight');
