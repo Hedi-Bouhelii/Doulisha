@@ -15,7 +15,7 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | P1-07 | F-06: share previews for events, invitations and organizers                 | done   |
 | P1-08 | J1: hide sign-in methods that cannot deliver a code                         | done   |
 | P1-09 | J4: message to all attendees, WhatsApp group link (COM-02)                  | done   |
-| P1-10 | J5: QR scanning on iPhone, check-in by name                                 | todo   |
+| P1-10 | J5: QR scanning on iPhone, check-in by name                                 | done   |
 | P1-11 | J6: tell people about waitlist offers                                       | todo   |
 | P1-12 | J2, J3, J7: remaining journey fixes, Arabic run                             | todo   |
 | P1-13 | F-07: no repeated events, short sections hidden                             | todo   |
@@ -88,3 +88,11 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - Found on the way: messages about a person the organizer added went to the organizer, whose account holds that booking. They now go to the contact typed for the person, or to nobody.
 - Migration `0009_broadcasts.sql`, additive. To undo: `drop table broadcasts; alter table events drop column whatsapp_group_url;`.
 - Tests: `messages.int.test.ts`, `events.test.ts` (accepted links), `messages.spec.ts`.
+
+### P1-10 Check-in on iPhone and by name (J5, done 2026-12-30)
+
+- Plan: keep the browser's own QR reader where it exists, and load a JavaScript one elsewhere; add the list of people with a search.
+- New dependency: `jsqr` (no dependencies of its own), downloaded only when the camera starts on a browser without a reader. Safari on iPhone has none.
+- The count of present and absent people follows other phones at the door every 20 seconds.
+- Found on the way: two phones scanning the same ticket at the same moment both let it in. Only the first does now.
+- Tests: `check-in.spec.ts` films a real QR code with a simulated camera, in a browser without its own reader; `messages.int.test.ts` scans one ticket three times at once. A real iPhone still has to be tried (founder action 5).

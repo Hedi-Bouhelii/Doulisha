@@ -26,7 +26,6 @@ export default async function CheckInPage({
   });
   const { event } = await caller.editor.get({ eventId: id });
   const t = await getTranslations('Organizer');
-  const confirmed = attendees.filter((a) => a.ticketCode && a.bookingStatus === 'confirmed');
 
   return (
     <div className="mx-auto max-w-xl">
@@ -34,11 +33,7 @@ export default async function CheckInPage({
       <h1 className="mb-6 font-display text-2xl leading-tight font-bold tracking-tight text-balance sm:text-3xl">
         {t('checkInTitle', { title: event.title })}
       </h1>
-      <Scanner
-        eventId={id}
-        initialPresent={confirmed.filter((a) => a.checkedInAt).length}
-        total={confirmed.length}
-      />
+      <Scanner eventId={id} initialAttendees={attendees} />
     </div>
   );
 }

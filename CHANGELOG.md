@@ -4,6 +4,14 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: check-in on iPhone and by name (J5, 2026-12-30)
+
+- The QR scanner works in every browser with a camera, including Safari. People without their ticket are found by name or phone number, and the page shows who is still absent.
+
+### Fixed: the same ticket scanned by two phones at once (2026-12-30)
+
+- Both let it in; now the second one says it was already used.
+
 ### Added: message to all attendees and WhatsApp group (COM-02, 2026-12-30)
 
 - "Message participants" on the event page writes to everyone who has a place. People Doulisha cannot reach are listed with a WhatsApp button, also after a change or a cancellation.
