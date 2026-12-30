@@ -4,7 +4,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
-### Added: the Planner's questions (REC-01, REC-03, 2026-12-31)
+### Added: the Planner's questions (REC-01, REC-03, 2026-12-30)
 
 - Questions, their order and their choices are data; the same answers always lead to the same question. Migration `0017_planner_questions.sql`, additive. No screen yet.
 

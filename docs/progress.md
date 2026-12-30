@@ -232,7 +232,7 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - Not measured yet: organizers ready to pay (ask them), and the Planner's figures (phase 2). Numbers are too small for charts; the table is enough.
 - Tests: `kpis.test.ts`, `admin.int.test.ts`, `admin.spec.ts`.
 
-### P2-01 Question bank (REC-01, REC-03, done 2026-12-31)
+### P2-01 Question bank (REC-01, REC-03, done 2026-12-30)
 
 - Plan: the answers as one schema shared by the address bar, links and the AI; the questions as data; the next question as a pure function.
 - At most four questions after the intent, one per answer, the place always last. Changing an answer keeps the others; only an activity of another intent is asked again.
