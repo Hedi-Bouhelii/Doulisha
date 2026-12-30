@@ -68,7 +68,7 @@ const fr: Record<LegalKind, LegalDocument> = {
         heading: 'Prestataires techniques',
         paragraphs: [
           'Pour fonctionner, Doulisha utilise des prestataires qui traitent des données pour son compte : Neon (base de données), Vercel (hébergement du site), Google et Meta (Facebook) uniquement pour la connexion si vous la choisissez. Certains de ces serveurs se trouvent hors de Tunisie, notamment aux États-Unis. Un service d’envoi de SMS sera ajouté avant le lancement public ; cette page sera mise à jour.',
-          'S’y ajoutent, lorsque la fonction est active : Cloudinary (photos et reçus de paiement), Resend (envoi des e-mails), Sentry (rapports d’erreurs, dont nous retirons les noms, contacts et liens privés) et PostHog (statistiques d’utilisation, sans nom, contact ni adresse IP). Les cartes sont dessinées avec OpenFreeMap, qui reçoit l’adresse IP et la zone affichée, jamais votre compte ni votre position exacte.',
+          'S’y ajoutent, lorsque la fonction est active : Cloudinary (photos et reçus de paiement), Resend (envoi des e-mails), Sentry (rapports d’erreurs, dont nous retirons les noms, contacts et liens privés) et PostHog (statistiques d’utilisation, sans nom, contact ni adresse IP). Les cartes sont dessinées avec OpenFreeMap, qui reçoit l’adresse IP et la zone affichée, jamais votre compte ni votre position exacte. Un fournisseur d’IA (Anthropic ou OpenAI) peut recevoir la phrase que vous écrivez pour chercher une sortie, ou le titre et la description d’un événement pour en proposer une accroche, sans votre nom ni votre compte.',
         ],
       },
       {
@@ -282,7 +282,7 @@ const en: Record<LegalKind, LegalDocument> = {
         heading: 'Technical providers',
         paragraphs: [
           'To run, Doulisha uses providers that process data on its behalf: Neon (database), Vercel (website hosting), and Google and Meta (Facebook) only for sign-in if you choose it. Some of these servers are outside Tunisia, notably in the United States. An SMS service will be added before the public launch; this page will be updated.',
-          'Also, when the feature is active: Cloudinary (photos and payment receipts), Resend (sending e-mails), Sentry (error reports, from which we remove names, contacts and private links) and PostHog (usage statistics, without names, contacts or IP addresses). Maps are drawn with OpenFreeMap, which receives the IP address and the area shown, never your account or your exact position.',
+          'Also, when the feature is active: Cloudinary (photos and payment receipts), Resend (sending e-mails), Sentry (error reports, from which we remove names, contacts and private links) and PostHog (usage statistics, without names, contacts or IP addresses). Maps are drawn with OpenFreeMap, which receives the IP address and the area shown, never your account or your exact position. An AI provider (Anthropic or OpenAI) may receive the sentence you write to look for an outing, or an event’s title and description to suggest an opening line, without your name or account.',
         ],
       },
       {
@@ -495,7 +495,7 @@ const ar: Record<LegalKind, LegalDocument> = {
         heading: 'مزوّدو الخدمات التقنية',
         paragraphs: [
           'لكي تعمل، تستعين دوليشة بمزوّدين يعالجون البيانات لحسابها: Neon (قاعدة البيانات)، Vercel (استضافة الموقع)، وGoogle وMeta (Facebook) لتسجيل الدخول فقط إذا اخترته. بعض هذه الخوادم خارج تونس، خاصة في الولايات المتحدة. ستُضاف خدمة إرسال الرسائل القصيرة قبل الإطلاق العام، وسنحدّث هذه الصفحة.',
-          'وتُضاف إليها، عند تفعيل الخاصية: Cloudinary (الصور ووصولات الدفع)، Resend (إرسال البريد الإلكتروني)، Sentry (تقارير الأعطال، بعد حذف الأسماء ووسائل الاتصال والروابط الخاصة منها) وPostHog (إحصائيات الاستعمال، دون اسم ولا وسيلة اتصال ولا عنوان IP). وتُرسم الخرائط بواسطة OpenFreeMap الذي يصله عنوان IP والمنطقة المعروضة، دون حسابك ولا موقعك الدقيق.',
+          'وتُضاف إليها، عند تفعيل الخاصية: Cloudinary (الصور ووصولات الدفع)، Resend (إرسال البريد الإلكتروني)، Sentry (تقارير الأعطال، بعد حذف الأسماء ووسائل الاتصال والروابط الخاصة منها) وPostHog (إحصائيات الاستعمال، دون اسم ولا وسيلة اتصال ولا عنوان IP). وتُرسم الخرائط بواسطة OpenFreeMap الذي يصله عنوان IP والمنطقة المعروضة، دون حسابك ولا موقعك الدقيق. وقد يتلقى مزوّد ذكاء اصطناعي (Anthropic أو OpenAI) الجملة التي تكتبها للبحث عن خرجة، أو عنوان فعالية ووصفها لاقتراح جملة افتتاحية، دون اسمك ولا حسابك.',
         ],
       },
       {

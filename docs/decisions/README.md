@@ -35,6 +35,7 @@ One file per important decision, numbered in order. An ADR is never edited after
 | 0029 | [Places catalog](0029-places-catalog.md)                                                                                       | Accepted                           |
 | 0030 | [WhatsApp alerts to organizers](0030-whatsapp-alerts.md)                                                                       | Accepted                           |
 | 0031 | [MapLibre and OpenFreeMap for maps](0031-maps.md)                                                                              | Accepted                           |
+| 0032 | [AI gateway over plain HTTP](0032-ai-gateway.md)                                                                               | Accepted                           |
 
 ## Template
 

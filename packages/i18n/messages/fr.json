@@ -1497,6 +1497,9 @@
     "download": "Télécharger",
     "captions": "Textes à publier",
     "captionsHint": "Le lien de réservation est déjà dedans, et vous saurez d’où viennent vos participants.",
+    "hook": "Proposer une accroche",
+    "hookHint": "Écrite par une IA à partir de votre description. Relisez-la avant de publier.",
+    "hookNone": "Pas d’accroche pour le moment. Les textes ci-dessous sont prêts à publier.",
     "networks": {
       "instagram": "Instagram",
       "facebook": "Facebook",

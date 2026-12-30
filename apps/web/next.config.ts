@@ -13,6 +13,7 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 const nextConfig: NextConfig = {
   // Internal packages ship TypeScript source; Next compiles them (ADR 0001).
   transpilePackages: [
+    '@doulisha/ai',
     '@doulisha/api',
     '@doulisha/auth',
     '@doulisha/db',

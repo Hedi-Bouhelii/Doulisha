@@ -4,6 +4,11 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: AI gateway (AI-01, 2026-12-30)
+
+- With an AI key, the Planner understands sentences its word lists miss, and the studio suggests an opening line for captions. Without one, nothing changes and nothing fails. Answers are checked before use: no invented town, number or price. A daily limit per feature, 1 USD by default.
+- New variables `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY`, `AI_DAILY_BUDGET_USD`. Migration `0020_ai_calls.sql`, additive. ADR 0032.
+
 ### Added: describe your outing in a sentence (REC-02, 2026-12-30)
 
 - The Planner's first step takes a sentence in Arabic, French, English or Tunisian, also typed in Latin letters: "rando facile samedi entre amis". It fills in the answers it recognizes and asks only for the rest. No AI and no key needed; the sentence never leaves the browser.

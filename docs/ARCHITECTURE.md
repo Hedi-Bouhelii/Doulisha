@@ -54,6 +54,7 @@ flowchart TD
   api --> validators[packages/validators]
   api --> templates[packages/templates]
   api --> payments[packages/payments]
+  api --> ai[packages/ai]
   api --> notifications[packages/notifications]
   api --> auth
   auth --> db
@@ -74,6 +75,7 @@ flowchart TD
 | `packages/ui-tokens`     | Colours, spacing, radii and typography for Tailwind (framework-free, reusable by the mobile app) |
 | `packages/templates`     | Category templates (model, wizard fields, brief, policy, modules)                                |
 | `packages/payments`      | `PaymentProvider` interface: `mock`, `manual`, `konnect`, `flouci`                               |
+| `packages/ai`            | AI gateway: provider adapters, validated answers, daily limit (ADR 0032)                         |
 | `packages/notifications` | Push, email and SMS adapters                                                                     |
 | `packages/config`        | Shared `tsconfig` bases and ESLint presets (`base`, `next`)                                      |
 

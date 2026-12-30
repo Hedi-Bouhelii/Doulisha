@@ -1497,6 +1497,9 @@
     "download": "Download",
     "captions": "Captions",
     "captionsHint": "The booking link is already in, and you will know where your participants come from.",
+    "hook": "Suggest an opening line",
+    "hookHint": "Written by an AI from your description. Read it before you post.",
+    "hookNone": "No opening line right now. The texts below are ready to post.",
     "networks": {
       "instagram": "Instagram",
       "facebook": "Facebook",

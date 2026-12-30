@@ -12,6 +12,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@doulisha/ai": "workspace:*",
     "@doulisha/api": "workspace:*",
     "@doulisha/auth": "workspace:*",
     "@doulisha/db": "workspace:*",
