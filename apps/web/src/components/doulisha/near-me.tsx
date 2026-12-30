@@ -12,6 +12,15 @@ import { EventCard, EventCardSkeleton } from './event-card';
 
 type Position = { lat: number; lng: number };
 
+/**
+ * About 10 km of precision: enough for trips within 30 km. These two filters
+ * travel in an address, which servers log, so the exact position stays here.
+ */
+export const roughArea = (position: Position): Position => ({
+  lat: Math.round(position.lat * 10) / 10,
+  lng: Math.round(position.lng * 10) / 10,
+});
+
 /** Asks the browser for the position once; null when refused or unavailable. */
 export function locate(): Promise<Position | null> {
   return new Promise((resolve) => {
@@ -45,7 +54,8 @@ export function NearMeRail() {
 
   async function start() {
     setState('locating');
-    setState((await locate()) ?? 'denied');
+    const found = await locate();
+    setState(found ? roughArea(found) : 'denied');
   }
 
   if (!position) {

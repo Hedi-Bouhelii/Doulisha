@@ -46,7 +46,7 @@ Design in [tech-spec/phase-2.md](tech-spec/phase-2.md).
 | P2-06 | REC-06: save, share and "plan something similar", preview image (J11)          | done   |
 | P2-07 | REC-02: a typed sentence becomes answers, without AI                           | done   |
 | P2-08 | AI-01: gateway, budget, log; used by REC-02 and the captions                   | done   |
-| P2-09 | DSC-02: Planner first on the home page                                         | todo   |
+| P2-09 | DSC-02: Planner first on the home page                                         | done   |
 | P2-10 | REC-07: funnel, no-supply report, question bank editor                         | todo   |
 | P2-11 | DSC-04, PLC-02: place pages, enrichment, photos, reports                       | todo   |
 | P2-12 | DSC-06: favorites                                                              | todo   |
@@ -231,6 +231,12 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - An order is one booking, whatever its number of tickets; only confirmed ones count. "Booked on Doulisha" is the share participants made themselves, against bookings the organizer added.
 - Not measured yet: organizers ready to pay (ask them), and the Planner's figures (phase 2). Numbers are too small for charts; the table is enough.
 - Tests: `kpis.test.ts`, `admin.int.test.ts`, `admin.spec.ts`.
+
+### P2-09 Planner first on the home page (DSC-02, done 2026-12-30)
+
+- Plan: the eight tiles take the place of the category tiles, the search bar reads a sentence, and the sections follow the cahier's order. The rules of F-07 stay (no repeats, no short section).
+- Found and fixed on the way: "near me" wrote the exact position in addresses, so in server logs. It is now rounded to a tenth of a degree there; the Planner still sends the exact one outside the address.
+- Tests: `home.spec.ts`, in Arabic and French, desktop and mobile: tiles on the first screen, a sentence, a plain search, no exact position in any address.
 
 ### P2-08 AI gateway (AI-01, REC-02, STU-02, done 2026-12-30)
 

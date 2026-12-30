@@ -32,6 +32,7 @@ export async function SiteHeader() {
   const unread = me ? await (await api()).chat.unread() : 0;
   const links: NavLink[] = [
     { href: '/', label: t('home') },
+    { href: '/plan', label: t('plan') },
     { href: '/explore', label: t('explore') },
     // Visitors have no tickets; guests who booked on this device do.
     ...(me ? [{ href: '/tickets', label: t('myTickets') }] : []),

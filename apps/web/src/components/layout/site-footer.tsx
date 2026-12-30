@@ -50,6 +50,7 @@ export async function SiteFooter() {
               {tFooter('discover')}
             </h2>
             <ul>
+              <FooterLink href="/plan">{tNav('plan')}</FooterLink>
               <FooterLink href="/explore">{tNav('explore')}</FooterLink>
               <FooterLink href="/tickets">{tNav('myTickets')}</FooterLink>
             </ul>

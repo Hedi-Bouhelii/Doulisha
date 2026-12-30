@@ -17,14 +17,13 @@ import {
 } from '@doulisha/templates';
 import { ArrowLeft, ArrowRight, CalendarDays, RotateCcw, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
-import { accentOf } from '@/components/doulisha/category-icon';
-import { activityIcons, intentIcons } from '@/components/doulisha/planner-icons';
+import { IntentTile, intentGrid, intentTileClass } from '@/components/doulisha/intent-tile';
+import { activityIcons } from '@/components/doulisha/planner-icons';
 import { Button } from '@/components/ui/button';
-import { ANSWERED, answerText, intentPhotos, type AnsweredField } from '@/lib/planner-text';
+import { ANSWERED, answerText, type AnsweredField } from '@/lib/planner-text';
 import { cn } from '@/lib/utils';
 
 import { PlannerResults } from './planner-results';
@@ -211,41 +210,18 @@ function Progress({ index, total }: { index: number; total: number }) {
 function IntentTiles({ answers }: { answers: PlannerAnswers }) {
   const t = useTranslations('Planner');
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-      {PLANNER_INTENTS.map((intent, i) => {
-        const Icon = intentIcons[intent];
-        const photo = intentPhotos[intent];
-        return (
-          <li key={intent}>
-            <StepLink
-              to={answerWith(answers, 'intent', intent)}
-              data-testid={`intent-${intent}`}
-              className={cn(
-                'group relative isolate flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-2xl p-3.5 shadow-card transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-raised',
-                photo ? 'text-white' : accentOf('kids').tile,
-              )}
-            >
-              {photo ? (
-                <>
-                  <Image
-                    src={`/images/events/${photo}.webp`}
-                    alt=""
-                    fill
-                    priority={i < 4}
-                    sizes="(min-width: 1024px) 240px, 46vw"
-                    className="-z-10 object-cover transition-transform duration-300 group-hover:scale-[1.04]"
-                  />
-                  <span className="absolute inset-0 -z-10 bg-linear-to-t from-black/75 via-black/25 to-black/5" />
-                </>
-              ) : null}
-              <Icon className="mb-1 size-6" aria-hidden="true" />
-              <span className="text-base leading-tight font-semibold">
-                {t(`intents.${intent}`)}
-              </span>
-            </StepLink>
-          </li>
-        );
-      })}
+    <ul className={intentGrid}>
+      {PLANNER_INTENTS.map((intent, i) => (
+        <li key={intent}>
+          <StepLink
+            to={answerWith(answers, 'intent', intent)}
+            data-testid={`intent-${intent}`}
+            className={intentTileClass(intent)}
+          >
+            <IntentTile intent={intent} label={t(`intents.${intent}`)} priority={i < 4} />
+          </StepLink>
+        </li>
+      ))}
     </ul>
   );
 }

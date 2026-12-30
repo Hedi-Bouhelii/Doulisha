@@ -10,6 +10,7 @@ import {
   MessagesSquare,
   PartyPopper,
   Rss,
+  Sparkles,
   Ticket,
   UserRound,
   type LucideIcon,
@@ -29,6 +30,7 @@ export interface NavLink {
 /** One icon per destination, shared by the header, the phone menu and the account menu. */
 export const navIcons: Record<string, LucideIcon> = {
   '/': House,
+  '/plan': Sparkles,
   '/explore': Compass,
   '/tickets': Ticket,
   '/feed': Rss,
@@ -45,7 +47,10 @@ export const navIcons: Record<string, LucideIcon> = {
 export function useIsActive() {
   const pathname = usePathname();
   return (href: string) =>
-    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+    // A saved plan is not the Planner.
+    href === '/' || href === '/plan'
+      ? pathname === href
+      : pathname === href || pathname.startsWith(`${href}/`);
 }
 
 /** Main links of the header on large screens, with the current page marked. */
