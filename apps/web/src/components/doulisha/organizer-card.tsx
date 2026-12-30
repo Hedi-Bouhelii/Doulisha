@@ -7,8 +7,9 @@ import { Link } from '@/i18n/navigation';
 import { cloudName } from '@/lib/media';
 
 import { initials } from './friends-going';
+import { RatingLine } from './rating';
 
-/** Organizer summary on event pages (ACC-03, TRS-02 stats come in Phase 5). */
+/** Organizer summary on event pages (ACC-03), with what people say of their trips (TRS-02). */
 export function OrganizerCard({
   organizer,
 }: {
@@ -19,6 +20,7 @@ export function OrganizerCard({
     logoMedia?: MediaRef | null;
     bio: string | null;
     verified: boolean;
+    rating?: { average: number; count: number } | null;
   };
 }) {
   const t = useTranslations('Event');
@@ -49,6 +51,7 @@ export function OrganizerCard({
             <BadgeCheck className="size-5 shrink-0 text-primary" aria-label={t('verified')} />
           ) : null}
         </p>
+        {organizer.rating ? <RatingLine rating={organizer.rating} className="mt-1" /> : null}
         {organizer.bio ? (
           <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
             {organizer.bio}

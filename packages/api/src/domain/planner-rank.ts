@@ -46,10 +46,17 @@ export type Reason =
   | { code: 'level'; level: Level }
   | { code: 'placesLeft'; count: number }
   | { code: 'verified' }
+  | { code: 'rated'; average: number; count: number }
   | { code: 'famous' }
   | { code: 'family' }
   | { code: 'indoor' }
   | { code: 'scenic' };
+
+export interface Rating {
+  /** To one decimal. */
+  average: number;
+  count: number;
+}
 
 /** What the ranking needs to know of an event. */
 export interface TripFacts {
@@ -62,6 +69,8 @@ export interface TripFacts {
   placesLeft: number | null;
   verified: boolean;
   hasCover: boolean;
+  /** What people say of the organizer's earlier trips (TRS-02). */
+  rating: Rating | null;
   organizer: string;
   /** The town when the organizer hides the exact place until booking. */
   point: Point | null;
@@ -106,6 +115,17 @@ const roundKm = (km: number) =>
 function distanceScore(km: number | null, answers: PlannerAnswers) {
   if (km === null) return 0;
   return nearness(km) * (answers.refine.includes('closer') ? 60 : 20);
+}
+
+/** Under this, an average says more about luck than about the organizer. */
+export const ENOUGH_REVIEWS = 3;
+
+/**
+ * -15 to 9 points. A few reviews weigh little: as if five people had already
+ * given 3.5, so one unhappy or one friendly review does not decide.
+ */
+export function ratingScore({ average, count }: Rating) {
+  return ((3.5 * 5 + average * count) / (5 + count) - 3.5) * 6;
 }
 
 /** Card lines stay short: the three reasons that say most, in this order. */
@@ -157,6 +177,11 @@ export function rankTrip(
   if (trip.verified) {
     score += 10;
     reasons.push({ code: 'verified' });
+  }
+  if (trip.rating) {
+    score += ratingScore(trip.rating);
+    const { average, count } = trip.rating;
+    if (count >= ENOUGH_REVIEWS && average >= 4) reasons.push({ code: 'rated', average, count });
   }
   if (trip.hasCover) score += 4;
   score += 6 * Math.max(0, 1 - (trip.startsAt.getTime() - now.getTime()) / (30 * DAY));

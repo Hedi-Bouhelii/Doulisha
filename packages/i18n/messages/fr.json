@@ -112,7 +112,6 @@
     "organizer": "Organisateur",
     "reviews": "Avis",
     "peopleGoing": "Ils y vont",
-    "noReviews": "Les avis s’ouvrent après l’événement, pour les participants présents.",
     "getTicket": "Réserver",
     "rsvp": "Répondre",
     "whatToBring": "À apporter",
@@ -296,7 +295,8 @@
     "alreadyVerified": "Votre profil est déjà vérifié.",
     "reasonRequired": "Indiquez la raison.",
     "cannotRestore": "Ce contenu a été supprimé par son auteur.",
-    "tooManyPlans": "Vous avez déjà 100 plans. Supprimez-en un pour en enregistrer un autre."
+    "tooManyPlans": "Vous avez déjà 100 plans. Supprimez-en un pour en enregistrer un autre.",
+    "cannotReview": "Seuls les participants présents peuvent donner un avis, une fois la sortie terminée."
   },
   "Dev": {
     "outboxTitle": "Boîte d’envoi (développement)",
@@ -1157,7 +1157,8 @@
       "user": "Signaler ce membre",
       "organizer": "Signaler cet organisateur",
       "message": "Signaler ce message",
-      "place": "Signaler un problème sur ce lieu"
+      "place": "Signaler un problème sur ce lieu",
+      "review": "Signaler cet avis"
     },
     "reportHint": "Votre signalement reste confidentiel. L’équipe Doulisha l’examine.",
     "reasons": {
@@ -1386,7 +1387,8 @@
         "famous": "lieu connu",
         "family": "pour les familles",
         "indoor": "à l’abri",
-        "scenic": "beau cadre"
+        "scenic": "beau cadre",
+        "rated": "noté {average}/5 ({count, plural, one {# avis} other {# avis}})"
       },
       "stopDistance": "{km} km depuis l’étape précédente",
       "distanceNote": "Distances à vol d’oiseau.",
@@ -1630,7 +1632,8 @@
       "message": "Message",
       "user": "Membre",
       "organizer": "Organisateur",
-      "place": "Lieu"
+      "place": "Lieu",
+      "review": "Avis"
     },
     "removed": "Retiré",
     "gone": "Ce contenu n’existe plus.",
@@ -1830,5 +1833,29 @@
       "export": "Ouvrez la sortie : la liste des participants s’y télécharge ou s’y imprime. {url}",
       "waitlist": "Quand la sortie est complète, les suivants vont en liste d’attente. Une place libérée est proposée au premier. {url}"
     }
+  },
+  "Reviews": {
+    "title": "Avis",
+    "empty": "Pas encore d’avis",
+    "emptyHint": "Les avis viennent des participants présents, une fois la sortie terminée.",
+    "count": "{count, plural, one {# avis} other {# avis}}",
+    "outOf": "{value} sur 5",
+    "stars": "{count, plural, one {# étoile} other {# étoiles}}",
+    "question": "Comment était la sortie ?",
+    "body": "Votre avis (facultatif)",
+    "public": "Votre nom et votre avis seront visibles par tous.",
+    "send": "Publier",
+    "saved": "Merci, votre avis est publié.",
+    "removed": "Votre avis est supprimé.",
+    "remove": "Supprimer mon avis",
+    "yours": "Votre avis",
+    "edit": "Modifier",
+    "menu": "Options pour l’avis de {name}",
+    "organizerReply": "Réponse de l’organisateur",
+    "reply": "Répondre",
+    "editReply": "Modifier la réponse",
+    "replyLabel": "Votre réponse, visible par tous",
+    "cancel": "Annuler",
+    "invite": "Donner mon avis"
   }
 }

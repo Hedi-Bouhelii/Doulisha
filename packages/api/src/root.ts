@@ -12,6 +12,7 @@ import { uploadsRouter } from './routers/uploads';
 import { catalogRouter } from './routers/catalog';
 import { eventsRouter } from './routers/events';
 import { favoritesRouter } from './routers/favorites';
+import { reviewsRouter } from './routers/reviews';
 import { healthRouter } from './routers/health';
 import { meRouter } from './routers/me';
 import { membersRouter } from './routers/members';
@@ -42,6 +43,7 @@ export const appRouter = router({
   members: membersRouter,
   places: placesRouter,
   favorites: favoritesRouter,
+  reviews: reviewsRouter,
   uploads: uploadsRouter,
   media: mediaRouter,
   admin: adminRouter,

@@ -72,6 +72,7 @@ export const reportTarget = pgEnum('report_target', [
   'provider',
   'message',
   'place',
+  'review',
 ]);
 /** F-10: what an organizer sends the team from the dashboard. */
 export const feedbackKind = pgEnum('feedback_kind', ['problem', 'suggestion']);

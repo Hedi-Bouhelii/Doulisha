@@ -112,7 +112,6 @@
     "organizer": "Organizer",
     "reviews": "Reviews",
     "peopleGoing": "People are going",
-    "noReviews": "Reviews open after the event, for people who attended.",
     "getTicket": "Get ticket",
     "rsvp": "RSVP",
     "whatToBring": "What to bring",
@@ -296,7 +295,8 @@
     "alreadyVerified": "Your profile is already verified.",
     "reasonRequired": "Please give the reason.",
     "cannotRestore": "This content was deleted by its author.",
-    "tooManyPlans": "You already have 100 plans. Delete one to save another."
+    "tooManyPlans": "You already have 100 plans. Delete one to save another.",
+    "cannotReview": "Only people who were there can leave a review, once the trip is over."
   },
   "Dev": {
     "outboxTitle": "Dev outbox",
@@ -1157,7 +1157,8 @@
       "user": "Report this member",
       "organizer": "Report this organizer",
       "message": "Report this message",
-      "place": "Report a problem with this place"
+      "place": "Report a problem with this place",
+      "review": "Report this review"
     },
     "reportHint": "Your report stays confidential. The Doulisha team reviews it.",
     "reasons": {
@@ -1386,7 +1387,8 @@
         "famous": "well known",
         "family": "family-friendly",
         "indoor": "indoors",
-        "scenic": "scenic"
+        "scenic": "scenic",
+        "rated": "rated {average}/5 ({count, plural, one {# review} other {# reviews}})"
       },
       "stopDistance": "{km} km from the previous stop",
       "distanceNote": "Distances are in a straight line.",
@@ -1630,7 +1632,8 @@
       "message": "Message",
       "user": "Member",
       "organizer": "Organizer",
-      "place": "Place"
+      "place": "Place",
+      "review": "Review"
     },
     "removed": "Removed",
     "gone": "This content no longer exists.",
@@ -1830,5 +1833,29 @@
       "export": "Open the trip: the list of participants can be downloaded or printed there. {url}",
       "waitlist": "When a trip is full, the next people join the waitlist. A place that frees up is offered to the first one. {url}"
     }
+  },
+  "Reviews": {
+    "title": "Reviews",
+    "empty": "No reviews yet",
+    "emptyHint": "Reviews come from people who were there, once the trip is over.",
+    "count": "{count, plural, one {# review} other {# reviews}}",
+    "outOf": "{value} out of 5",
+    "stars": "{count, plural, one {# star} other {# stars}}",
+    "question": "How was the trip?",
+    "body": "Your review (optional)",
+    "public": "Your name and your review will be visible to everyone.",
+    "send": "Publish",
+    "saved": "Thank you, your review is published.",
+    "removed": "Your review is deleted.",
+    "remove": "Delete my review",
+    "yours": "Your review",
+    "edit": "Edit",
+    "menu": "Options for the review by {name}",
+    "organizerReply": "Answer from the organizer",
+    "reply": "Answer",
+    "editReply": "Edit the answer",
+    "replyLabel": "Your answer, visible to everyone",
+    "cancel": "Cancel",
+    "invite": "Leave a review"
   }
 }

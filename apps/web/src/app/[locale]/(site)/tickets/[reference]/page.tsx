@@ -92,6 +92,7 @@ export default async function TicketPage({
   });
   const t = await getTranslations('Tickets');
   const tReasons = await getTranslations('Payments.reasons');
+  const tReviews = await getTranslations('Reviews');
   const manual = order.manualMethod as 'd17' | 'bank_transfer' | 'cash' | null;
   const status: Status =
     order.bookingStatus === 'expired'
@@ -115,6 +116,11 @@ export default async function TicketPage({
     .join(' · ');
   const session = await getSession();
   const isGuest = !session || session.user.isAnonymous === true;
+  // TRS-02: once the trip is over, people who were there can say how it was.
+  const mayReview =
+    !isGuest && !closed && order.event.startsAt < new Date()
+      ? await (await api()).reviews.own({ eventId: order.event.id })
+      : null;
   const hasQr = !closed && order.tickets.some((ticket) => ticket.ticketCode);
   const next = nextIcon[status] ?? nextIcon.confirmed;
   const NextIcon = next?.icon ?? CheckCircle2;
@@ -133,6 +139,19 @@ export default async function TicketPage({
             <PartyPopper className="size-5" aria-hidden="true" />
           </span>
           {t('bookedTitle')}
+        </p>
+      ) : null}
+
+      {mayReview?.canReview && !mayReview.review ? (
+        <p className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card p-4 shadow-card">
+          <span className="font-semibold">{tReviews('question')}</span>
+          <Link
+            href={`/events/${order.event.slug}?tab=reviews`}
+            className={buttonVariants()}
+            data-testid="leave-review"
+          >
+            {tReviews('invite')}
+          </Link>
         </p>
       ) : null}
 

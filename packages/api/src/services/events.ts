@@ -24,6 +24,7 @@ import {
 
 import { whenRange, type WhenFilter } from '../domain/dates';
 import { loadMediaRefs, pickMedia } from './media-refs';
+import { organizerRatings } from './reviews';
 
 /** Data an event card needs (DSC-03 cards, template "Trending events"). */
 export interface EventCardDto {
@@ -349,10 +350,16 @@ export async function listPlannerTrips(
     )
     .orderBy(asc(e.startsAt), asc(e.id))
     .limit(300);
-  const media = await loadMediaRefs(
-    db,
-    rows.map((row) => row.event.coverMediaId),
-  );
+  const [media, ratings] = await Promise.all([
+    loadMediaRefs(
+      db,
+      rows.map((row) => row.event.coverMediaId),
+    ),
+    organizerRatings(
+      db,
+      rows.flatMap((row) => row.organizer?.id ?? []),
+    ),
+  ]);
   return rows.map((row) => {
     const { event, organizer } = row;
     const card = toEventCard(row, locale, media);
@@ -368,6 +375,7 @@ export async function listPlannerTrips(
         placesLeft: card.placesLeft,
         verified: Boolean(organizer?.verifiedAt),
         hasCover: Boolean(card.coverMedia ?? card.coverUrl),
+        rating: ratings.get(organizer?.id ?? '') ?? null,
         organizer: organizer?.id ?? event.creatorId,
         point: tripPoint(event),
       },
