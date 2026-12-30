@@ -1364,6 +1364,15 @@
       "ownAction": "Créer ma sortie",
       "nothingTitle": "Rien à montrer pour l’instant",
       "nothingHint": "Changez une réponse, ou créez votre propre sortie."
+    },
+    "map": {
+      "label": "Carte des résultats",
+      "credits": "Sources de la carte",
+      "zoomIn": "Zoomer",
+      "zoomOut": "Dézoomer",
+      "scrollHint": "Ctrl + molette pour zoomer",
+      "scrollHintMac": "⌘ + molette pour zoomer",
+      "touchHint": "Déplacez la carte avec deux doigts"
     }
   },
   "Places": {

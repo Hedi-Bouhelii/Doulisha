@@ -65,6 +65,8 @@ const schema = z
     NEXT_PUBLIC_SENTRY_DSN: optional,
     NEXT_PUBLIC_POSTHOG_KEY: optional,
     NEXT_PUBLIC_POSTHOG_HOST: z.url().default('https://eu.i.posthog.com'),
+    /** Style of the maps (ADR 0031). Defaults to OpenFreeMap. */
+    NEXT_PUBLIC_MAP_STYLE_URL: optional.pipe(z.url().optional()),
     /** Public contact of the legal pages (F-08), e.g. support@ the final domain. */
     NEXT_PUBLIC_SUPPORT_EMAIL: optional.pipe(z.email().optional()),
     /** Comma-separated verified emails that become admins on sign-in (ADR 0020). */

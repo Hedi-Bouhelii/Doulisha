@@ -11,7 +11,7 @@ import {
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { CalendarDays, Navigation, PartyPopper, Sparkles } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { EmptyState } from '@/components/doulisha/empty-state';
 import { EventCard, EventCardSkeleton } from '@/components/doulisha/event-card';
@@ -19,6 +19,7 @@ import { locate } from '@/components/doulisha/near-me';
 import { OsmAttribution } from '@/components/doulisha/osm-attribution';
 import { SectionHeading } from '@/components/doulisha/page';
 import { PlaceIcon } from '@/components/doulisha/planner-icons';
+import { ResultsMap, type MapPin } from '@/components/doulisha/results-map';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
@@ -76,6 +77,44 @@ export function PlannerResults({
     placeholderData: keepPreviousData,
   });
 
+  const tKinds = useTranslations('Places.kinds');
+  const { data } = results;
+  const pins = useMemo((): MapPin[] => {
+    if (!data) return [];
+    const cards = [
+      ...data.trips.map(({ event, point }) => ({
+        id: event.id,
+        label: event.title,
+        point,
+        tone: 'trip' as const,
+        far: data.center !== null && data.tripsWidened !== null,
+      })),
+      ...data.places.map(({ id, name, kind, point }) => ({
+        id,
+        label: name ?? tKinds(kind as 'beach'),
+        point,
+        tone: 'place' as const,
+        far: false,
+      })),
+    ];
+    return cards.flatMap(({ point, ...card }, i) =>
+      point ? [{ ...card, point, number: i + 1 }] : [],
+    );
+  }, [data, tKinds]);
+  const [selected, setSelected] = useState<string | null>(null);
+
+  function showCard(id: string) {
+    setSelected(id);
+    const card = document.getElementById(`card-${id}`);
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    card?.scrollIntoView({
+      behavior: still ? 'auto' : 'smooth',
+      block: 'center',
+      inline: 'center',
+    });
+    card?.focus({ preventScroll: true });
+  }
+
   if (needsPosition) {
     return (
       <div className="space-y-5 rounded-3xl border border-border/70 bg-card/70 p-5">
@@ -123,6 +162,10 @@ export function PlannerResults({
     >
       <Refinements answers={answers} />
 
+      {pins.length > 0 ? (
+        <ResultsMap pins={pins} center={results.data.center} onSelect={showCard} />
+      ) : null}
+
       {trips.length > 0 ? (
         <section aria-labelledby="planner-trips">
           <SectionHeading
@@ -131,14 +174,22 @@ export function PlannerResults({
             description={tripsWidened ? t(`tripsWidened.${tripsWidened}`) : undefined}
           />
           <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
-            {trips.map(({ event, reasons }) => (
+            {trips.map(({ event, point, reasons }, i) => (
               <li
                 key={event.id}
-                className="flex w-[78vw] max-w-80 shrink-0 snap-start flex-col gap-2 sm:w-auto sm:max-w-none"
+                id={`card-${event.id}`}
+                tabIndex={-1}
+                className={cn(
+                  'relative flex w-[78vw] max-w-80 shrink-0 snap-start flex-col gap-2 rounded-2xl outline-none sm:w-auto sm:max-w-none',
+                  selected === event.id && 'ring-4 ring-highlight/40',
+                )}
                 data-testid="planner-trip"
               >
                 <EventCard event={event} className="flex-1" />
-                <Reasons reasons={reasons} />
+                <div className="flex items-start gap-2 px-1 pb-1">
+                  {point ? <PinNumber number={i + 1} className="bg-primary" /> : null}
+                  <Reasons reasons={reasons} />
+                </div>
               </li>
             ))}
           </ul>
@@ -157,12 +208,21 @@ export function PlannerResults({
             }
           />
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {places.map(({ reasons, ...place }) => (
+            {places.map(({ reasons, ...place }, i) => (
               <li
                 key={place.id}
-                className="rounded-2xl border border-border/70 bg-card p-4 shadow-card"
+                id={`card-${place.id}`}
+                tabIndex={-1}
+                className={cn(
+                  'relative rounded-2xl border border-border/70 bg-card p-4 shadow-card outline-none',
+                  selected === place.id && 'ring-4 ring-highlight/40',
+                )}
                 data-testid="planner-place"
               >
+                <PinNumber
+                  number={trips.length + i + 1}
+                  className="absolute end-3 top-3 bg-highlight"
+                />
                 <PlaceLine place={place}>
                   <Reasons reasons={reasons} place />
                 </PlaceLine>
@@ -259,6 +319,21 @@ function Refinements({ answers }: { answers: PlannerAnswers }) {
   );
 }
 
+/** The number of the card's pin on the map. */
+function PinNumber({ number, className }: { number: number; className: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white',
+        className,
+      )}
+    >
+      {number}
+    </span>
+  );
+}
+
 /** Why this one: the facts that ranked it, in one line. */
 function Reasons({ reasons, place = false }: { reasons: Reason[]; place?: boolean }) {
   const t = useTranslations('Planner');
@@ -297,7 +372,7 @@ function PlaceLine({ place, children }: { place: Place; children: ReactNode }) {
         <PlaceIcon kind={place.kind} className="size-5" />
       </span>
       <div className="min-w-0 flex-1 space-y-1">
-        <p className="leading-snug font-semibold">
+        <p className="pe-5 leading-snug font-semibold">
           <bdi>{place.name ?? kind}</bdi>
         </p>
         <p className="text-sm text-muted-foreground">
