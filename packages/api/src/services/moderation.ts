@@ -13,7 +13,7 @@ const r = schema.reports;
 const e = schema.events;
 
 /** What an admin can take off the site from a report; people are only looked into. */
-export const REMOVABLE = ['event', 'post', 'comment', 'message', 'place'] as const;
+export const REMOVABLE = ['event', 'post', 'comment', 'message', 'place', 'review'] as const;
 type Removable = (typeof REMOVABLE)[number];
 const isRemovable = (type: string): type is Removable =>
   (REMOVABLE as readonly string[]).includes(type);
@@ -171,6 +171,35 @@ async function loadTargets(db: Executor, reports: (typeof r.$inferSelect)[]) {
         });
       }
     }),
+    load('review', async (ids) => {
+      const v = schema.reviews;
+      const rows = await db
+        .select({
+          id: v.id,
+          rating: v.rating,
+          body: v.body,
+          reply: v.reply,
+          deletedAt: v.deletedAt,
+          author: u.name,
+          event: { slug: e.slug, visibility: e.visibility },
+        })
+        .from(v)
+        .innerJoin(u, eq(u.id, v.authorId))
+        .innerJoin(e, eq(e.id, v.eventId))
+        .where(inArray(v.id, ids));
+      for (const row of rows) {
+        const href = page(row.event);
+        found.set(row.id, {
+          // The answer is part of what readers see, so of what they report.
+          text: [`${row.rating}/5`, row.body, row.reply && `↩ ${row.reply}`]
+            .filter(Boolean)
+            .join('\n'),
+          author: row.author,
+          href: href && `${href}?tab=reviews`,
+          removed: row.deletedAt !== null,
+        });
+      }
+    }),
     load('place', async (ids) => {
       const p = schema.places;
       const rows = await db.select().from(p).where(inArray(p.id, ids));
@@ -269,6 +298,7 @@ export async function answerReports(
 function contentTable(type: ReportTarget) {
   if (type === 'post') return schema.posts;
   if (type === 'comment') return schema.comments;
+  if (type === 'review') return schema.reviews;
   return schema.messages;
 }
 

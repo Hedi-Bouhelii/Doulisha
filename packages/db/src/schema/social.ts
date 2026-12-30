@@ -6,6 +6,7 @@ import {
   jsonb,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   uniqueIndex,
@@ -106,6 +107,34 @@ export const comments = pgTable(
     deletedAt: deletedAt(),
   },
   (t) => [index().on(t.postId, t.createdAt), index().on(t.authorId), index().on(t.parentId)],
+);
+
+/** TRS-02: what someone who was checked in says of a trip, once it is over. One per person and trip. */
+export const reviews = pgTable(
+  'reviews',
+  {
+    id: id(),
+    eventId: uuid()
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    authorId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** 1 to 5 stars. */
+    rating: smallint().notNull(),
+    body: text(),
+    /** The organizer's one public answer. */
+    reply: text(),
+    repliedAt: timestamp({ withTimezone: true }),
+    ...timestamps(),
+    /** Taken off by an admin; its author can no longer change it. */
+    deletedAt: deletedAt(),
+  },
+  (t) => [
+    uniqueIndex().on(t.eventId, t.authorId),
+    index().on(t.authorId),
+    check('reviews_rating_valid', sql`${t.rating} between 1 and 5`),
+  ],
 );
 
 /** SOC-05. */

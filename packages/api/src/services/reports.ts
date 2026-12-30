@@ -33,6 +33,13 @@ async function targetExists(db: Executor, actor: Actor, type: ReportTarget, id: 
         .where(eq(schema.comments.id, id));
       return Boolean(row);
     }
+    case 'review': {
+      const [row] = await db
+        .select({ id: schema.reviews.id })
+        .from(schema.reviews)
+        .where(eq(schema.reviews.id, id));
+      return Boolean(row);
+    }
     case 'user': {
       const [row] = await db
         .select({ id: schema.users.id })

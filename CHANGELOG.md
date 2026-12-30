@@ -4,6 +4,13 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: reviews by people who were there (TRS-02, 2026-12-30)
+
+- Once a trip is over, participants who were checked in give 1 to 5 stars and a few words; their ticket invites them to. They can change or delete their review.
+- The average and the reviews show on the organizer's page and on all their trips. The organizer answers each once, in public. Reviews can be reported and taken off like posts.
+- The Planner's ranking counts them, with little weight while there are few.
+- Migration `0025_reviews.sql`, additive: table `reviews`, and `review` in `report_target`.
+
 ### Added: questions on WhatsApp (WAP-01, WAP-03, WAP-06, 2026-12-30)
 
 - An organizer who linked their number can ask, in Arabic, French, English or Tunisian: how many confirmed, who still has to pay, who starts where, or how to do something on Doulisha. The figures are those of the dashboard. It only reads, answers nothing else, and sends no phone number.

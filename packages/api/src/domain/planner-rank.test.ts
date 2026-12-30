@@ -9,6 +9,8 @@ import {
   plannerRange,
   planStops,
   rankPlace,
+  rankTrip,
+  ratingScore,
   type PlaceFacts,
   type TripFacts,
 } from './planner-rank';
@@ -32,6 +34,7 @@ const trip = (values: Partial<TripFacts> = {}): TripFacts => ({
   placesLeft: 12,
   verified: false,
   hasCover: true,
+  rating: null,
   organizer: `organizer-${n}`,
   point: ZAGHOUAN,
   ...values,
@@ -192,4 +195,19 @@ describe('a ready plan', () => {
 
 it('measures distances', () => {
   expect(distanceKm(TUNIS, ZAGHOUAN)).toBeCloseTo(44.7, 0);
+});
+
+describe('reviews (TRS-02)', () => {
+  it('weigh more as they are more, and are named once there are enough', () => {
+    const gain = (average: number, count: number) => ratingScore({ average, count });
+    expect(gain(5, 1)).toBeGreaterThan(0);
+    expect(gain(5, 20)).toBeGreaterThan(gain(5, 2) * 2);
+    expect(gain(1, 1)).toBeGreaterThan(-3);
+    expect(gain(2, 20)).toBeLessThan(-5);
+    const codes = (rating: TripFacts['rating']) =>
+      rankTrip(trip({ rating }), answers(hiking), null, now).reasons.map(({ code }) => code);
+    expect(codes({ average: 4.6, count: 12 })).toContain('rated');
+    expect(codes({ average: 5, count: 1 })).not.toContain('rated');
+    expect(codes({ average: 2.1, count: 12 })).not.toContain('rated');
+  });
 });

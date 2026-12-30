@@ -19,7 +19,6 @@ import {
   MapPin,
   Settings2,
   ShieldCheck,
-  Star,
   Ticket,
   Users,
 } from 'lucide-react';
@@ -30,8 +29,8 @@ import { cache, type ReactNode } from 'react';
 
 import { accentOf, CategoryIcon } from '@/components/doulisha/category-icon';
 import { FavoriteButton } from '@/components/doulisha/favorite-button';
+import { ReviewList } from '@/components/doulisha/reviews';
 import { DirectionsLink } from '@/components/doulisha/directions-link';
-import { EmptyState } from '@/components/doulisha/empty-state';
 import { FriendsGoing } from '@/components/doulisha/friends-going';
 import { AskOrganizerButton } from '@/components/doulisha/chat';
 import { EventWall } from '@/components/doulisha/event-wall';
@@ -139,13 +138,21 @@ function eventJsonLd(event: EventDetailDto, locale: Locale) {
 }
 
 /** Event page (DSC-03): details, booking entry point (TKT-01) and sharing (SHR-01/02). */
-export default async function EventPage({ params }: PageProps<'/[locale]/events/[slug]'>) {
+export default async function EventPage({
+  params,
+  searchParams,
+}: PageProps<'/[locale]/events/[slug]'>) {
   const locale = await resolveLocale(params);
   const { slug } = await params;
   const event = await loadEvent(slug);
   const session = await getSession();
   const signedIn = Boolean(session && !session.user.isAnonymous);
-  const favorite = signedIn && (await (await api()).favorites.has({ kind: 'trip', id: event.id }));
+  const caller = await api();
+  const [favorite, reviews] = await Promise.all([
+    signedIn && caller.favorites.has({ kind: 'trip', id: event.id }),
+    caller.reviews.forEvent({ eventId: event.id }),
+  ]);
+  const tab = (await searchParams).tab === 'reviews' ? 'reviews' : 'about';
   // COM-05: participants reach the organizer here instead of hunting for their social pages.
   const ask = event.canManage ? null : (
     <AskOrganizerButton
@@ -302,12 +309,14 @@ export default async function EventPage({ params }: PageProps<'/[locale]/events/
             </p>
           ) : null}
 
-          <Tabs defaultValue="about" className="mt-8">
+          <Tabs defaultValue={tab} className="mt-8">
             <TabsList className="w-full sm:w-auto">
               <TabsTrigger value="about">{t('about')}</TabsTrigger>
               <TabsTrigger value="details">{t('details')}</TabsTrigger>
               <TabsTrigger value="organizer">{t('organizer')}</TabsTrigger>
-              <TabsTrigger value="reviews">{t('reviews')}</TabsTrigger>
+              <TabsTrigger value="reviews" data-testid="tab-reviews">
+                {t('reviews')}
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="about" className="mt-6 space-y-8">
@@ -424,12 +433,19 @@ export default async function EventPage({ params }: PageProps<'/[locale]/events/
             </TabsContent>
 
             <TabsContent value="organizer" className="mt-6 space-y-4">
-              {event.organizer ? <OrganizerCard organizer={event.organizer} /> : null}
+              {event.organizer ? (
+                <OrganizerCard organizer={{ ...event.organizer, rating: reviews.rating }} />
+              ) : null}
               {ask}
             </TabsContent>
 
             <TabsContent value="reviews" className="mt-6">
-              <EmptyState icon={Star} size="compact" title={t('reviews')} hint={t('noReviews')} />
+              <ReviewList
+                reviews={reviews}
+                own={reviews.own}
+                eventId={event.id}
+                signedIn={signedIn}
+              />
             </TabsContent>
           </Tabs>
 

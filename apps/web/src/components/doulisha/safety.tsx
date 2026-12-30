@@ -27,7 +27,7 @@ import { cn } from '@/lib/utils';
 import { useTRPC } from '@/trpc/client';
 
 export type ReportTarget =
-  'event' | 'post' | 'comment' | 'user' | 'organizer' | 'message' | 'place';
+  'event' | 'post' | 'comment' | 'user' | 'organizer' | 'message' | 'place' | 'review';
 const REASONS = ['spam', 'harassment', 'inappropriate', 'scam', 'other'] as const;
 /** PLC-02: what can be wrong with a place is not what can be wrong with people. */
 const PLACE_REASONS = ['closed', 'wrong', 'unsafe', 'other'] as const;

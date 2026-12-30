@@ -51,7 +51,7 @@ Design in [tech-spec/phase-2.md](tech-spec/phase-2.md).
 | P2-11 | DSC-04, PLC-02: place pages, enrichment, photos, reports                       | done   |
 | P2-12 | DSC-06: favorites                                                              | done   |
 | P2-13 | WAP-01, WAP-03, WAP-06: questions on WhatsApp, read only                       | done   |
-| P2-14 | TRS-02: reviews by people who were there                                       | todo   |
+| P2-14 | TRS-02: reviews by people who were there                                       | done   |
 | P2-15 | SOC-01: followers hear about new trips                                         | todo   |
 | P2-16 | PRT-06: past attendees and re-invite; staff who check in                       | todo   |
 | P2-17 | EVT-04, EVT-06, EVT-07: minimum to confirm, GPX, weekly classes                | todo   |
@@ -231,6 +231,13 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - An order is one booking, whatever its number of tickets; only confirmed ones count. "Booked on Doulisha" is the share participants made themselves, against bookings the organizer added.
 - Not measured yet: organizers ready to pay (ask them), and the Planner's figures (phase 2). Numbers are too small for charts; the table is enough.
 - Tests: `kpis.test.ts`, `admin.int.test.ts`, `admin.spec.ts`.
+
+### P2-14 Reviews (TRS-02, done 2026-12-30)
+
+- Plan: one table; the right to write read from the check-in itself; the average per organizer, so a trip to come shows what people said of the earlier ones.
+- Reviews of trips opened by a link only count, without naming the trip. Private trips have none.
+- An admin cannot answer in the organizer's place. A review taken off by an admin cannot be written again.
+- Tests: `reviews.int.test.ts`, `planner-rank.test.ts`, `reviews.spec.ts`.
 
 ### P2-13 Questions on WhatsApp (WAP-01, WAP-03, WAP-06, done 2026-12-30)
 

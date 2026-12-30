@@ -31,6 +31,7 @@ export const REPORT_TARGETS = [
   'organizer',
   'message',
   'place',
+  'review',
 ] as const;
 export type ReportTarget = (typeof REPORT_TARGETS)[number];
 

@@ -425,6 +425,11 @@ function Reasons({ reasons, place = false }: { reasons: Reason[]; place?: boolea
         return t('flow.reasons.level', {
           level: t(`levels.${reason.level}`).toLocaleLowerCase(locale),
         });
+      case 'rated':
+        return t('flow.reasons.rated', {
+          average: formatNumber(reason.average, locale),
+          count: reason.count,
+        });
       case 'placesLeft':
         return t('flow.reasons.placesLeft', { count: reason.count });
       case 'verified':
