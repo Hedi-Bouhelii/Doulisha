@@ -74,6 +74,18 @@ export const reportTarget = pgEnum('report_target', [
 /** F-10: what an organizer sends the team from the dashboard. */
 export const feedbackKind = pgEnum('feedback_kind', ['problem', 'suggestion']);
 export const feedbackStatus = pgEnum('feedback_status', ['open', 'done']);
+/** PLC-01: places catalog, imported from OpenStreetMap. */
+export const osmType = pgEnum('osm_type', ['node', 'way', 'relation']);
+export const placeCategory = pgEnum('place_category', [
+  'nature',
+  'camping',
+  'parks',
+  'sport',
+  'stays',
+  'culture',
+  'wellness',
+]);
+export const placeStatus = pgEnum('place_status', ['imported', 'verified', 'claimed', 'hidden']);
 export const reportStatus = pgEnum('report_status', ['open', 'reviewing', 'actioned', 'dismissed']);
 
 // --- Events (spec section 6) ----------------------------------------------

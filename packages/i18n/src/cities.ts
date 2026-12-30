@@ -102,6 +102,34 @@ const CITIES: readonly (readonly [fr: string, ar: string, en?: string])[] = [
   ['Skhira', 'الصخيرة'],
 ];
 
+/** Governorates by ISO 3166-2 code, with the name `cityName` translates. */
+export const GOVERNORATES: Readonly<Record<string, string>> = {
+  'TN-11': 'Tunis',
+  'TN-12': 'Ariana',
+  'TN-13': 'Ben Arous',
+  'TN-14': 'La Manouba',
+  'TN-21': 'Nabeul',
+  'TN-22': 'Zaghouan',
+  'TN-23': 'Bizerte',
+  'TN-31': 'Béja',
+  'TN-32': 'Jendouba',
+  'TN-33': 'Le Kef',
+  'TN-34': 'Siliana',
+  'TN-41': 'Kairouan',
+  'TN-42': 'Kasserine',
+  'TN-43': 'Sidi Bouzid',
+  'TN-51': 'Sousse',
+  'TN-52': 'Monastir',
+  'TN-53': 'Mahdia',
+  'TN-61': 'Sfax',
+  'TN-71': 'Gafsa',
+  'TN-72': 'Tozeur',
+  'TN-73': 'Kébili',
+  'TN-81': 'Gabès',
+  'TN-82': 'Médenine',
+  'TN-83': 'Tataouine',
+};
+
 const stripAccents = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 /** Same key for spellings people mix up: accents, hyphens, hamza, taa marbuta, vowels. */

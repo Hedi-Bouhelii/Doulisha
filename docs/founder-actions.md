@@ -35,6 +35,20 @@ having e.places_taken <> coalesce(sum(b.places) filter (where b.status in ('held
 | 9   | Create contact@ and support@ addresses, then set `NEXT_PUBLIC_SUPPORT_EMAIL`                                                                  | Replaces the personal address in the legal pages (F-08) |
 | 10  | Have a lawyer review the Terms, the Privacy page and the organizer agreement (law 2004-63, INPDP declaration, travel-agency licence question) | F-09                                                    |
 | 11  | Have a native speaker read the Arabic texts                                                                                                   | Launch quality                                          |
+| 11b | Turn on the weekly places import (steps below), after merging into `main`                                                                     | Places in the wizard and the Planner (PLC-01), ready    |
+
+### Turn on the places import
+
+1. In the Neon SQL editor, on the `production` branch and the `Doulisha` database, create a role that can only touch the catalog (choose your own password):
+
+   ```sql
+   create role places_import login password 'CHOOSE_A_LONG_PASSWORD';
+   grant usage on schema public to places_import;
+   grant select, insert, update on places, place_imports to places_import;
+   ```
+
+2. On GitHub, Settings → Secrets and variables → Actions: add the secret `PLACES_DATABASE_URL` (the production connection string with this role and password) and the variable `PLACES_IMPORT` with the value `on`.
+3. Actions → Refresh the places catalog → Run workflow, once. It then runs every Monday.
 
 ## For WhatsApp alerts
 

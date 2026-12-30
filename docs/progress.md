@@ -24,7 +24,7 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | P1-16 | F-10: feedback button (ORG-03)                                              | done   |
 | P1-17 | F-12: city names in Arabic                                                  | done   |
 | P1-18 | EVT-08: Planner metadata                                                    | done   |
-| P1-19 | PLC-01, PLC-03: places import, coverage report, attribution                 | todo   |
+| P1-19 | PLC-01, PLC-03: places import, coverage report, attribution                 | done   |
 | P1-20 | EVT-02: pick a catalog place, which gives the event coordinates             | todo   |
 | P1-21 | STU-01: poster and story templates, editable text                           | todo   |
 | P1-22 | STU-02: captions in three languages                                         | todo   |
@@ -149,3 +149,12 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - New dependency link: `@doulisha/validators` uses `@doulisha/templates`, where the lists live.
 - Migration `0012_planner_metadata.sql`, additive; it fills the new columns of existing events. To undo: `alter table events drop column activity, drop column level, drop column moods;`.
 - Tests: `planner.test.ts`, `publish.test.ts`, `wizard-form.test.ts`, `messages.int.test.ts` (publishing).
+
+### P1-19 Places catalog (PLC-01, PLC-03, done 2026-12-30)
+
+- Plan: import script in `packages/db/src/places`, one Overpass request per governorate, saved in one transaction; weekly GitHub Action; coverage report (ADR 0029).
+- First import: 4,186 places in 24 governorates (`docs/places-coverage.md`). Strong: heritage, hotels, beaches. Weak: waterfalls, picnic sites, outdoor gyms, and no hiking route at all; the Planner needs organizers' trips there.
+- The attribution shows with the first screen that uses the catalog (P1-20).
+- Waiting for the founder: action 11b, to run it on production.
+- Migration `0013_places.sql`, additive. To undo: `drop table place_imports, places; drop type place_status, place_category, osm_type;`.
+- Tests: `osm.test.ts`, `places.int.test.ts` (rolled back), and two real imports, the second one with a restricted database role.

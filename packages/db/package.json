@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./schema": "./src/schema/index.ts",
-    "./load-env": "./src/load-env.ts"
+    "./load-env": "./src/load-env.ts",
+    "./places": "./src/places/save.ts"
   },
   "scripts": {
     "lint": "eslint .",
@@ -19,7 +20,8 @@
     "db:studio": "drizzle-kit studio",
     "db:check": "drizzle-kit check",
     "db:sync-templates": "tsx src/sync-templates.ts",
-    "db:deploy": "tsx src/deploy.ts"
+    "db:deploy": "tsx src/deploy.ts",
+    "places:import": "tsx src/places/import.ts"
   },
   "dependencies": {
     "@doulisha/templates": "workspace:*",

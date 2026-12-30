@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: places catalog from OpenStreetMap (PLC-01, ADR 0029, 2026-12-30)
+
+- `pnpm places:import` copies about 4,200 Tunisian places into the database, and a weekly GitHub Action refreshes them once it is turned on. Migration `0013_places.sql`, additive. Coverage in `docs/places-coverage.md`.
+
 ### Added: activity, level and mood on events (EVT-08, 2026-12-30)
 
 - The wizard asks for the activity (required for public events), the level and the mood, so the Planner can recommend the trip. Migration `0012_planner_metadata.sql`, additive.

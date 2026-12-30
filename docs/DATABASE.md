@@ -58,6 +58,7 @@ pnpm --filter @doulisha/db exec drizzle-kit check   # CI: migrations consistent 
 - `0010_organizer_agreements.sql` (F-09), additive only: table `organizer_agreements`.
 - `0011_feedback.sql` (F-10), additive only: enums `feedback_kind`, `feedback_status`, table `feedback`.
 - `0012_planner_metadata.sql` (EVT-08), additive: `events.activity`, `level`, `moods`. Existing events get the activity and level their template and difficulty already say.
+- `0013_places.sql` (PLC-01, ADR 0029), additive: tables `places` and `place_imports`, enums `osm_type`, `place_category`, `place_status`.
 - Never run `drizzle-kit push` against production.
 - **Production migrates itself** (ADR 0020): the web build starts with `pnpm --filter @doulisha/db db:deploy`, which, on a Vercel production deployment only, applies the migrations and adds missing categories and templates (`ensureReferenceData`, also used by the seed). Keep migrations backward compatible: the new schema is live a few minutes before the new code.
 
@@ -161,6 +162,15 @@ erDiagram
 | `booking_questions`                 | TKT-03 questions asked at booking.                                                                                                                                         |
 | `invitations`, `rsvps`              | INV-02/03. Contacts are stored only as a salted hash; every RSVP has a user (guests get an anonymous one).                                                                 |
 | `checklists`                        | LOG-03 (UI in V1).                                                                                                                                                         |
+
+### Places
+
+| Table           | Purpose                                                                                                                                                      |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `places`        | PLC-01: Tunisian places from OpenStreetMap (ODbL), by OpenStreetMap type and id. `status` is ours; `missing_since` marks places OpenStreetMap no longer has. |
+| `place_imports` | One row per import: found, added, updated, missing, complete.                                                                                                |
+
+`pnpm places:import` fills them (about two minutes); `--report docs/places-coverage.md` also writes the coverage (run `pnpm format` after). The seed empties the catalog: import again after it.
 
 ### Commerce
 
