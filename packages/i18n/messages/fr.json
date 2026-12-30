@@ -821,7 +821,26 @@
     "coverPhoto": "Photo de couverture (facultatif)",
     "coverPhotoHint": "Donnez une image à votre invitation.",
     "coverFormats": "JPG, PNG, WebP ou HEIC · 10 Mo maximum",
-    "createHint": "Vous recevez ensuite un lien à partager sur WhatsApp."
+    "createHint": "Vous recevez ensuite un lien à partager sur WhatsApp.",
+    "plan": {
+      "title": "Le programme (facultatif)",
+      "hint": "Les étapes de votre sortie, dans l’ordre.",
+      "stopTitle": "Étape {number}",
+      "time": "Heure",
+      "moveUp": "Monter « {title} »",
+      "moveDown": "Descendre « {title} »",
+      "remove": "Retirer « {title} »",
+      "add": "Ajouter une étape",
+      "addText": "Ajouter",
+      "addHint": "Choisissez un lieu proposé, ou écrivez ce que vous voulez.",
+      "edit": "Modifier le programme",
+      "create": "Ajouter un programme",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "cancel": "Annuler",
+      "saved": "Programme enregistré",
+      "heading": "Le programme"
+    }
   },
   "Invite": {
     "invitedBy": "{name} vous invite",
@@ -1363,7 +1382,10 @@
       "ownHint": "Créez une sortie privée et invitez vos amis avec un lien.",
       "ownAction": "Créer ma sortie",
       "nothingTitle": "Rien à montrer pour l’instant",
-      "nothingHint": "Changez une réponse, ou créez votre propre sortie."
+      "nothingHint": "Changez une réponse, ou créez votre propre sortie.",
+      "makeMine": "En faire ma sortie",
+      "makeMineOf": "En faire ma sortie : {place}",
+      "join": "Rejoindre cette sortie"
     },
     "map": {
       "label": "Carte des résultats",

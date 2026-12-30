@@ -42,7 +42,7 @@ Design in [tech-spec/phase-2.md](tech-spec/phase-2.md).
 | P2-02 | REC-04, REC-05: search, ranking, reasons, widening, refinements                | done   |
 | P2-03 | REC-01: the flow at `/plan`, in the address bar, with location asked last (J8) | done   |
 | P2-04 | REC-04: results on a map with cards                                            | done   |
-| P2-05 | REC-06: join and "make it my trip", with the plan attached (J9, J10, INV-04)   | todo   |
+| P2-05 | REC-06: join and "make it my trip", with the plan attached (J9, J10, INV-04)   | done   |
 | P2-06 | REC-06: save, share and "plan something similar", preview image (J11)          | todo   |
 | P2-07 | REC-02: a typed sentence becomes answers, without AI                           | todo   |
 | P2-08 | AI-01: gateway, budget, log; used by REC-02 and the captions                   | todo   |
@@ -231,6 +231,13 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - An order is one booking, whatever its number of tickets; only confirmed ones count. "Booked on Doulisha" is the share participants made themselves, against bookings the organizer added.
 - Not measured yet: organizers ready to pay (ask them), and the Planner's figures (phase 2). Numbers are too small for charts; the table is enough.
 - Tests: `kpis.test.ts`, `admin.int.test.ts`, `admin.spec.ts`.
+
+### P2-05 Join, or make it my trip (REC-06, INV-04, J9, J10, done 2026-12-30)
+
+- Plan: joining is the existing booking; a private trip is the existing quick invitation, opened with places and a date in its address, so nothing is stored before the host decides.
+- The plan uses the existing programme table (`itinerary_steps`) with a link to the catalog. The place and time of the invitation are the meeting point. Suggested date: the answer given, else next Saturday at 9:00; evenings at 20:00.
+- `/host` pages now check the member themselves: a layout does not know the full address, so what the Planner had filled was lost at sign-in.
+- Tests: `private-plan.int.test.ts`, `plan-stops.test.ts`, J9 and J10 in `planner.spec.ts` (desktop, mobile). By a person: the WhatsApp message on a phone, and the two minutes.
 
 ### P2-04 Map of the results (REC-04, done 2026-12-30)
 

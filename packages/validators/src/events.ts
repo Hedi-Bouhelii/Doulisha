@@ -158,6 +158,14 @@ export const createBookingSchema = z.object({
 export type CreateBookingInput = z.infer<typeof createBookingSchema>;
 
 /** INV-01 quick private event. */
+/** INV-04: a stop of the plan, from the places catalog or written by the host. */
+export const planStopSchema = z.object({
+  title: z.string().trim().min(1).max(120),
+  placeId: z.uuid().nullish(),
+  startsAt: z.coerce.date().nullish(),
+});
+export const planStopsSchema = z.array(planStopSchema).max(10);
+
 export const quickPrivateEventSchema = z.object({
   templateKey: z.enum(['birthday', 'private_gathering']),
   title: z.string().trim().min(3).max(120),
@@ -167,6 +175,9 @@ export const quickPrivateEventSchema = z.object({
   description: z.string().trim().max(2000).nullish(),
   coverMediaId: z.uuid().nullish(),
   locationHiddenUntilBooking: z.boolean().default(false),
+  /** The place of the catalog where it happens, which gives the exact position. */
+  placeId: z.uuid().nullish(),
+  stops: planStopsSchema.default([]),
 });
 
 /** INV-03 RSVP. */

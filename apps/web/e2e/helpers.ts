@@ -191,7 +191,8 @@ export async function bookAsGuest(
   guest: Page,
   eventUrl: string,
   name: string,
-  method: 'd17' | 'cash',
+  /** Null keeps the one the page proposes. */
+  method: 'd17' | 'cash' | null,
   email?: string,
 ) {
   await guest.goto(`${eventUrl}/book`);
@@ -203,7 +204,7 @@ export async function bookAsGuest(
   await guest.locator('#phone-0').fill('55 123 456');
   if (email) await guest.locator('#email-0').fill(email);
   await guest.getByTestId('checkout-next-payment').click();
-  await guest.getByTestId(`pay-method-${method}`).click();
+  if (method) await guest.getByTestId(`pay-method-${method}`).click();
   await guest.getByTestId('confirm-booking').click();
   await guest.waitForURL(/\/fr\/tickets\/[^/?]+\?booked=1/);
   return /tickets\/([^?]+)/.exec(guest.url())![1]!;

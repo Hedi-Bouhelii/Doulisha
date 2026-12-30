@@ -4693,6 +4693,23 @@ declare const itinerarySteps: drizzle_orm_pg_core.PgTableWithColumns<{
         }, {}, {
             pgColumnBuilderBrand: "PgCustomColumnBuilderBrand";
         }>;
+        placeId: drizzle_orm_pg_core.PgColumn<{
+            name: "placeId";
+            tableName: "itinerary_steps";
+            dataType: "string";
+            columnType: "PgUUID";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
         sort: drizzle_orm_pg_core.PgColumn<{
             name: "sort";
             tableName: "itinerary_steps";
@@ -17394,6 +17411,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                     title: string;
                     description: string | null;
                     location: GeoPoint | null;
+                    placeId: string | null;
                     sort: number;
                 }[];
                 questions: {
@@ -18383,11 +18401,29 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 description?: string | null | undefined;
                 coverMediaId?: string | null | undefined;
                 locationHiddenUntilBooking?: boolean | undefined;
+                placeId?: string | null | undefined;
+                stops?: {
+                    title: string;
+                    placeId?: string | null | undefined;
+                    startsAt?: unknown;
+                }[] | undefined;
             };
             output: {
                 eventId: string;
                 token: string;
             };
+            meta: object;
+        }>;
+        setPlan: _trpc_server.TRPCMutationProcedure<{
+            input: {
+                eventId: string;
+                stops: {
+                    title: string;
+                    placeId?: string | null | undefined;
+                    startsAt?: unknown;
+                }[];
+            };
+            output: void;
             meta: object;
         }>;
         link: _trpc_server.TRPCQueryProcedure<{
@@ -18427,6 +18463,18 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 address: string | null;
                 addressHidden: boolean;
                 city: string | null;
+                point: {
+                    fromCatalog: boolean;
+                    lng: number;
+                    lat: number;
+                } | null;
+                plan: {
+                    id: string;
+                    title: string;
+                    startsAt: Date | null;
+                    placeId: string | null;
+                    point: GeoPoint | null;
+                }[];
                 status: "draft" | "published" | "full" | "closed" | "ongoing" | "completed" | "cancelled";
                 hostName: string;
                 isHost: boolean;
@@ -18897,6 +18945,19 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 category: "nature" | "camping" | "parks" | "sport" | "stays" | "culture" | "wellness";
                 kind: string;
                 governorate: string;
+            }[];
+            meta: object;
+        }>;
+        byIds: _trpc_server.TRPCQueryProcedure<{
+            input: {
+                ids: string[];
+            };
+            output: {
+                id: string;
+                name: string | null;
+                kind: string;
+                governorate: string;
+                point: GeoPoint;
             }[];
             meta: object;
         }>;

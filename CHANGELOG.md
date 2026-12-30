@@ -4,6 +4,13 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: from the Planner to a trip (REC-06, INV-04, 2026-12-30)
+
+- "Make it my trip" opens the private invitation already filled with the places, the date and the plan, also after signing in. The host edits the plan (places, words, times, order) before and after sending; guests see it with directions, or only once they are going when the address is hidden.
+- A booking that starts in the Planner is counted with the source `planner`, unless a shared link brought the visitor.
+- Migration `0018_plan_places.sql`, additive: a step can point to a place of the catalog.
+- Fixed: opening the invitation form signed out led to the list of events after signing in.
+
 ### Added: map of the Planner's results (REC-04, ADR 0031, 2026-12-30)
 
 - Numbered pins match the cards; tapping one shows its card. Names are in the reader's language. The map disappears when it cannot be drawn, and the cards say everything it does.

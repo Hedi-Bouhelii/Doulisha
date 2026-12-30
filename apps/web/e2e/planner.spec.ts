@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { bookAsGuest, enterCode, guestPage } from './helpers';
+
 const answered = (page: Page) => page.getByTestId('planner-answers').getByRole('link');
 
 /** J8, R1, R5: at most five taps to results, in Arabic and in French. */
@@ -115,4 +117,64 @@ test.describe('the map of the results (REC-04)', () => {
     await expect(page.getByTestId('planner-place').first()).toBeVisible();
     await expect(page.getByTestId('results-map')).toHaveCount(0);
   });
+});
+
+/** J9: from the Planner to a ticket of an organizer's trip. */
+test('a trip found in the Planner is booked, and counts for it (J9)', async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(120_000);
+  const name = `Planner ${Date.now().toString(36)}${testInfo.project.name[0]}`;
+  await page.goto('/fr/plan?do=nature&act=hiking&skip=when,level,area');
+  const trip = page.getByTestId('planner-trip').first();
+  await trip.getByRole('link').click();
+  await page.waitForURL(/\/fr\/events\/[^/]+$/);
+  expect(await page.evaluate(() => sessionStorage.getItem('doulisha.utm'))).toContain('planner');
+  await bookAsGuest(page, page.url(), name, null);
+  await expect(page.getByTestId('booked-banner')).toBeVisible();
+});
+
+/** J10, INV-04: from a place of the Planner to an invitation, through signing in. */
+test('a plan becomes a private trip with an invitation to share (J10)', async ({
+  page,
+  browser,
+}, testInfo) => {
+  test.setTimeout(180_000);
+  await page.goto('/fr/plan?do=culture&when=weekend&skip=activity,who&area=Zaghouan&km=3');
+  const place = page.getByTestId('planner-place').first();
+  await place.getByTestId('make-mine').click();
+
+  // Signing in comes back to the form, still filled.
+  await page.waitForURL(/\/sign-in\?next=/);
+  await page.getByTestId('use-code').click();
+  await page.locator('#phone').fill('22000001');
+  const since = Date.now() - 1000;
+  await page.getByTestId('send-code').click();
+  await enterCode(page, 'sms', '+21622000001', since);
+  await page.waitForURL(/\/fr\/host\/new\?places=/);
+  const title = await page.getByTestId('host-title').inputValue();
+  expect(title.length).toBeGreaterThan(2);
+  await expect(page.locator('#host-where')).toHaveValue(title);
+  await expect(page.getByTestId('plan-stop')).toHaveCount(1);
+  await page.locator('#plan-add').fill('Café du village');
+  await page.getByTestId('plan-add-text').click();
+  await expect(page.getByTestId('plan-stop')).toHaveCount(2);
+  await page.getByTestId('host-create').click();
+  await expect(page.getByTestId('invite-ready')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('href', /wa\.me/);
+  const inviteUrl = (await page.getByTestId('invite-url').innerText()).trim();
+
+  // The host changes the plan on the invitation itself.
+  await page.goto(inviteUrl);
+  await page.getByTestId('plan-edit').click();
+  await page.locator('input[type="time"]').last().fill('11:30');
+  await page.getByTestId('plan-save').click();
+  await expect(page.getByTestId('invite-plan')).toContainText('11:30');
+
+  const { guest, context } = await guestPage(browser, testInfo);
+  await guest.goto(inviteUrl);
+  await expect(guest.getByTestId('invite-plan')).toContainText('Café du village');
+  await expect(guest.getByTestId('invite-plan')).toContainText(title);
+  await expect(guest.getByTestId('plan-edit')).toHaveCount(0);
+  await context.close();
 });

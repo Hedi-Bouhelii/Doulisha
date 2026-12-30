@@ -1,7 +1,7 @@
 import type { Executor } from '@doulisha/db';
 import { schema } from '@doulisha/db';
 import { cityName, GOVERNORATES, type Locale } from '@doulisha/i18n';
-import { and, eq, isNotNull, isNull, ne, type SQL, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull, ne, type SQL, sql } from 'drizzle-orm';
 
 import { AppError } from '../errors';
 import { escapeLike } from './events';
@@ -61,6 +61,26 @@ export async function searchPlaces(db: Executor, locale: Locale, query: string) 
     kind: row.kind,
     governorate: cityName(GOVERNORATES[row.governorate] ?? row.governorate, locale),
   }));
+}
+
+/** Places by id, in the order asked; those no longer proposed are left out. */
+export async function placesByIds(db: Executor, locale: Locale, ids: string[]) {
+  if (ids.length === 0) return [];
+  const rows = await db
+    .select()
+    .from(schema.places)
+    .where(and(inArray(schema.places.id, ids), proposablePlace()));
+  return ids.flatMap((id) => {
+    const row = rows.find((place) => place.id === id);
+    if (!row) return [];
+    return {
+      id: row.id,
+      name: placeName(row, locale),
+      kind: row.kind,
+      governorate: cityName(GOVERNORATES[row.governorate] ?? row.governorate, locale),
+      point: row.location,
+    };
+  });
 }
 
 /** Where a catalog place is, for the event that picks it. */
