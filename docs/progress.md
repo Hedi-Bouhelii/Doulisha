@@ -41,7 +41,7 @@ Design in [tech-spec/phase-2.md](tech-spec/phase-2.md).
 | P2-01 | REC-03: answers schema, question bank, choice of the next question             | done   |
 | P2-02 | REC-04, REC-05: search, ranking, reasons, widening, refinements                | done   |
 | P2-03 | REC-01: the flow at `/plan`, in the address bar, with location asked last (J8) | done   |
-| P2-04 | REC-04: results on a map with cards                                            | todo   |
+| P2-04 | REC-04: results on a map with cards                                            | done   |
 | P2-05 | REC-06: join and "make it my trip", with the plan attached (J9, J10, INV-04)   | todo   |
 | P2-06 | REC-06: save, share and "plan something similar", preview image (J11)          | todo   |
 | P2-07 | REC-02: a typed sentence becomes answers, without AI                           | todo   |
@@ -231,6 +231,13 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - An order is one booking, whatever its number of tickets; only confirmed ones count. "Booked on Doulisha" is the share participants made themselves, against bookings the organizer added.
 - Not measured yet: organizers ready to pay (ask them), and the Planner's figures (phase 2). Numbers are too small for charts; the table is enough.
 - Tests: `kpis.test.ts`, `admin.int.test.ts`, `admin.spec.ts`.
+
+### P2-04 Map of the results (REC-04, done 2026-12-30)
+
+- Plan: one component that receives numbered points; the library loaded only when a map is drawn; the cards complete without it.
+- New dependency `maplibre-gl`: the repository had no map library (ADR 0031). Trips of one town share a pin. Trips outside what was asked are drawn without zooming the map out.
+- Checked by eye with the real map in Arabic at 390 px and in French at 1280 px.
+- Tests: `planner.spec.ts` with a blank style, so they do not depend on OpenFreeMap: a pin leads to its card; without the map the cards stay.
 
 ### P2-03 The flow at `/plan` (REC-01, J8, done 2026-12-30)
 

@@ -4,6 +4,11 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: map of the Planner's results (REC-04, ADR 0031, 2026-12-30)
+
+- Numbered pins match the cards; tapping one shows its card. Names are in the reader's language. The map disappears when it cannot be drawn, and the cards say everything it does.
+- New dependency `maplibre-gl`, new optional variable `NEXT_PUBLIC_MAP_STYLE_URL`. The privacy page names OpenFreeMap.
+
 ### Added: the Planner at `/plan` (REC-01, 2026-12-30)
 
 - Pick what you feel like, answer up to four tappable questions, the place last, and get trips to join, places to go and a ready plan, each with its reasons. Every question can be skipped and every answer changed without losing the others.

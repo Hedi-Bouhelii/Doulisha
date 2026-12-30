@@ -1364,6 +1364,15 @@
       "ownAction": "Create my trip",
       "nothingTitle": "Nothing to show for now",
       "nothingHint": "Change an answer, or create your own trip."
+    },
+    "map": {
+      "label": "Map of the results",
+      "credits": "Map sources",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "scrollHint": "Use Ctrl + scroll to zoom",
+      "scrollHintMac": "Use ⌘ + scroll to zoom",
+      "touchHint": "Use two fingers to move the map"
     }
   },
   "Places": {

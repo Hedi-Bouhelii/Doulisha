@@ -91,3 +91,28 @@ test('without a position, a town does it', async ({ page }) => {
   await expect(page.getByTestId('planner-place').first()).toBeVisible();
   await expect(page.getByRole('link', { name: 'Créer ma sortie' })).toBeVisible();
 });
+
+test.describe('the map of the results (REC-04)', () => {
+  const results = '/fr/plan?do=nature&act=hiking&when=weekend&level=easy&area=Tunis';
+
+  test('a pin leads to its card', async ({ page }) => {
+    await page.route('https://tiles.openfreemap.org/**', (route) =>
+      route.fulfill({ json: { version: 8, sources: {}, layers: [] } }),
+    );
+    await page.goto(results);
+    const pin = page.getByTestId('map-pin').first();
+    await expect(pin).toBeVisible();
+    const name = (await pin.getAttribute('aria-label'))!.split(' · ')[0]!;
+    // Pins may overlap: the keyboard reaches each of them.
+    await pin.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('li:focus')).toContainText(name);
+  });
+
+  test('without the map, the cards say everything', async ({ page }) => {
+    await page.route('https://tiles.openfreemap.org/**', (route) => route.abort());
+    await page.goto(results);
+    await expect(page.getByTestId('planner-place').first()).toBeVisible();
+    await expect(page.getByTestId('results-map')).toHaveCount(0);
+  });
+});
