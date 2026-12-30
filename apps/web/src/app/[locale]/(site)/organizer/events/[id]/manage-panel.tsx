@@ -43,6 +43,8 @@ import { cn } from '@/lib/utils';
 import { useTRPC } from '@/trpc/client';
 import type { RouterOutputs } from '@/trpc/types';
 
+import { MessageAttendees } from './message-attendees';
+
 type Attendee = RouterOutputs['organizer']['attendees'][number];
 type Inbox = RouterOutputs['organizer']['payments'];
 type Method = 'cash' | 'bank_transfer' | 'd17';
@@ -137,6 +139,9 @@ export function ManagePanel({
           </div>
           {!locked && tickets.length > 0 ? (
             <AddAttendee eventId={eventId} tickets={tickets} />
+          ) : null}
+          {!locked && booked.some((a) => ['held', 'confirmed'].includes(a.bookingStatus)) ? (
+            <MessageAttendees eventId={eventId} />
           ) : null}
         </div>
         {booked.length === 0 ? (

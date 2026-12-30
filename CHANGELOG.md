@@ -4,6 +4,16 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: message to all attendees and WhatsApp group (COM-02, 2026-12-30)
+
+- "Message participants" on the event page writes to everyone who has a place. People Doulisha cannot reach are listed with a WhatsApp button, also after a change or a cancellation.
+- Events have an optional WhatsApp group link, shown on confirmed tickets only.
+- Migration `0009_broadcasts.sql`, additive: table `broadcasts`, column `events.whatsapp_group_url`.
+
+### Fixed: messages about people added by hand (2026-12-30)
+
+- They went to the organizer instead of the person.
+
 ### Changed: sign-in offers only what works (J1, 2026-12-30)
 
 - Phone and e-mail codes appear only when the site can deliver them. Before, the live site promised a code that never came.

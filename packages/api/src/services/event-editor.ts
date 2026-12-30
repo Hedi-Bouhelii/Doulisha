@@ -427,6 +427,9 @@ export async function duplicateEvent(
     publishedAt: _p,
     cancelledAt: _x,
     placesTaken: _t,
+    // These belong to the first event's participants.
+    announced: _a,
+    whatsappGroupUrl: _w,
     ...copy
   } = event;
   const [draft] = await db

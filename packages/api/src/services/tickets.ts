@@ -181,6 +181,8 @@ export async function getMyOrder(
           cancelledByOrganizer: false,
         })
       : 0,
+    /** COM-02: the participants' group, once the place is confirmed. */
+    whatsappGroupUrl: rawStatus === 'confirmed' ? event.whatsappGroupUrl : null,
     event: {
       id: event.id,
       slug: event.slug,

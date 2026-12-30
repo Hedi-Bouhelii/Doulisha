@@ -82,7 +82,7 @@ export async function sendBuyerNotice(notice: BuyerNotice, appUrl: string) {
 
   const sending: Promise<void>[] = [];
   if (notice.to.phone && delivers.sms) {
-    sending.push(sms.send({ to: notice.to.phone, body: `${text} ${url}` }));
+    sending.push(sms.send({ to: notice.to.phone, body: notice.hasPage ? `${text} ${url}` : text }));
   }
   if (notice.to.email && delivers.email) {
     sending.push(sendEmail(notice.to.email));
@@ -106,14 +106,14 @@ export async function sendBuyerNotice(notice: BuyerNotice, appUrl: string) {
     await email.send({
       to,
       subject,
-      text: `${text}\n\n${images.map((i) => i.caption).join('\n')}\n\n${t('open')}: ${url}`,
+      text: `${text}\n\n${images.map((i) => i.caption).join('\n')}${notice.hasPage ? `\n\n${t('open')}: ${url}` : ''}`,
       html: renderEmailHtml({
         locale,
         dir: getDirection(locale),
         title: subject,
         text,
         images,
-        button: { label: t('open'), url },
+        ...(notice.hasPage ? { button: { label: t('open'), url } } : {}),
       }),
       images: images.map(({ id, png }) => ({ id, png })),
     });

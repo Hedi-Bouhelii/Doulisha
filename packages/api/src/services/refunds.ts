@@ -8,7 +8,7 @@ import { refundAmount } from '../domain/refund-policy';
 import type { ServiceDeps } from '../deps';
 import { AppError } from '../errors';
 import type { Actor } from '../permissions';
-import { inBackground, notifyBuyer } from './notices';
+import { reachBuyers } from './notices';
 import { getOwnOrder, organizerKey } from './payments';
 import { lockEventStock, movePlaces, offerFreedPlaces, orderBookings } from './stock';
 
@@ -259,13 +259,13 @@ export async function cancelEvent(
   });
   const refundIds = cancelled.flatMap((c) => (c.refundId ? [c.refundId] : []));
   for (const id of refundIds) await decideRefund(deps, organizerId, id, true, now);
-  await inBackground(deps, async () => {
-    for (const { orderId, refundMillimes } of cancelled) {
-      await notifyBuyer(db, deps, orderId, {
-        kind: 'event_cancelled',
-        amountMillimes: refundMillimes,
-      });
-    }
-  });
-  return { refunds: refundIds.length };
+  const { unreached } = await reachBuyers(
+    db,
+    deps,
+    cancelled.map(({ orderId, refundMillimes }) => ({
+      orderId,
+      notice: { kind: 'event_cancelled', amountMillimes: refundMillimes },
+    })),
+  );
+  return { refunds: refundIds.length, unreached };
 }

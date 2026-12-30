@@ -14,8 +14,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { BuyerNotice, ServiceDeps } from '../deps';
 import type { Actor } from '../permissions';
 import { createBooking } from '../services/booking';
+import { BROADCASTS_PER_DAY, listBroadcasts, sendBroadcast } from '../services/broadcasts';
 import { announceChange } from '../services/changes';
-import { updateEvent } from '../services/event-editor';
+import { duplicateEvent, updateEvent } from '../services/event-editor';
+import { addManualAttendee } from '../services/organizer-tools';
+import { getMyOrder } from '../services/tickets';
 import { runDailyJob, tomorrowInTunis } from '../services/jobs';
 import { cancelEvent } from '../services/refunds';
 
@@ -200,8 +203,8 @@ describe('a new date or place', () => {
     await updateEvent(db, deps, organizer, event.id, { venueName: 'Gare' });
     await updateEvent(db, deps, organizer, event.id, { venueName: 'Gare du Sud' });
     expect(sent).toEqual([]);
-    expect(await announceChange(db, deps, organizer, event.id)).toEqual({ told: 1, unreached: 0 });
-    expect(await announceChange(db, deps, organizer, event.id)).toEqual({ told: 0, unreached: 0 });
+    expect(await announceChange(db, deps, organizer, event.id)).toEqual({ told: 1, unreached: [] });
+    expect(await announceChange(db, deps, organizer, event.id)).toEqual({ told: 0, unreached: [] });
     expect(kinds(event.title)).toEqual(['event_changed']);
     expect(sent[0]!.place).toBe('Gare du Sud, Zaghouan');
   });
@@ -212,7 +215,7 @@ describe('a new date or place', () => {
     await updateEvent(db, deps, organizer, event.id, { venueName: 'Gare' });
     sent = [];
     const none = { ...deps, notify: undefined };
-    expect(await announceChange(db, none, organizer, event.id)).toEqual({ told: 0, unreached: 0 });
+    expect(await announceChange(db, none, organizer, event.id)).toEqual({ told: 0, unreached: [] });
     const emailOnly = { ...deps, channels: { sms: false, email: true } };
     // The buyer's account has a placeholder address only.
     await db
@@ -221,7 +224,7 @@ describe('a new date or place', () => {
       .where(eq(schema.users.id, buyer.userId));
     expect(await announceChange(db, emailOnly, organizer, event.id)).toEqual({
       told: 0,
-      unreached: 1,
+      unreached: [{ name: 'Buyer', phone: '+21655123456' }],
     });
     expect(sent).toEqual([]);
   });
@@ -242,6 +245,72 @@ describe('a new date or place', () => {
     await runDailyJob(db, deps);
     expect(kinds(event.title)).toEqual(['event_changed']);
   });
+});
+
+describe('a message to all attendees (COM-02)', () => {
+  const message = 'Prenez une veste, il fera froid.';
+
+  it('reaches each person once, not the waiting list, and is kept', async () => {
+    const event = await createEvent(0, { capacity: 2 });
+    await book(event);
+    await book(event);
+    await book(event);
+    sent = [];
+    expect(await sendBroadcast(db, deps, organizer, { eventId: event.id, message })).toEqual({
+      told: 1,
+      unreached: [],
+    });
+    expect(sent).toMatchObject([{ kind: 'broadcast', note: message }]);
+    expect(await listBroadcasts(db, organizer, event.id)).toMatchObject([
+      { message, told: 1, unreached: 0 },
+    ]);
+  });
+
+  it('goes to the person the organizer added, never to the organizer', async () => {
+    const event = await createEvent(0, { capacity: 5 });
+    const add = (fullName: string, phone: string | null) =>
+      addManualAttendee(db, deps, organizer, {
+        eventId: event.id,
+        ticketTypeId: event.ticketId,
+        quantity: 1,
+        fullName,
+        phone,
+        paid: false,
+        method: 'cash',
+      });
+    await add('Par téléphone', '+21655999888');
+    await add('Sans contact', null);
+    expect(await sendBroadcast(db, deps, organizer, { eventId: event.id, message })).toEqual({
+      told: 1,
+      unreached: [{ name: 'Sans contact', phone: null }],
+    });
+    expect(sent).toMatchObject([
+      { to: { phone: '+21655999888', email: null }, hasPage: false, tickets: [{}] },
+    ]);
+  });
+
+  it('is refused to others, and after a few messages the same day', async () => {
+    const event = await createEvent(0);
+    const send = (actor: Actor) => sendBroadcast(db, deps, actor, { eventId: event.id, message });
+    await expect(send(buyer)).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(listBroadcasts(db, buyer, event.id)).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    for (let i = 0; i < BROADCASTS_PER_DAY; i++) await send(organizer);
+    await expect(send(organizer)).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' });
+  });
+});
+
+it('shows the WhatsApp group to confirmed buyers only, and never copies it', async () => {
+  const whatsappGroupUrl = 'https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv';
+  const paid = await createEvent(45_000, { whatsappGroupUrl });
+  const free = await createEvent(0, { whatsappGroupUrl });
+  const group = async (reference: string) =>
+    (await getMyOrder(db, buyer, reference)).whatsappGroupUrl;
+  expect(await group((await book(paid)).reference)).toBeNull();
+  expect(await group((await book(free)).reference)).toBe(whatsappGroupUrl);
+  const { id } = await duplicateEvent(db, organizer, free.id);
+  eventIds.push(id);
+  const [copy] = await db.select().from(schema.events).where(eq(schema.events.id, id));
+  expect(copy!.whatsappGroupUrl).toBeNull();
 });
 
 it('tells every buyer that the event is cancelled', async () => {

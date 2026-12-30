@@ -14,7 +14,7 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | P1-06 | F-05: real e-mail provider, all booking messages, scheduled jobs            | done   |
 | P1-07 | F-06: share previews for events, invitations and organizers                 | done   |
 | P1-08 | J1: hide sign-in methods that cannot deliver a code                         | done   |
-| P1-09 | J4: message to all attendees, WhatsApp group link (COM-02)                  | todo   |
+| P1-09 | J4: message to all attendees, WhatsApp group link (COM-02)                  | done   |
 | P1-10 | J5: QR scanning on iPhone, check-in by name                                 | todo   |
 | P1-11 | J6: tell people about waitlist offers                                       | todo   |
 | P1-12 | J2, J3, J7: remaining journey fixes, Arabic run                             | todo   |
@@ -66,7 +66,7 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - Plan: a Resend sender without a new dependency, one notice per booking step, one daily job (the free Vercel plan allows no more), and a "Tell participants" button for changes, because the editor saves while typing.
 - Tests: `messages.int.test.ts` (each message once, retry after a failure, hidden address, unreachable guests), `email.test.ts`, `announce.test.ts`, `jobs.test.ts`, and the browser journey `messages.spec.ts`.
 - Not tested against Resend itself: it needs the founder's account (founder action 3).
-- Waitlist offers are not announced yet (P1-11). Until SMS works, guests who gave only a phone number hear nothing about a cancellation either: the cancel screen should list them, as the change notice counts them (P1-09).
+- Waitlist offers are not announced yet (P1-11). Until SMS works, guests who gave only a phone number hear nothing about a cancellation either: fixed in P1-09.
 
 ### P1-07 Share previews (F-06, done 2026-12-30)
 
@@ -80,3 +80,11 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - Plan: the server says which channels deliver codes; the forms offer only those. A password still works with a phone number or an e-mail.
 - Today on the live site that leaves Google and Facebook. E-mail codes appear by themselves once Resend is set (founder action 3).
 - Checked on a production build without providers.
+
+### P1-09 Message to attendees and WhatsApp group (J4, COM-02, done 2026-12-30)
+
+- Plan: one message to everyone who has a place, the last ones kept, five a day at most; a group link in the event form, shown on confirmed tickets only.
+- While SMS does not work, most guests cannot be reached by us: after a message, a change or a cancellation, the organizer gets the list of those people with a WhatsApp button for each, the message already written.
+- Found on the way: messages about a person the organizer added went to the organizer, whose account holds that booking. They now go to the contact typed for the person, or to nobody.
+- Migration `0009_broadcasts.sql`, additive. To undo: `drop table broadcasts; alter table events drop column whatsapp_group_url;`.
+- Tests: `messages.int.test.ts`, `events.test.ts` (accepted links), `messages.spec.ts`.

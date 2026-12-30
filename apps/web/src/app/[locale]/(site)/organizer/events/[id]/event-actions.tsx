@@ -25,6 +25,8 @@ import { Link, useRouter } from '@/i18n/navigation';
 import { useErrorMessage } from '@/lib/errors';
 import { useTRPC } from '@/trpc/client';
 
+import { ContactYourself } from './contact-yourself';
+
 /**
  * The event's secondary actions in one "more" menu: the attendee list as
  * Excel or PDF, a copy as a new draft, and cancelling with full refunds.
@@ -132,6 +134,11 @@ export function EventActions({
         </DialogContent>
       </Dialog>
 
+      {cancel.data?.unreached.length ? (
+        <div className="basis-full rounded-2xl bg-warning-soft p-4 text-warning">
+          <ContactYourself people={cancel.data.unreached} />
+        </div>
+      ) : null}
       {message ? (
         <p role="status" className="basis-full rounded-2xl bg-muted/70 px-4 py-2.5 text-sm">
           {message}
