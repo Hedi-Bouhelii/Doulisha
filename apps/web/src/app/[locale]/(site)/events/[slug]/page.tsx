@@ -36,6 +36,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Link } from '@/i18n/navigation';
 import { externalImageUrl } from '@/lib/media';
+import { sharePreview, shareText } from '@/lib/share-metadata';
 import { absoluteUrl, jsonLdScript } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { getSession } from '@/server/auth';
@@ -60,22 +61,27 @@ export async function generateMetadata({
   const locale = await resolveLocale(params);
   const { slug } = await params;
   const event = await loadEvent(slug);
-  const description = event.description?.slice(0, 160);
+  const description = shareText(
+    formatEventDateTime(event.startsAt, locale),
+    event.city,
+    event.description,
+  );
+  const path = `/${locale}/events/${slug}`;
   return {
     title: event.title,
     description,
     alternates: {
-      canonical: `/${locale}/events/${slug}`,
+      canonical: path,
       languages: Object.fromEntries(locales.map((l) => [l, `/${l}/events/${slug}`])),
     },
-    openGraph: {
-      type: 'website',
+    ...sharePreview({
+      locale,
       title: event.title,
       description,
-      locale,
-      images: [{ url: `${shareImage(slug, locale)}&format=og`, width: 1200, height: 630 }],
-    },
-    twitter: { card: 'summary_large_image' },
+      url: path,
+      image: `${shareImage(slug, locale)}&format=og`,
+      alt: event.title,
+    }),
     // Unlisted events are reachable by link only (EVT-06): keep them out of search.
     robots: event.visibility === 'unlisted' ? { index: false, follow: false } : undefined,
   };

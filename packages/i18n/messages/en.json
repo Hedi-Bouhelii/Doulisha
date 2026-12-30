@@ -310,11 +310,15 @@
     "download": "Download",
     "message": "{title} · {date} on Doulisha",
     "cardInvited": "You are invited",
-    "cardBook": "Book on doulisha.tn",
+    "cardBook": "Book on {site}",
     "cardFree": "Free",
     "imagesShareHint": "Tap “Share”, then choose Instagram, TikTok or WhatsApp. Add the event link with a “Link” sticker.",
     "imagesDownloadHint": "Download the image and post it from your phone. The event link is copied at the same time.",
-    "shareImage": "Share"
+    "shareImage": "Share",
+    "siteTitle": "What to do in Tunisia?",
+    "siteLine": "Hikes, trips and events near you",
+    "organizerLine": "Their next events on Doulisha",
+    "inviteLine": "Open the link to see the details and answer."
   },
   "Checkout": {
     "title": "Book: {title}",

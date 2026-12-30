@@ -310,11 +310,15 @@
     "download": "Télécharger",
     "message": "{title} · {date} sur Doulisha",
     "cardInvited": "Vous êtes invité",
-    "cardBook": "Réservez sur doulisha.tn",
+    "cardBook": "Réservez sur {site}",
     "cardFree": "Gratuit",
     "imagesShareHint": "Touchez « Partager » puis choisissez Instagram, TikTok ou WhatsApp. Ajoutez le lien de l’événement avec un sticker « Lien ».",
     "imagesDownloadHint": "Téléchargez l’image et publiez-la depuis votre téléphone. Le lien de l’événement est copié en même temps.",
-    "shareImage": "Partager"
+    "shareImage": "Partager",
+    "siteTitle": "Que faire en Tunisie ?",
+    "siteLine": "Randonnées, sorties et événements près de chez vous",
+    "organizerLine": "Ses prochains événements sur Doulisha",
+    "inviteLine": "Ouvrez le lien pour voir les détails et répondre."
   },
   "Checkout": {
     "title": "Réserver : {title}",

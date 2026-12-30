@@ -12,6 +12,7 @@ import { FriendsGoing, initials } from '@/components/doulisha/friends-going';
 import { Badge } from '@/components/ui/badge';
 import { MediaImage } from '@/components/doulisha/media-image';
 import { resolveLocale } from '@/i18n/locale';
+import { sharePreview } from '@/lib/share-metadata';
 import { Link } from '@/i18n/navigation';
 import { getSession } from '@/server/auth';
 import { api } from '@/trpc/server';
@@ -36,9 +37,22 @@ const loadInvitation = cache(async (token: string) => {
 export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/invite/[token]'>): Promise<Metadata> {
+  const locale = await resolveLocale(params);
   const { token } = await params;
   const invitation = await loadInvitation(token);
-  return { title: invitation.title, robots: { index: false, follow: false } };
+  const t = await getTranslations({ locale, namespace: 'Share' });
+  return {
+    title: invitation.title,
+    description: t('inviteLine'),
+    robots: { index: false, follow: false },
+    ...sharePreview({
+      locale,
+      title: invitation.title,
+      description: t('inviteLine'),
+      image: `/api/og/page?for=invitation&locale=${locale}`,
+      alt: t('cardInvited'),
+    }),
+  };
 }
 
 /** INV-02/03: the invitation page, where guests answer without an account. */

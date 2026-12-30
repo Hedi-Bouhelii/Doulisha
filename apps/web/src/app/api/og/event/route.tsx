@@ -10,9 +10,9 @@ import { categoryAccents, palette } from '@doulisha/ui-tokens';
 import { TRPCError } from '@trpc/server';
 import { getTranslations } from 'next-intl/server';
 import { ImageResponse } from 'next/og';
-import sharp from 'sharp';
 
-import { ARABIC, coverDataUrl, imageDataUrl, Line, loadFonts } from '@/server/og-kit';
+import { siteUrl } from '@/lib/site';
+import { ARABIC, coverDataUrl, imageDataUrl, jpegResponse, Line, loadFonts } from '@/server/og-kit';
 import { apiForLocale } from '@/trpc/server';
 
 /** SHR-02 formats: link preview, square post, story, invitation card. */
@@ -203,29 +203,20 @@ export async function GET(request: Request) {
               }}
             />
           ) : null}
-          <Line text={t('cardBook')} style={{ fontSize: 28 * scale, opacity: 0.9 }} />
+          <Line
+            text={t('cardBook', { site: new URL(siteUrl).host })}
+            style={{ fontSize: 28 * scale, opacity: 0.9 }}
+          />
         </div>
       </div>
     </div>,
     { ...size, fonts: await loadFonts() },
   );
-  // Render fully before answering, so a rendering error becomes a clean 500
-  // instead of a stream that breaks halfway.
-  try {
-    // JPEG keeps photo cards small enough for WhatsApp and Facebook previews.
-    const png = Buffer.from(await image.arrayBuffer());
-    const jpeg = await sharp(png).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
-    const headers: Record<string, string> = {
-      'content-type': 'image/jpeg',
-      'cache-control': 'public, max-age=300, s-maxage=3600',
-    };
-    if (url.searchParams.has('download')) {
-      headers['content-disposition'] =
-        `attachment; filename="doulisha-${event.slug}-${format}.jpg"`;
-    }
-    return new Response(new Uint8Array(jpeg), { headers });
-  } catch (error) {
-    console.error('Share image failed', error);
-    return new Response('Image generation failed', { status: 500 });
-  }
+  return jpegResponse(image, {
+    // Posts and stories keep their quality: only link previews have a weight limit.
+    linkPreview: format === 'og',
+    downloadName: url.searchParams.has('download')
+      ? `doulisha-${event.slug}-${format}.jpg`
+      : undefined,
+  });
 }

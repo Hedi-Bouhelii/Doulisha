@@ -7,6 +7,7 @@ import { notFound } from 'next/navigation';
 
 import { Providers } from '@/components/providers';
 import { routing } from '@/i18n/routing';
+import { sharePreview } from '@/lib/share-metadata';
 import { siteUrl } from '@/lib/site';
 
 import '../globals.css';
@@ -42,16 +43,20 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({
-    locale: hasLocale(routing.locales, locale) ? locale : routing.defaultLocale,
-    namespace: 'Metadata',
-  });
+  const language = hasLocale(routing.locales, locale) ? locale : routing.defaultLocale;
+  const t = await getTranslations({ locale: language, namespace: 'Metadata' });
   return {
     // Share previews need absolute image URLs.
     metadataBase: new URL(siteUrl),
     title: { default: t('title'), template: '%s · Doulisha' },
     description: t('description'),
     applicationName: 'Doulisha',
+    // Pages without their own preview: their title, with the site's image (F-06).
+    ...sharePreview({
+      locale: language,
+      image: `/api/og/page?for=site&locale=${language}`,
+      alt: 'Doulisha',
+    }),
   };
 }
 
