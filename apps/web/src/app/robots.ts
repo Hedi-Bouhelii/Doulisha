@@ -18,6 +18,7 @@ export default function robots(): MetadataRoute.Robots {
         '/*/admin',
         '/*/sign-in',
         '/*/account',
+        '/*/plan/',
         '/*/dev',
         '/*/events/*/book',
       ],

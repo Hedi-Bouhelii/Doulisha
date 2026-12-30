@@ -58,7 +58,7 @@ MapLibre GL (new dependency, BSD licence; there is no map library in the reposit
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Join            | The existing booking flow, `utm_source=planner` (J9)                                                                                             |
 | Make it my trip | The existing quick invitation (`/host/new`), pre-filled with date, place and stops (J10, INV-04)                                                 |
-| Save            | Table `plans`: owner, answers, stops, title, a random public id, `shared_at`. Sign-in is asked at this moment, and the plan survives it          |
+| Save            | Table `plans`: owner, answers, place ids, trip, a random public id, `shared_at`. Sign-in is asked at this moment, and the plan survives it       |
 | Share           | `/plan/<id>`, readable by anyone who has the link, never indexed; preview image from `/api/og/plan`; "Plan something similar" reuses the answers |
 | Notify me       | Table `demand_alerts`: the answers, without a position. The message itself is V1; until then it feeds the no-supply report, and the page says so |
 

@@ -16,6 +16,7 @@ import {
   isNull,
   lt,
   lte,
+  ne,
   or,
   sql,
   type SQL,
@@ -261,13 +262,59 @@ function toEventCard(
 }
 
 /**
+ * One public trip as a card, for a plan that keeps its id: also when it is
+ * over or cancelled, which the card must then say. Null once it is off the site.
+ */
+export async function getTripCard(db: Executor, locale: Locale, id: string, now = new Date()) {
+  const e = schema.events;
+  const [row] = await db
+    .select({
+      event: e,
+      category: schema.categories,
+      templateName: schema.templates.name,
+      organizer: schema.organizerProfiles,
+    })
+    .from(e)
+    .innerJoin(schema.categories, eq(schema.categories.id, e.categoryId))
+    .innerJoin(schema.templates, eq(schema.templates.id, e.templateId))
+    .leftJoin(schema.organizerProfiles, eq(schema.organizerProfiles.id, e.organizerProfileId))
+    .where(
+      and(
+        eq(e.id, id),
+        eq(e.visibility, 'public'),
+        ne(e.status, 'draft'),
+        isNull(e.deletedAt),
+        isNull(e.hiddenAt),
+      ),
+    );
+  if (!row) return null;
+  const media = await loadMediaRefs(db, [row.event.coverMediaId]);
+  return {
+    event: toEventCard(row, locale, media),
+    state:
+      row.event.status === 'cancelled'
+        ? ('cancelled' as const)
+        : row.event.startsAt <= now
+          ? ('past' as const)
+          : ('open' as const),
+    point: tripPoint(row.event),
+  };
+}
+
+/** Where a trip is; the town alone when the organizer reveals the address after booking. */
+function tripPoint(event: typeof schema.events.$inferSelect) {
+  const exact = event.locationHiddenUntilBooking ? null : event.location;
+  return exact ?? (event.city ? cityPosition(event.city) : null);
+}
+
+/**
  * REC-04: upcoming public trips with what the Planner ranks on. The place is
  * the town alone when the organizer reveals the address after booking.
  */
 export async function listPlannerTrips(
   db: Executor,
   locale: Locale,
-  input: { activities: Activity[]; ids?: string[] | undefined },
+  input: { activities: Activity[] },
   now: Date,
 ) {
   const e = schema.events;
@@ -286,7 +333,6 @@ export async function listPlannerTrips(
       and(
         ...publicListingConditions(now),
         input.activities.length > 0 ? inArray(e.activity, input.activities) : undefined,
-        input.ids ? inArray(e.id, input.ids) : undefined,
       ),
     )
     .orderBy(asc(e.startsAt), asc(e.id))
@@ -297,7 +343,6 @@ export async function listPlannerTrips(
   );
   return rows.map((row) => {
     const { event, organizer } = row;
-    const exact = event.locationHiddenUntilBooking ? null : event.location;
     const card = toEventCard(row, locale, media);
     return {
       card,
@@ -312,7 +357,7 @@ export async function listPlannerTrips(
         verified: Boolean(organizer?.verifiedAt),
         hasCover: Boolean(card.coverMedia ?? card.coverUrl),
         organizer: organizer?.id ?? event.creatorId,
-        point: exact ?? (event.city ? cityPosition(event.city) : null),
+        point: tripPoint(event),
       },
     };
   });

@@ -27,7 +27,8 @@
     "messages": "Messages",
     "logoLabel": "Doulisha, accueil",
     "mySpace": "Mon espace",
-    "signUpShort": "S’inscrire"
+    "signUpShort": "S’inscrire",
+    "plans": "Mes plans"
   },
   "Home": {
     "heroLine1": "Découvrir",
@@ -293,7 +294,8 @@
     "whatsappFailed": "WhatsApp n’a pas pu envoyer le code. Vérifiez que ce numéro a WhatsApp.",
     "alreadyVerified": "Votre profil est déjà vérifié.",
     "reasonRequired": "Indiquez la raison.",
-    "cannotRestore": "Ce contenu a été supprimé par son auteur."
+    "cannotRestore": "Ce contenu a été supprimé par son auteur.",
+    "tooManyPlans": "Vous avez déjà 100 plans. Supprimez-en un pour en enregistrer un autre."
   },
   "Dev": {
     "outboxTitle": "Boîte d’envoi (développement)",
@@ -1362,7 +1364,6 @@
         "activity": "Rien d’identique pour l’instant : voici ce qui s’en rapproche."
       },
       "placesWidened": "Rien dans ce rayon : voici les plus proches.",
-      "noTrips": "Aucun organisateur ne propose cette sortie pour l’instant.",
       "reasons": {
         "distance": "à {km} km",
         "free": "gratuit",
@@ -1395,6 +1396,33 @@
       "scrollHint": "Ctrl + molette pour zoomer",
       "scrollHintMac": "⌘ + molette pour zoomer",
       "touchHint": "Déplacez la carte avec deux doigts"
+    },
+    "plan": {
+      "save": "Enregistrer",
+      "share": "Partager ce plan",
+      "saving": "Un instant…",
+      "saved": "Plan enregistré",
+      "removed": "Plan supprimé",
+      "remove": "Supprimer",
+      "removeConfirm": "Supprimer ce plan ? Son lien ne marchera plus.",
+      "by": "Un plan Doulisha",
+      "lead": "Lieux et sorties choisis dans le Planner. Tout est à jour à chaque ouverture.",
+      "privateHint": "Vous seul pouvez ouvrir ce plan tant qu’il n’est pas partagé.",
+      "sharedHint": "Toute personne qui a le lien peut ouvrir ce plan.",
+      "similar": "Planifier quelque chose de similaire",
+      "mine": "Mes plans",
+      "mineHint": "Les plans enregistrés depuis le Planner.",
+      "none": "Aucun plan pour l’instant",
+      "noneHint": "Choisissez une envie, puis enregistrez le plan qui vous plaît.",
+      "start": "Trouver une idée",
+      "cancelled": "Cette sortie est annulée.",
+      "past": "Cette sortie est passée.",
+      "emptied": "Ces lieux ne sont plus proposés.",
+      "stops": "Au programme",
+      "want": "Ça m’intéresse",
+      "wantHint": "Aucune sortie ne correspond exactement. Dites-nous que celle-ci vous plairait : nous le ferons savoir aux organisateurs.",
+      "wanted": "Merci, c’est noté. Les alertes arriveront plus tard.",
+      "message": "Regarde ce plan sur Doulisha : {title}"
     }
   },
   "Places": {

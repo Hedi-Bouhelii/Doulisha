@@ -63,3 +63,11 @@ export function suggestedStart(
   // Already past: the next round hour, at least an hour away.
   return toTunisInput(new Date(Math.ceil(now.getTime() / HOUR) * HOUR + HOUR));
 }
+
+/** "Make it my trip" (J10): the invitation form, filled with these places. */
+export function myTripHref({ activity, when }: PlannerAnswers, places: string[]) {
+  const params = new URLSearchParams();
+  if (activity) params.set('act', activity);
+  if (when) params.set('when', when);
+  return `/host/new?places=${places.join(',')}&${params.toString()}`.replace(/&$/, '');
+}

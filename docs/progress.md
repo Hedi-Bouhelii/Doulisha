@@ -43,7 +43,7 @@ Design in [tech-spec/phase-2.md](tech-spec/phase-2.md).
 | P2-03 | REC-01: the flow at `/plan`, in the address bar, with location asked last (J8) | done   |
 | P2-04 | REC-04: results on a map with cards                                            | done   |
 | P2-05 | REC-06: join and "make it my trip", with the plan attached (J9, J10, INV-04)   | done   |
-| P2-06 | REC-06: save, share and "plan something similar", preview image (J11)          | todo   |
+| P2-06 | REC-06: save, share and "plan something similar", preview image (J11)          | done   |
 | P2-07 | REC-02: a typed sentence becomes answers, without AI                           | todo   |
 | P2-08 | AI-01: gateway, budget, log; used by REC-02 and the captions                   | todo   |
 | P2-09 | DSC-02: Planner first on the home page                                         | todo   |
@@ -231,6 +231,14 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - An order is one booking, whatever its number of tickets; only confirmed ones count. "Booked on Doulisha" is the share participants made themselves, against bookings the organizer added.
 - Not measured yet: organizers ready to pay (ask them), and the Planner's figures (phase 2). Numbers are too small for charts; the table is enough.
 - Tests: `kpis.test.ts`, `admin.int.test.ts`, `admin.spec.ts`.
+
+### P2-06 Save, share, plan something similar (REC-06, J11, R7, done 2026-12-30)
+
+- Plan: a plan keeps the answers and ids only, and is read again each time, so a price or a date is never out of date. A cancelled trip says so; a hidden one disappears.
+- Private until its owner shares it; then anyone with the unguessable link, never indexed. "Around me" is not kept: it would mean another place for the reader. The title is made from the answers, in the reader's language, so there is no title to store.
+- What needs an account waits in the tab (`sessionStorage`) while the visitor signs in, then finishes. A link cannot start it.
+- "Notify me" is offered as "I'm interested", because the message itself is V1 and the page must not promise it.
+- Tests: `planner.int.test.ts` (who can open a plan, position never kept, trip cancelled or hidden, one wish per member); J11 and R7 in `planner.spec.ts` with a second browser and the preview image. By a person: the preview in WhatsApp.
 
 ### P2-05 Join, or make it my trip (REC-06, INV-04, J9, J10, done 2026-12-30)
 

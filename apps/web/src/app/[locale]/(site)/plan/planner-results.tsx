@@ -9,51 +9,46 @@ import {
   type PlannerAnswers,
 } from '@doulisha/templates';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { CalendarDays, Navigation, PartyPopper, Sparkles } from 'lucide-react';
+import { Bookmark, CalendarDays, Heart, PartyPopper, Share2, Sparkles } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { EmptyState } from '@/components/doulisha/empty-state';
 import { EventCard, EventCardSkeleton } from '@/components/doulisha/event-card';
 import { locate } from '@/components/doulisha/near-me';
 import { OsmAttribution } from '@/components/doulisha/osm-attribution';
 import { SectionHeading } from '@/components/doulisha/page';
-import { PlaceIcon } from '@/components/doulisha/planner-icons';
+import { PlaceLine, PlanStops } from '@/components/doulisha/plan-stops';
 import { ResultsMap, type MapPin } from '@/components/doulisha/results-map';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
+import { myTripHref } from '@/lib/plan-stops';
 import { cn } from '@/lib/utils';
 import { captureUtm } from '@/lib/utm';
 import { useTRPCClient } from '@/trpc/client';
 import type { RouterOutputs } from '@/trpc/types';
 
 import { chipClass, StepLink } from './step-link';
+import type { PlanActions } from './use-plan-actions';
 import { LocateButton, RadiusChips, type Position } from './where-step';
 
 type Results = RouterOutputs['planner']['results'];
 type Reason = Results['trips'][number]['reasons'][number];
-type Place = Pick<Results['places'][number], 'id' | 'name' | 'kind' | 'governorate' | 'point'>;
 
 /** SHR-04: a booking that starts here counts for the Planner, unless a shared link came first. */
 const fromPlanner = () => captureUtm(new URLSearchParams('utm_source=planner'));
-
-/** "Make it my trip" (J10): the invitation form, filled with these places. */
-function myTrip({ activity, when }: PlannerAnswers, places: string[]) {
-  const params = new URLSearchParams();
-  if (activity) params.set('act', activity);
-  if (when) params.set('when', when);
-  return `/host/new?places=${places.join(',')}&${params.toString()}`.replace(/&$/, '');
-}
 
 /** REC-04, REC-05: trips to join, places to go, a ready plan, and one-tap refinements. */
 export function PlannerResults({
   answers,
   position,
   onPosition,
+  actions,
 }: {
   answers: PlannerAnswers;
   position: Position | null;
   onPosition: (position: Position) => void;
+  actions: PlanActions;
 }) {
   const t = useTranslations('Planner.flow');
   const tStates = useTranslations('States');
@@ -90,6 +85,7 @@ export function PlannerResults({
   });
 
   const tKinds = useTranslations('Places.kinds');
+  const tPlan = useTranslations('Planner.plan');
   const { data } = results;
   const pins = useMemo((): MapPin[] => {
     if (!data) return [];
@@ -209,16 +205,29 @@ export function PlannerResults({
         </section>
       ) : null}
 
+      {(trips.length === 0 || tripsWidened) && answers.intent ? (
+        <div className="flex flex-col items-start gap-3 rounded-2xl border border-dashed border-border bg-card/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm">{actions.wanted ? tPlan('wanted') : tPlan('wantHint')}</p>
+          {actions.wanted ? null : (
+            <Button
+              variant="outline"
+              disabled={actions.busy}
+              onClick={() => void actions.run({ do: 'want', answers })}
+              data-testid="want-trip"
+            >
+              <Heart aria-hidden="true" />
+              {tPlan('want')}
+            </Button>
+          )}
+        </div>
+      ) : null}
+
       {places.length > 0 ? (
         <section aria-labelledby="planner-places">
           <SectionHeading
             id="planner-places"
             title={t('places')}
-            description={
-              [trips.length === 0 && t('noTrips'), placesWidened && t('placesWidened')]
-                .filter(Boolean)
-                .join(' ') || undefined
-            }
+            description={placesWidened ? t('placesWidened') : undefined}
           />
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {places.map(({ reasons, ...place }, i) => (
@@ -239,7 +248,7 @@ export function PlannerResults({
                 <PlaceLine place={place}>
                   <Reasons reasons={reasons} place />
                   <Link
-                    href={myTrip(answers, [place.id])}
+                    href={myTripHref(answers, [place.id])}
                     aria-label={t('makeMineOf', {
                       place: place.name ?? tKinds(place.kind as 'beach'),
                     })}
@@ -272,36 +281,53 @@ export function PlannerResults({
                 </Link>
               </li>
             ) : null}
-            {plan.stops.map(({ km, ...stop }) => (
-              <li key={stop.id} className="rounded-2xl border border-border/70 bg-card p-4">
-                <PlaceLine place={stop}>
-                  {km !== null ? (
-                    <p className="text-sm text-muted-foreground">
-                      {t('stopDistance', { km: formatNumber(km, locale) })}
-                    </p>
-                  ) : null}
-                </PlaceLine>
-              </li>
-            ))}
+            <PlanStops stops={plan.stops} />
           </ol>
-          <Button asChild size="lg" className="mt-4 w-full sm:w-auto">
-            {plan.trip ? (
-              <Link href={`/events/${plan.trip.slug}`} onClick={fromPlanner}>
-                {t('join')}
-              </Link>
-            ) : (
-              <Link
-                href={myTrip(
-                  answers,
-                  plan.stops.map(({ id }) => id),
-                )}
-                data-testid="plan-make-mine"
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button asChild size="lg" className="w-full sm:w-auto">
+              {plan.trip ? (
+                <Link href={`/events/${plan.trip.slug}`} onClick={fromPlanner}>
+                  {t('join')}
+                </Link>
+              ) : (
+                <Link
+                  href={myTripHref(
+                    answers,
+                    plan.stops.map(({ id }) => id),
+                  )}
+                  data-testid="plan-make-mine"
+                >
+                  <PartyPopper aria-hidden="true" />
+                  {t('makeMine')}
+                </Link>
+              )}
+            </Button>
+            {(['save', 'share'] as const).map((action) => (
+              <Button
+                key={action}
+                variant="outline"
+                size="lg"
+                disabled={actions.busy}
+                onClick={() =>
+                  void actions.run({
+                    do: 'save',
+                    answers,
+                    placeIds: plan.stops.map(({ id }) => id),
+                    eventId: plan.trip?.id ?? null,
+                    share: action === 'share',
+                  })
+                }
+                data-testid={`plan-${action}`}
               >
-                <PartyPopper aria-hidden="true" />
-                {t('makeMine')}
-              </Link>
-            )}
-          </Button>
+                {action === 'save' ? (
+                  <Bookmark aria-hidden="true" />
+                ) : (
+                  <Share2 aria-hidden="true" />
+                )}
+                {tPlan(action)}
+              </Button>
+            ))}
+          </div>
         </section>
       ) : null}
 
@@ -403,35 +429,5 @@ function Reasons({ reasons, place = false }: { reasons: Reason[]; place?: boolea
       <Sparkles className="mt-0.5 size-4 shrink-0 text-highlight" aria-hidden="true" />
       <span className="first-letter:uppercase">{reasons.map(text).join(' · ')}</span>
     </p>
-  );
-}
-
-function PlaceLine({ place, children }: { place: Place; children: ReactNode }) {
-  const t = useTranslations('Places');
-  const kind = t(`kinds.${place.kind as 'beach'}`);
-  return (
-    <div className="flex items-start gap-3">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
-        <PlaceIcon kind={place.kind} className="size-5" />
-      </span>
-      <div className="min-w-0 flex-1 space-y-1">
-        <p className="pe-5 leading-snug font-semibold">
-          <bdi>{place.name ?? kind}</bdi>
-        </p>
-        <p className="text-sm text-muted-foreground">
-          {place.name ? `${kind} · ${place.governorate}` : place.governorate}
-        </p>
-        {children}
-        <a
-          href={`https://www.google.com/maps/dir/?api=1&destination=${place.point.lat},${place.point.lng}`}
-          target="_blank"
-          rel="noreferrer"
-          className="-mb-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline"
-        >
-          <Navigation className="size-4" aria-hidden="true" />
-          {t('directions')}
-        </a>
-      </div>
-    </div>
   );
 }

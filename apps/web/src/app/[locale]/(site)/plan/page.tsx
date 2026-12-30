@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { Container } from '@/components/doulisha/page';
 import { resolveLocale } from '@/i18n/locale';
+import { getSession } from '@/server/auth';
 import { api } from '@/trpc/server';
 
 import { PlannerFlow } from './planner-flow';
@@ -22,10 +23,10 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/plan'>):
 export default async function PlanPage({ params }: PageProps<'/[locale]/plan'>) {
   await resolveLocale(params);
   const caller = await api();
-  const bank = await caller.planner.questions();
+  const [bank, session] = await Promise.all([caller.planner.questions(), getSession()]);
   return (
     <Container>
-      <PlannerFlow bank={bank} />
+      <PlannerFlow bank={bank} isMember={Boolean(session && !session.user.isAnonymous)} />
     </Container>
   );
 }

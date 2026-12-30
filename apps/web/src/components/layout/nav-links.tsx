@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  Bookmark,
   CalendarPlus,
   Compass,
   House,
@@ -32,6 +33,7 @@ export const navIcons: Record<string, LucideIcon> = {
   '/tickets': Ticket,
   '/feed': Rss,
   '/messages': MessagesSquare,
+  '/plan/mine': Bookmark,
   '/account': UserRound,
   '/organizer': CalendarPlus,
   '/host': PartyPopper,

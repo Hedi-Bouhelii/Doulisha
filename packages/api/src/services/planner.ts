@@ -1,16 +1,17 @@
 import type { Executor } from '@doulisha/db';
 import { schema } from '@doulisha/db';
-import { cityName, cityPosition, GOVERNORATES, type Locale } from '@doulisha/i18n';
+import { cityPosition, type Locale } from '@doulisha/i18n';
 import {
   HERE,
   placeKinds,
   plannerQuestionSchema,
   questionBank,
+  readPlannerAnswers,
   wantedActivities,
   type PlannerAnswers,
   type PlannerQuestion,
 } from '@doulisha/templates';
-import { and, asc, inArray, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 
 import {
   distanceKm,
@@ -25,8 +26,11 @@ import {
   type Reason,
   type Widened,
 } from '../domain/planner-rank';
-import { listPlannerTrips, type EventCardDto } from './events';
-import { placeName, proposablePlace } from './places';
+import type { Actor } from '../permissions';
+import { AppError } from '../errors';
+import { getTripCard, listPlannerTrips, type EventCardDto } from './events';
+import { invitationToken } from './invitations';
+import { placesByIds, proposablePlace, toPlannerPlace, type PlannerPlace } from './places';
 
 const TRIPS = 6;
 const PLACES = 9;
@@ -48,14 +52,8 @@ export async function loadQuestionBank(db: Executor): Promise<PlannerQuestion[]>
   return bank.length > 0 ? bank : questionBank;
 }
 
-export interface PlannerPlace {
-  id: string;
-  /** Null when OpenStreetMap has no name: show its kind. */
-  name: string | null;
-  kind: string;
-  governorate: string;
-  point: Point;
-}
+/** `km` is the distance from the previous stop. */
+export type PlanStop = PlannerPlace & { km: number | null };
 
 export interface PlannerResults {
   /** The town or position distances are measured from. */
@@ -72,8 +70,7 @@ export interface PlannerResults {
   /** One combination to start from: the first choice, then things close to it. */
   plan: {
     trip: { id: string; title: string; slug: string } | null;
-    /** `km` is the distance from the previous stop. */
-    stops: (PlannerPlace & { km: number | null })[];
+    stops: PlanStop[];
   } | null;
 }
 
@@ -167,13 +164,6 @@ export async function plannerResults(
   );
   const around = findPlaces(placeRows.map(placeFacts), answers, center, PLACES);
 
-  const show = (row: PlaceRow): PlannerPlace => ({
-    id: row.id,
-    name: placeName(row, locale),
-    kind: row.kind,
-    governorate: cityName(GOVERNORATES[row.governorate] ?? row.governorate, locale),
-    point: row.location,
-  });
   const plan = await readyPlan();
   return {
     center,
@@ -183,7 +173,10 @@ export async function plannerResults(
       reasons,
     })),
     tripsWidened: found.widened,
-    places: around.places.map(({ item, reasons }) => ({ ...show(rows.get(item.id)!), reasons })),
+    places: around.places.map(({ item, reasons }) => ({
+      ...toPlannerPlace(rows.get(item.id)!, locale),
+      reasons,
+    })),
     placesWidened: around.widened,
     plan,
   };
@@ -205,14 +198,128 @@ export async function plannerResults(
     if (next.length === 0) return null;
     const stops = [...(trip ? [] : [rows.get(first.id)!]), ...next];
     const card = trip && cards.get(trip.item.id)!;
-    let previous: Point | null = trip ? first.point : null;
     return {
       trip: card ? { id: card.id, title: card.title, slug: card.slug } : null,
-      stops: stops.map((row) => {
-        const km = previous && distanceKm(previous, row.location);
-        previous = row.location;
-        return { ...show(row), km: km === null ? null : Math.round(km * 10) / 10 };
-      }),
+      stops: withDistances(
+        stops.map((row) => toPlannerPlace(row, locale)),
+        trip ? first.point : null,
+      ),
     };
   }
+}
+
+function withDistances(places: PlannerPlace[], start: Point | null): PlanStop[] {
+  let previous = start;
+  return places.map((place) => {
+    const km = previous && distanceKm(previous, place.point);
+    previous = place.point;
+    return { ...place, km: km === null ? null : Math.round(km * 10) / 10 };
+  });
+}
+
+/** What is kept of the answers: "around me" would mean the reader's place, not the writer's. */
+function withoutPosition(answers: PlannerAnswers): PlannerAnswers {
+  if (answers.area !== HERE) return answers;
+  const { area: _here, radiusKm: _radius, ...rest } = answers;
+  return rest;
+}
+
+const MAX_PLANS = 100;
+
+/** REC-06: saves a plan of the results; shared at once when asked. */
+export async function savePlan(
+  db: Executor,
+  actor: Actor,
+  input: {
+    answers: PlannerAnswers;
+    placeIds: string[];
+    eventId?: string | null | undefined;
+    share: boolean;
+  },
+  locale: Locale,
+) {
+  const [places, trip, saved] = await Promise.all([
+    placesByIds(db, locale, input.placeIds),
+    input.eventId ? getTripCard(db, locale, input.eventId) : null,
+    db.$count(schema.plans, eq(schema.plans.userId, actor.userId)),
+  ]);
+  if (places.length === 0 && !trip) throw new AppError('BAD_REQUEST', 'errors.notFound');
+  if (saved >= MAX_PLANS) throw new AppError('TOO_MANY_REQUESTS', 'errors.tooManyPlans');
+  const [plan] = await db
+    .insert(schema.plans)
+    .values({
+      publicId: invitationToken(),
+      userId: actor.userId,
+      answers: withoutPosition(input.answers),
+      placeIds: places.map((place) => place.id),
+      eventId: trip?.event.id ?? null,
+      sharedAt: input.share ? new Date() : null,
+    })
+    .returning({ publicId: schema.plans.publicId });
+  return { id: plan!.publicId };
+}
+
+/** A plan by its link, read from today's data. Only its owner opens it until it is shared. */
+export async function getPlan(db: Executor, locale: Locale, actor: Actor | null, id: string) {
+  const [plan] = await db.select().from(schema.plans).where(eq(schema.plans.publicId, id));
+  const isOwner = plan !== undefined && plan.userId === actor?.userId;
+  if (!plan || (!isOwner && !plan.sharedAt)) throw new AppError('NOT_FOUND', 'errors.notFound');
+  const [places, trip] = await Promise.all([
+    placesByIds(db, locale, plan.placeIds),
+    plan.eventId ? getTripCard(db, locale, plan.eventId) : null,
+  ]);
+  return {
+    id: plan.publicId,
+    isOwner,
+    shared: plan.sharedAt !== null,
+    // Read again: an answer the code no longer knows is left out.
+    answers: readPlannerAnswers({ ...plan.answers }),
+    trip,
+    stops: withDistances(places, trip?.point ?? null),
+  };
+}
+
+/** The member's plans, the latest first. */
+export async function listPlans(db: Executor, actor: Actor) {
+  const rows = await db
+    .select()
+    .from(schema.plans)
+    .where(eq(schema.plans.userId, actor.userId))
+    .orderBy(desc(schema.plans.createdAt))
+    .limit(MAX_PLANS);
+  return rows.map((plan) => ({
+    id: plan.publicId,
+    answers: readPlannerAnswers({ ...plan.answers }),
+    shared: plan.sharedAt !== null,
+    createdAt: plan.createdAt,
+  }));
+}
+
+const ownPlan = (actor: Actor, id: string) =>
+  and(eq(schema.plans.publicId, id), eq(schema.plans.userId, actor.userId));
+
+export async function sharePlan(db: Executor, actor: Actor, id: string) {
+  const changed = await db
+    .update(schema.plans)
+    .set({ sharedAt: new Date() })
+    .where(ownPlan(actor, id))
+    .returning({ id: schema.plans.id });
+  if (changed.length === 0) throw new AppError('NOT_FOUND', 'errors.notFound');
+}
+
+/** Its link stops working for everyone. */
+export async function deletePlan(db: Executor, actor: Actor, id: string) {
+  await db.delete(schema.plans).where(ownPlan(actor, id));
+}
+
+/** REC-06: "I would like this trip", once per member and search. */
+export async function wantTrip(db: Executor, actor: Actor, answers: PlannerAnswers) {
+  if (!answers.intent) throw new AppError('BAD_REQUEST', 'errors.notFound');
+  await db
+    .insert(schema.demandAlerts)
+    .values({
+      userId: actor.userId,
+      answers: withoutPosition({ ...answers, refine: [], skipped: [] }),
+    })
+    .onConflictDoNothing();
 }
