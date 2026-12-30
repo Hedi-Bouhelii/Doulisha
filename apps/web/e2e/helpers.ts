@@ -176,11 +176,16 @@ export async function bookAsGuest(
   eventUrl: string,
   name: string,
   method: 'd17' | 'cash',
+  email?: string,
 ) {
   await guest.goto(`${eventUrl}/book`);
   await guest.getByTestId('checkout-next-details').click();
   await guest.locator('#name-0').fill(name);
+  // Without a way to be reached, checkout stays on this step.
+  await guest.getByTestId('checkout-next-payment').click();
+  await expect(guest.locator('#phone-0')).toHaveAttribute('aria-invalid', 'true');
   await guest.locator('#phone-0').fill('55 123 456');
+  if (email) await guest.locator('#email-0').fill(email);
   await guest.getByTestId('checkout-next-payment').click();
   await guest.getByTestId(`pay-method-${method}`).click();
   await guest.getByTestId('confirm-booking').click();

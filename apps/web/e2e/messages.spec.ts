@@ -25,8 +25,9 @@ test('a guest hears about the booking, a new place, and the organizer’s messag
   });
 
   let since = Date.now() - 1000;
+  const email = `e2e-${suffix}@test.doulisha.invalid`;
   const { context, guest } = await guestPage(browser, info);
-  const reference = await bookAsGuest(guest, eventUrl, `Invitée ${suffix}`, 'cash');
+  const reference = await bookAsGuest(guest, eventUrl, `Invitée ${suffix}`, 'cash', email);
   const confirmed = await readOutbox(page, {
     channel: 'sms',
     to: PHONE,
@@ -34,6 +35,8 @@ test('a guest hears about the booking, a new place, and the organizer’s messag
     pattern: new RegExp(`${title}.* est confirmée.*/fr/tickets/${reference}`),
   });
   expect(confirmed).toContain('Zaghouan');
+  // J3: the confirmation arrives by e-mail with the booking reference.
+  await readOutbox(page, { channel: 'email', to: email, since, pattern: new RegExp(reference) });
 
   // Nothing to announce yet; a new city makes the notice appear.
   await page.goto(`/fr/organizer/events/${eventId}`);

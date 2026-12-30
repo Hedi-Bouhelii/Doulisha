@@ -284,7 +284,8 @@
     "commentLength": "Le commentaire doit faire entre 1 et 1000 caractères.",
     "tooManyComments": "Trop de commentaires d’un coup. Réessayez plus tard.",
     "tooManyReports": "Trop de signalements aujourd’hui. Réessayez demain.",
-    "tooManyBroadcasts": "Cinq messages par jour au plus pour un événement. Réessayez demain."
+    "tooManyBroadcasts": "Cinq messages par jour au plus pour un événement. Réessayez demain.",
+    "contactRequired": "Indiquez votre téléphone ou votre e-mail."
   },
   "Dev": {
     "outboxTitle": "Boîte d’envoi (développement)",
@@ -383,7 +384,10 @@
     "missingName": "Indiquez le nom de la personne {n}.",
     "missingMeetingPoint": "Choisissez un point de rendez-vous.",
     "missingAnswer": "Répondez : {question}",
-    "missingPayment": "Choisissez un moyen de paiement."
+    "missingPayment": "Choisissez un moyen de paiement.",
+    "emailHint": "Votre billet et son QR code y arrivent.",
+    "missingContact": "Indiquez votre téléphone ou votre e-mail.",
+    "invalidEmail": "Vérifiez votre adresse e-mail."
   },
   "MockPay": {
     "title": "Page de paiement de test",

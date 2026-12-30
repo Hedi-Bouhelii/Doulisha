@@ -284,7 +284,8 @@
     "commentLength": "A comment must be between 1 and 1000 characters.",
     "tooManyComments": "Too many comments at once. Try again later.",
     "tooManyReports": "Too many reports today. Try again tomorrow.",
-    "tooManyBroadcasts": "Five messages a day at most for one event. Try again tomorrow."
+    "tooManyBroadcasts": "Five messages a day at most for one event. Try again tomorrow.",
+    "contactRequired": "Give your phone number or your email."
   },
   "Dev": {
     "outboxTitle": "Dev outbox",
@@ -383,7 +384,10 @@
     "missingName": "Enter the name of person {n}.",
     "missingMeetingPoint": "Choose a pick-up point.",
     "missingAnswer": "Answer: {question}",
-    "missingPayment": "Choose a payment method."
+    "missingPayment": "Choose a payment method.",
+    "emailHint": "Your ticket and its QR code arrive there.",
+    "missingContact": "Give your phone number or your email.",
+    "invalidEmail": "Check your email address."
   },
   "MockPay": {
     "title": "Test payment page",
