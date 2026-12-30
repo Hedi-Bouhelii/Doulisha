@@ -68,6 +68,7 @@ pnpm --filter @doulisha/db exec drizzle-kit check   # CI: migrations consistent 
 - `0020_ai_calls.sql` (AI-01), additive: table `ai_calls`. To roll back, drop it.
 - `0021_planner_report.sql` (REC-07), additive: tables `planner_steps` (daily totals) and `planner_searches`. To roll back, drop both.
 - `0022_place_details.sql` (PLC-02), additive: table `place_details` (what the team adds to a place, apart from `places` so the import never overwrites it), and the value `place` in `media_purpose` and `report_target`. To roll back, drop the table and delete the rows that use the value; the value itself can stay, PostgreSQL does not remove one and the older code never reads it.
+- `0023_favorites.sql` (DSC-06), additive: table `favorites`, deleted with its member, trip, place or plan. To roll back, drop it.
 - Never run `drizzle-kit push` against production.
 - **Production migrates itself** (ADR 0020): the web build starts with `pnpm --filter @doulisha/db db:deploy`, which, on a Vercel production deployment only, applies the migrations and adds missing categories and templates (`ensureReferenceData`, also used by the seed). Keep migrations backward compatible: the new schema is live a few minutes before the new code.
 

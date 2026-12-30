@@ -9,6 +9,7 @@ import { cache, type ReactNode } from 'react';
 
 import { DirectionsLink } from '@/components/doulisha/directions-link';
 import { EventCard } from '@/components/doulisha/event-card';
+import { FavoriteButton } from '@/components/doulisha/favorite-button';
 import { MediaImage } from '@/components/doulisha/media-image';
 import { Container, SectionHeading } from '@/components/doulisha/page';
 import { PlaceLine } from '@/components/doulisha/plan-stops';
@@ -61,6 +62,7 @@ export default async function PlacePage({ params }: PageProps<'/[locale]/places/
   const place = await loadPlace((await params).place);
   const session = await getSession();
   const signedIn = Boolean(session && !session.user.isAnonymous);
+  const favorite = signedIn && (await (await api()).favorites.has({ kind: 'place', id: place.id }));
   const t = await getTranslations('Places');
   const kind = t(`kinds.${place.kind as 'beach'}`);
   const [cover, ...photos] = place.photos;
@@ -115,6 +117,13 @@ export default async function PlacePage({ params }: PageProps<'/[locale]/places/
               {t('page.makeMine')}
             </Link>
           </Button>
+          <FavoriteButton
+            target={{ kind: 'place', id: place.id }}
+            saved={favorite}
+            signedIn={signedIn}
+            returnPath={placePath(place)}
+            className="w-full sm:w-auto"
+          />
         </div>
         <DirectionsLink point={{ ...place.point, fromCatalog: true }} />
       </header>

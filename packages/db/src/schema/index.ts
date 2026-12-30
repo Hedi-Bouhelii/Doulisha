@@ -3,6 +3,7 @@ export * from './columns';
 export * from './commerce';
 export * from './enums';
 export * from './events';
+export * from './favorites';
 export * from './identity';
 export * from './places';
 export * from './planner';

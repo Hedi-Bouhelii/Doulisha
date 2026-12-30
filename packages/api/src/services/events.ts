@@ -263,13 +263,11 @@ function toEventCard(
   };
 }
 
-/**
- * One public trip as a card, for a plan that keeps its id: also when it is
- * over or cancelled, which the card must then say. Null once it is off the site.
- */
-export async function getTripCard(db: Executor, locale: Locale, id: string, now = new Date()) {
+/** Public trips by id, past and cancelled ones included, in the order asked. */
+export async function listTripCards(db: Executor, locale: Locale, ids: string[], now = new Date()) {
+  if (ids.length === 0) return [];
   const e = schema.events;
-  const [row] = await db
+  const rows = await db
     .select({
       event: e,
       category: schema.categories,
@@ -282,16 +280,18 @@ export async function getTripCard(db: Executor, locale: Locale, id: string, now 
     .leftJoin(schema.organizerProfiles, eq(schema.organizerProfiles.id, e.organizerProfileId))
     .where(
       and(
-        eq(e.id, id),
+        inArray(e.id, ids),
         eq(e.visibility, 'public'),
         ne(e.status, 'draft'),
         isNull(e.deletedAt),
         isNull(e.hiddenAt),
       ),
     );
-  if (!row) return null;
-  const media = await loadMediaRefs(db, [row.event.coverMediaId]);
-  return {
+  const media = await loadMediaRefs(
+    db,
+    rows.map((row) => row.event.coverMediaId),
+  );
+  const cards = rows.map((row) => ({
     event: toEventCard(row, locale, media),
     state:
       row.event.status === 'cancelled'
@@ -300,7 +300,17 @@ export async function getTripCard(db: Executor, locale: Locale, id: string, now 
           ? ('past' as const)
           : ('open' as const),
     point: tripPoint(row.event),
-  };
+  }));
+  return ids.flatMap((id) => cards.find((card) => card.event.id === id) ?? []);
+}
+
+/**
+ * One public trip as a card, for a plan that keeps its id: also when it is
+ * over or cancelled, which the card must then say. Null once it is off the site.
+ */
+export async function getTripCard(db: Executor, locale: Locale, id: string, now = new Date()) {
+  const [card] = await listTripCards(db, locale, [id], now);
+  return card ?? null;
 }
 
 /** Where a trip is; the town alone when the organizer reveals the address after booking. */

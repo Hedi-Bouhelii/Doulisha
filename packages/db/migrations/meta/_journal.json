@@ -162,6 +162,13 @@
       "when": 1798604182190,
       "tag": "0022_place_details",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798606236068,
+      "tag": "0023_favorites",
+      "breakpoints": true
     }
   ]
 }

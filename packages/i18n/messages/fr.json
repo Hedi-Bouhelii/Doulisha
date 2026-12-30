@@ -29,7 +29,8 @@
     "logoLabel": "Doulisha, accueil",
     "mySpace": "Mon espace",
     "signUpShort": "S’inscrire",
-    "plans": "Mes plans"
+    "plans": "Mes plans",
+    "favorites": "Favoris"
   },
   "Home": {
     "heroLine1": "Découvrir",
@@ -1771,5 +1772,21 @@
     "see": "Voir la page",
     "osm": "Voir sur OpenStreetMap",
     "badFee": "Le prix doit être un nombre entre 0 et 1 000."
+  },
+  "Favorites": {
+    "title": "Mes favoris",
+    "none": "Aucun favori pour l’instant",
+    "noneHint": "Touchez le cœur sur une sortie, un lieu ou un plan pour le retrouver ici.",
+    "trips": "Sorties",
+    "places": "Lieux",
+    "plans": "Plans",
+    "states": {
+      "past": "Déjà passée",
+      "cancelled": "Annulée"
+    },
+    "add": "Ajouter aux favoris",
+    "remove": "Retirer des favoris",
+    "added": "Ajouté aux favoris",
+    "removed": "Retiré des favoris"
   }
 }
