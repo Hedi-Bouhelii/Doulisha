@@ -114,7 +114,8 @@ async function loadInvitation(db: Executor, token: string) {
     .innerJoin(schema.users, eq(schema.users.id, schema.events.creatorId))
     .where(eq(schema.invitations.token, token))
     .limit(1);
-  if (!row || row.event.deletedAt) throw new AppError('NOT_FOUND', 'errors.notFound');
+  if (!row || row.event.deletedAt || row.event.hiddenAt)
+    throw new AppError('NOT_FOUND', 'errors.notFound');
   return row;
 }
 

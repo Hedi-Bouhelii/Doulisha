@@ -27,7 +27,7 @@ try {
   await migrate(db, { migrationsFolder: fileURLToPath(new URL('../migrations', import.meta.url)) });
   const added = await ensureReferenceData(db);
   console.warn(
-    `db:deploy: migrations applied, reference data added (${added.categories} categories, ${added.templates} templates) on branch ${branch}.`,
+    `db:deploy: migrations applied, reference data added (${added.categories} categories, ${added.templates} templates, ${added.questions} Planner questions) on branch ${branch}.`,
   );
 } finally {
   await pool.end();

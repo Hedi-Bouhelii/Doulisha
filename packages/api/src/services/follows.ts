@@ -112,6 +112,7 @@ export async function getFeed(db: Db, actor: Actor, locale: Locale, now = new Da
           eq(e.visibility, 'public'),
           inArray(e.status, ['published', 'full']),
           isNull(e.deletedAt),
+          isNull(e.hiddenAt),
           gt(e.startsAt, now),
         ),
       )

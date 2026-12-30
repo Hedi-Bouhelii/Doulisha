@@ -43,6 +43,7 @@ const sampleEvent: EventCardDto = {
   placesTaken: 27,
   placesLeft: 3,
   organizer: { name: 'Kroumirie Trekkers', slug: 'kroumirie-trekkers', verified: true },
+  featured: false,
 };
 
 /**

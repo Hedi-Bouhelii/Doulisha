@@ -69,6 +69,21 @@ export const templates = pgTable(
   (t) => [index().on(t.categoryId)],
 );
 
+/**
+ * REC-03: the Planner's questions, edited by admins. `field`, `intents` and
+ * `choices` hold values of `@doulisha/templates`, checked before every change.
+ */
+export const plannerQuestions = pgTable('planner_questions', {
+  key: text().primaryKey(),
+  sort: integer().notNull(),
+  field: text().notNull(),
+  intents: text().array().notNull(),
+  text: jsonb().$type<LocalizedText>().notNull(),
+  choices: text().array().notNull(),
+  isActive: boolean().notNull().default(true),
+  ...timestamps(),
+});
+
 /** What participants were last told about an event (F-05). */
 export interface AnnouncedEvent {
   /** ISO date. */
@@ -161,6 +176,10 @@ export const events = pgTable(
     announced: jsonb().$type<AnnouncedEvent>(),
 
     publishedAt: timestamp({ withTimezone: true }),
+    /** ADM-01: put first on the home page by an admin. */
+    featuredAt: timestamp({ withTimezone: true }),
+    /** TRS-01: taken off the site by an admin; bookings stay valid. */
+    hiddenAt: timestamp({ withTimezone: true }),
     cancelledAt: timestamp({ withTimezone: true }),
     ...timestamps(),
     deletedAt: deletedAt(),

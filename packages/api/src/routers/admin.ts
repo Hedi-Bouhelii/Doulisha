@@ -1,11 +1,24 @@
 import { z } from 'zod';
 
+import { REPORT_TARGETS } from '../domain/wall-rules';
 import { explorableTableNames, tableOverview, tableRows } from '../services/admin';
 import { listFeedback, setFeedbackDone } from '../services/feedback';
+import { pilotKpis } from '../services/kpis';
+import {
+  adminQueues,
+  answerReports,
+  listEventsForAdmin,
+  listReports,
+  restoreReported,
+  setEventFeatured,
+  setEventHidden,
+} from '../services/moderation';
 import { listTemplates, updateTemplate } from '../services/templates-admin';
+import { listVerifications, setVerified } from '../services/verification';
 import { roleProcedure, router } from '../trpc';
 
 const adminProcedure = roleProcedure('admin');
+const reportTarget = z.object({ targetType: z.enum(REPORT_TARGETS), targetId: z.uuid() });
 
 export const adminRouter = router({
   /** Admins only: row count of every table the data explorer can show. */
@@ -30,6 +43,52 @@ export const adminRouter = router({
   setFeedbackDone: adminProcedure
     .input(z.object({ id: z.uuid(), done: z.boolean() }))
     .mutation(({ ctx, input }) => setFeedbackDone(ctx.db, ctx.actor, input)),
+
+  /** Admins only: the pilot's figures, month by month (ADM-02). */
+  kpis: adminProcedure.query(({ ctx }) => pilotKpis(ctx.db)),
+
+  /** Admins only: how many reports, requests and messages wait for an answer. */
+  queues: adminProcedure.query(({ ctx }) => adminQueues(ctx.db)),
+
+  /** Admins only: verification requests and verified organizers (ACC-03). */
+  verifications: adminProcedure.query(({ ctx }) => listVerifications(ctx.db)),
+
+  /** Admins only: gives the badge, or refuses or takes it with a reason. */
+  setVerified: adminProcedure
+    .input(
+      z.object({
+        profileId: z.uuid(),
+        verified: z.boolean(),
+        reason: z.string().trim().max(300).nullish(),
+      }),
+    )
+    .mutation(({ ctx, input }) => setVerified(ctx.deps, ctx.actor, input)),
+
+  /** Admins only: reports to answer, then the latest answered (TRS-01). */
+  reports: adminProcedure.query(({ ctx }) => listReports(ctx.db)),
+
+  /** Admins only: answers every open report on one thing, and removes it if asked. */
+  answerReports: adminProcedure
+    .input(reportTarget.extend({ remove: z.boolean() }))
+    .mutation(({ ctx, input }) => answerReports(ctx.deps, ctx.actor, input)),
+
+  /** Admins only: puts back what a report removed. */
+  restoreReported: adminProcedure
+    .input(reportTarget)
+    .mutation(({ ctx, input }) => restoreReported(ctx.db, input)),
+
+  /** Admins only: upcoming public events, to feature or hide (ADM-01). */
+  events: adminProcedure
+    .input(z.object({ query: z.string().trim().max(80).optional() }))
+    .query(({ ctx, input }) => listEventsForAdmin(ctx.db, input.query)),
+
+  setEventFeatured: adminProcedure
+    .input(z.object({ eventId: z.uuid(), featured: z.boolean() }))
+    .mutation(({ ctx, input }) => setEventFeatured(ctx.db, input)),
+
+  setEventHidden: adminProcedure
+    .input(z.object({ eventId: z.uuid(), hidden: z.boolean() }))
+    .mutation(({ ctx, input }) => setEventHidden(ctx.db, input)),
 
   /** Admins only: every template, active or not (EVT-09). */
   templates: adminProcedure.query(({ ctx }) => listTemplates(ctx.db, ctx.locale, false)),

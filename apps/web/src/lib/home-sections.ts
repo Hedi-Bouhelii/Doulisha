@@ -9,11 +9,17 @@ interface Card {
 
 /**
  * What the home page shows (F-07): each event once. "Tonight" and "This
- * weekend" choose first, because they say more; "Trending" gets the rest, the
- * most booked first. When every section would be too short, the events there
+ * weekend" choose first, because they say more; "Trending" gets the rest:
+ * featured trips, then the most booked. When every section would be too short, the events there
  * are still shown, under "Trending".
  */
-export function homeSections<T extends Card>(lists: { next: T[]; tonight: T[]; weekend: T[] }) {
+export function homeSections<T extends Card>(lists: {
+  /** Trips put forward by an admin (ADM-01), which may be far ahead. */
+  featured?: T[];
+  next: T[];
+  tonight: T[];
+  weekend: T[];
+}) {
   const used = new Set<string>();
   const take = (events: T[], limit: number) => {
     const fresh = events.filter((event) => !used.has(event.id)).slice(0, limit);
@@ -23,9 +29,13 @@ export function homeSections<T extends Card>(lists: { next: T[]; tonight: T[]; w
   };
   const tonight = take(lists.tonight, 4);
   const weekend = take(lists.weekend, 4);
-  const popular = [...lists.next].sort(
-    (a, b) => b.placesTaken - a.placesTaken || a.startsAt.getTime() - b.startsAt.getTime(),
-  );
+  const featured = lists.featured ?? [];
+  const popular = [
+    ...featured,
+    ...lists.next
+      .filter((event) => !featured.some((f) => f.id === event.id))
+      .sort((a, b) => b.placesTaken - a.placesTaken || a.startsAt.getTime() - b.startsAt.getTime()),
+  ];
   const alone = tonight.length + weekend.length === 0;
   const trending = alone ? popular.slice(0, 8) : take(popular, 8);
   return { trending, tonight, weekend };

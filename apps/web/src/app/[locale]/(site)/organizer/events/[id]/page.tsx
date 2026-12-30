@@ -61,7 +61,7 @@ export default async function ManageEventPage({
   const tShare = await getTranslations('Share');
   const { event } = data;
   const present = attendees.filter((a) => a.checkedInAt).length;
-  const shareable = event.status !== 'draft' && event.visibility !== 'private';
+  const shareable = event.status !== 'draft' && event.visibility !== 'private' && !event.hiddenAt;
   const { delivers } = getSenders();
   const canNotify = delivers.sms || delivers.email;
   const locked = event.status === 'cancelled' || event.status === 'completed';
@@ -69,6 +69,15 @@ export default async function ManageEventPage({
 
   return (
     <div className="space-y-8">
+      {event.hiddenAt ? (
+        <p
+          role="status"
+          className="rounded-2xl bg-warning-soft px-4 py-3 text-sm font-medium text-warning"
+          data-testid="event-hidden"
+        >
+          {t('hiddenByTeam')}
+        </p>
+      ) : null}
       <div>
         <BackLink href="/organizer">{t('events')}</BackLink>
         <header className="grid gap-5 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-6 xl:grid-cols-[auto_minmax(0,1fr)_auto]">

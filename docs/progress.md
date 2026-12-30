@@ -29,8 +29,34 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | P1-21 | STU-01: poster and story templates, editable text                           | done   |
 | P1-22 | STU-02: captions in three languages                                         | done   |
 | P1-23 | WAP-02: WhatsApp alerts behind `WHATSAPP_ENABLED`                           | done   |
-| P1-24 | ACC-03, ADM-01: verification, moderation, featured trips                    | todo   |
-| P1-25 | ADM-02: KPI page                                                            | todo   |
+| P1-24 | ACC-03, ADM-01: verification, moderation, featured trips                    | done   |
+| P1-25 | ADM-02: KPI page                                                            | done   |
+
+## Phase 2 backlog
+
+Design in [tech-spec/phase-2.md](tech-spec/phase-2.md).
+
+| Task  | What                                                                           | Status |
+| ----- | ------------------------------------------------------------------------------ | ------ |
+| P2-01 | REC-03: answers schema, question bank, choice of the next question             | done   |
+| P2-02 | REC-04, REC-05: search, ranking, reasons, widening, refinements                | todo   |
+| P2-03 | REC-01: the flow at `/plan`, in the address bar, with location asked last (J8) | todo   |
+| P2-04 | REC-04: results on a map with cards                                            | todo   |
+| P2-05 | REC-06: join and "make it my trip", with the plan attached (J9, J10, INV-04)   | todo   |
+| P2-06 | REC-06: save, share and "plan something similar", preview image (J11)          | todo   |
+| P2-07 | REC-02: a typed sentence becomes answers, without AI                           | todo   |
+| P2-08 | AI-01: gateway, budget, log; used by REC-02 and the captions                   | todo   |
+| P2-09 | DSC-02: Planner first on the home page                                         | todo   |
+| P2-10 | REC-07: funnel, no-supply report, question bank editor                         | todo   |
+| P2-11 | DSC-04, PLC-02: place pages, enrichment, photos, reports                       | todo   |
+| P2-12 | DSC-06: favorites                                                              | todo   |
+| P2-13 | WAP-01, WAP-03, WAP-06: questions on WhatsApp, read only                       | todo   |
+| P2-14 | TRS-02: reviews by people who were there                                       | todo   |
+| P2-15 | SOC-01: followers hear about new trips                                         | todo   |
+| P2-16 | PRT-06: past attendees and re-invite; staff who check in                       | todo   |
+| P2-17 | EVT-04, EVT-06, EVT-07: minimum to confirm, GPX, weekly classes                | todo   |
+| P2-18 | ORG-04: plans and trial, paid offline, off until prices are set                | todo   |
+| P2-19 | STU-03, STU-04: photo library, backgrounds                                     | todo   |
 
 ## Task notes
 
@@ -189,3 +215,26 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - Without keys, development sends to `/dev/outbox`, and a live site shows nothing.
 - Fixed on the way: `offline-payment.int.test.ts` failed at times because the daily job of another test file released its expired offer.
 - Tests: `whatsapp.test.ts`, `whatsapp.int.test.ts`, `whatsapp.spec.ts`. Not tried against Meta: it needs founder actions 12 to 12c. Group messages, questions and answers (WAP-01, WAP-03) are phase 2.
+
+### P1-24 Verification, moderation, featured trips (ACC-03, ADM-01, TRS-01, done 2026-12-30)
+
+- Plan: a request button for organizers and three admin pages (organizers, reports, events), with counts of what waits on the back office's first page.
+- Verification is done by phone: no identity papers are collected (question for the founder). A refusal needs a reason, which the organizer reads. Every decision keeps its author and date.
+- Taking an event off the site hides it from lists, its page, bookings and its wall. Bookings and tickets stay valid and the organizer sees a notice. Everything an admin removes can be put back, except what its author deleted.
+- Featured trips lead "Trending" on the home page, with a label. Reports about people are only marked as handled; there is no account suspension yet.
+- The question bank named in ADM-01 belongs to the Planner (phase 2).
+- Tests: `admin.int.test.ts`, `home-sections.test.ts`, `admin.spec.ts`.
+
+### P1-25 Key figures (ADM-02, done 2026-12-30)
+
+- Plan: one admin page with the pilot's four measurable goals (cahier 15.2) and a table of the last six months.
+- An order is one booking, whatever its number of tickets; only confirmed ones count. "Booked on Doulisha" is the share participants made themselves, against bookings the organizer added.
+- Not measured yet: organizers ready to pay (ask them), and the Planner's figures (phase 2). Numbers are too small for charts; the table is enough.
+- Tests: `kpis.test.ts`, `admin.int.test.ts`, `admin.spec.ts`.
+
+### P2-01 Question bank (REC-01, REC-03, done 2026-12-30)
+
+- Plan: the answers as one schema shared by the address bar, links and the AI; the questions as data; the next question as a pure function.
+- At most four questions after the intent, one per answer, the place always last. Changing an answer keeps the others; only an activity of another intent is asked again.
+- Admins may change words, order, choices and intents, never the values, which the search has to understand. The editor comes with P2-10.
+- Tests: `question-bank.test.ts` goes through every intent.

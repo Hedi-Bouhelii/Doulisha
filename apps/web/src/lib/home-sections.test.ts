@@ -30,6 +30,17 @@ describe('home sections (F-07)', () => {
     expect(ids(homeSections({ next, tonight: [], weekend: [] }).trending)).toBe('2,3,1,4');
   });
 
+  it('puts featured trips before the most booked, even far ahead', () => {
+    const next = [event(1), event(2, 9), event(3, 4)];
+    const home = homeSections({
+      featured: [event(3, 4), event(30)],
+      next,
+      tonight: [],
+      weekend: [],
+    });
+    expect(ids(home.trending)).toBe('3,30,2,1');
+  });
+
   it('still shows one or two events when there is nothing else', () => {
     expect(homeSections({ next: [event(1)], tonight: [], weekend: [] }).trending).toHaveLength(1);
     expect(homeSections({ next: [], tonight: [], weekend: [] }).trending).toEqual([]);

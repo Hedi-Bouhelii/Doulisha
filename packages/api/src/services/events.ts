@@ -11,6 +11,7 @@ import {
   gt,
   gte,
   inArray,
+  isNotNull,
   isNull,
   lt,
   lte,
@@ -42,6 +43,7 @@ export interface EventCardDto {
   placesTaken: number;
   placesLeft: number | null;
   organizer: { name: string; slug: string; verified: boolean } | null;
+  featured: boolean;
 }
 
 /** Places left for "18/25" counters; null when the event has no capacity limit. */
@@ -54,8 +56,13 @@ export function placesLeft(capacity: number | null, placesTaken: number): number
  * Conditions every publicly listed event must meet. Private and unlisted
  * events are never listed (TRS-06), and past events are hidden (spec section 4).
  */
-export function publicListingConditions(now: Date): SQL[] {
+export function publicListingConditions(
+  now: Date,
+  /** Admins also see events taken off the site (TRS-01). */
+  { hidden = false }: { hidden?: boolean } = {},
+): SQL[] {
   return [
+    ...(hidden ? [] : [isNull(schema.events.hiddenAt)]),
     eq(schema.events.visibility, 'public'),
     inArray(schema.events.status, ['published', 'full']),
     isNull(schema.events.deletedAt),
@@ -76,6 +83,8 @@ export interface ListUpcomingInput {
   maxPriceMillimes?: number | undefined;
   /** DSC-01 "for whom". */
   audience?: string[] | undefined;
+  /** Only trips put forward by an admin (ADM-01). */
+  featured?: boolean | undefined;
   /** Only events with places left. */
   available?: boolean | undefined;
   /** DSC-02 "near me": within `radiusKm` of a point (PostGIS). */
@@ -113,6 +122,7 @@ export function filterConditions(input: ListUpcomingInput, now: Date): SQL[] {
   if (input.available) {
     conditions.push(or(isNull(e.capacity), lt(e.placesTaken, e.capacity))!);
   }
+  if (input.featured) conditions.push(isNotNull(e.featuredAt));
   if (input.near) {
     conditions.push(
       sql`ST_DWithin(${e.location}, ST_SetSRID(ST_MakePoint(${input.near.lng}, ${input.near.lat}), 4326)::geography, ${input.near.radiusKm * 1000})`,
@@ -245,6 +255,7 @@ function toEventCard(
     organizer: organizer
       ? { name: organizer.name, slug: organizer.slug, verified: organizer.verifiedAt !== null }
       : null,
+    featured: event.featuredAt !== null,
   };
 }
 
@@ -272,6 +283,7 @@ export async function listPastPublicEvents(
         eq(e.visibility, 'public'),
         inArray(e.status, ['published', 'full', 'completed']),
         isNull(e.deletedAt),
+        isNull(e.hiddenAt),
         lte(e.startsAt, now),
         eq(e.organizerProfileId, input.organizerProfileId),
       ),

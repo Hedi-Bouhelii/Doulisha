@@ -26,6 +26,7 @@ export const eventsRouter = router({
           .max(5)
           .optional(),
         available: z.boolean().optional(),
+        featured: z.boolean().optional(),
         near: z
           .object({
             lat: z.number().min(-90).max(90),

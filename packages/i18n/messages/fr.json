@@ -290,7 +290,10 @@
     "tooManyFeedback": "Vous avez déjà envoyé plusieurs messages aujourd’hui. Réessayez demain.",
     "tooManyCodes": "Trop de codes demandés aujourd’hui. Réessayez demain.",
     "wrongCode": "Ce code n’est pas le bon, ou il a expiré.",
-    "whatsappFailed": "WhatsApp n’a pas pu envoyer le code. Vérifiez que ce numéro a WhatsApp."
+    "whatsappFailed": "WhatsApp n’a pas pu envoyer le code. Vérifiez que ce numéro a WhatsApp.",
+    "alreadyVerified": "Votre profil est déjà vérifié.",
+    "reasonRequired": "Indiquez la raison.",
+    "cannotRestore": "Ce contenu a été supprimé par son auteur."
   },
   "Dev": {
     "outboxTitle": "Boîte d’envoi (développement)",
@@ -628,7 +631,8 @@
     "byName": "Sans billet : par le nom",
     "nobodyFound": "Personne à ce nom.",
     "checkInShort": "Entrée",
-    "offeredUntil": "Place proposée jusqu’au {date}"
+    "offeredUntil": "Place proposée jusqu’au {date}",
+    "hiddenByTeam": "L’équipe Doulisha a retiré cet événement du site. Les réservations restent valables. Écrivez-nous avec « Un problème ? » pour en parler."
   },
   "Wizard": {
     "newTitle": "Qu’organisez-vous ?",
@@ -1379,5 +1383,81 @@
       "awaiting_payment": "en attente de paiement",
       "waitlisted": "sur liste d’attente"
     }
+  },
+  "AdminTools": {
+    "organizers": "Vérification des organisateurs",
+    "organizersHint": "Appelez l’organisateur, regardez sa page et ses réseaux, puis décidez.",
+    "requests": "Demandes ({count})",
+    "noRequests": "Aucune demande en attente.",
+    "verified": "Vérifiés ({count})",
+    "published": "{count, plural, =0 {aucun événement publié} one {# événement publié} other {# événements publiés}}",
+    "asked": "demande du {date}",
+    "verify": "Vérifier",
+    "refuse": "Refuser",
+    "removeBadge": "Retirer le badge",
+    "reason": "Raison",
+    "reasonHint": "L’organisateur lira ce texte.",
+    "cancel": "Annuler",
+    "reports": "Signalements",
+    "reportsHint": "Ce que les membres ont signalé. Tout ce que vous retirez peut être remis.",
+    "noReports": "Aucun signalement en attente.",
+    "handled": "Derniers signalements traités",
+    "targets": {
+      "event": "Événement",
+      "post": "Publication",
+      "comment": "Commentaire",
+      "message": "Message",
+      "user": "Membre",
+      "organizer": "Organisateur"
+    },
+    "removed": "Retiré",
+    "gone": "Ce contenu n’existe plus.",
+    "open": "Voir la page",
+    "remove": "Retirer",
+    "hide": "Retirer du site",
+    "keep": "Laisser en ligne",
+    "markHandled": "Marquer comme traité",
+    "restore": "Remettre en ligne",
+    "events": "Événements à la une",
+    "eventsHint": "Mettez une sortie en avant sur l’accueil, ou retirez-la du site. Ses réservations restent valables.",
+    "search": "Titre ou ville",
+    "noEvents": "Aucun événement à venir.",
+    "featured": "À la une",
+    "hidden": "Retiré du site",
+    "feature": "Mettre à la une",
+    "unfeature": "Ne plus mettre à la une"
+  },
+  "Verification": {
+    "title": "Badge « vérifié »",
+    "hint": "Le badge montre aux participants que l’équipe Doulisha vous connaît. Demandez-le : nous vous appellerons sur le numéro de votre profil.",
+    "pending": "Demande envoyée. L’équipe vous appellera sur le numéro de votre profil.",
+    "refused": "Le badge n’a pas été accordé :",
+    "ask": "Demander la vérification"
+  },
+  "Kpis": {
+    "title": "Chiffres clés",
+    "hint": "Où en est le pilote par rapport à ses objectifs.",
+    "thisMonth": "Ce mois-ci",
+    "sinceStart": "Depuis le début",
+    "goal": "Objectif : {goal}",
+    "goalReached": "Objectif atteint ({goal})",
+    "byMonth": "Mois par mois",
+    "month": "Mois",
+    "definitions": "Ce que comptent ces chiffres",
+    "names": {
+      "activeOrganizers": "Organisateurs actifs",
+      "tripsPublished": "Sorties publiées",
+      "bookings": "Réservations",
+      "onlineShare": "Réservé sur Doulisha",
+      "privateTrips": "Événements privés",
+      "newAccounts": "Nouveaux comptes"
+    },
+    "explain": {
+      "activeOrganizers": ": ont publié une sortie ou reçu une réservation dans le mois.",
+      "bookings": ": confirmées, faites sur Doulisha ou ajoutées par l’organisateur.",
+      "onlineShare": ": part des réservations faites par les participants eux-mêmes."
+    },
+    "places": "{count, plural, =0 {Le catalogue de lieux est vide.} one {# lieu dans le catalogue.} other {# lieux dans le catalogue.}}",
+    "planner": "Les chiffres du Planner arriveront avec lui."
   }
 }

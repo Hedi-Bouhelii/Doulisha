@@ -1,11 +1,11 @@
-import { categories as categoryDefs, templateDefinitions } from '@doulisha/templates';
+import { categories as categoryDefs, questionBank, templateDefinitions } from '@doulisha/templates';
 import { inArray } from 'drizzle-orm';
 
 import type { Executor } from './client';
 import * as s from './schema';
 
 /**
- * Categories and templates every database needs (EVT-09): without them nobody
+ * Categories, templates (EVT-09) and Planner questions (REC-03) every database needs: without them nobody
  * can create an event. Adds the missing ones only, so admin edits made in
  * /admin/templates survive; `db:sync-templates` is the tool that overwrites.
  */
@@ -46,5 +46,15 @@ export async function ensureReferenceData(db: Executor) {
     .onConflictDoNothing({ target: s.templates.key })
     .returning({ key: s.templates.key });
 
-  return { categories: addedCategories.length, templates: addedTemplates.length };
+  const addedQuestions = await db
+    .insert(s.plannerQuestions)
+    .values(questionBank)
+    .onConflictDoNothing({ target: s.plannerQuestions.key })
+    .returning({ key: s.plannerQuestions.key });
+
+  return {
+    categories: addedCategories.length,
+    templates: addedTemplates.length,
+    questions: addedQuestions.length,
+  };
 }

@@ -23,6 +23,7 @@ import {
   removePhoto,
   updateProfile,
 } from '../services/organizers';
+import { requestVerification } from '../services/verification';
 import { paymentsInbox, receiptsToVerify } from '../services/payment-review';
 import {
   cancelReservation,
@@ -57,6 +58,11 @@ export const organizerRouter = router({
 
   /** The member's organizer profile with its photos (null if none). */
   myProfile: protectedProcedure.query(({ ctx }) => getOwnProfileDetail(ctx.db, ctx.actor)),
+
+  /** ACC-03: asks for the verified badge. */
+  requestVerification: protectedProcedure
+    .input(z.object({ profileId: z.uuid() }))
+    .mutation(({ ctx, input }) => requestVerification(ctx.db, ctx.actor, input.profileId)),
 
   /** Adds an uploaded photo of a past event to the profile (at most 12). */
   addPhoto: protectedProcedure

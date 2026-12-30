@@ -4,6 +4,20 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: the Planner's questions (REC-01, REC-03, 2026-12-30)
+
+- Questions, their order and their choices are data; the same answers always lead to the same question. Migration `0017_planner_questions.sql`, additive. No screen yet.
+
+### Added: key figures of the pilot (ADM-02, 2026-12-30)
+
+- `/admin/kpis` compares active organizers, trips published, bookings and the share made on Doulisha with the pilot's goals, month by month.
+
+### Added: verification, moderation and featured trips (ACC-03, ADM-01, TRS-01, 2026-12-30)
+
+- Organizers ask for the verified badge from their profile; admins accept, refuse with a reason, or take it back at `/admin/organizers`.
+- Admins answer reports at `/admin/reports`: a reported event, post, comment or message can be taken off the site and put back. Bookings of a hidden event stay valid.
+- Admins choose the trips that lead "Trending" on the home page at `/admin/events`. Migration `0016_admin_tools.sql`, additive.
+
 ### Added: WhatsApp alerts to organizers (WAP-02, ADR 0030, 2026-12-30)
 
 - Organizers can prove their WhatsApp number and choose the alerts they get: new booking, receipt to check, event full, cancellation, and a summary the evening before a trip. Off until `WHATSAPP_ENABLED`, `WHATSAPP_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID` are set. Migration `0015_whatsapp_alerts.sql`, additive. New evening job `/api/cron/evening`.

@@ -1,6 +1,6 @@
 import type { Executor } from '@doulisha/db';
 import { schema } from '@doulisha/db';
-import { and, desc, eq, gt, inArray, or, sql, type SQL } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, isNull, or, sql, type SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 
 import {
@@ -173,7 +173,7 @@ export async function getThread(
       schema.rsvps,
       and(eq(schema.rsvps.eventId, event.id), eq(schema.rsvps.userId, m.senderId)),
     )
-    .where(eq(m.conversationId, conversationId))
+    .where(and(eq(m.conversationId, conversationId), isNull(m.deletedAt)))
     .orderBy(desc(m.createdAt))
     .limit(THREAD_PAGE);
 
@@ -265,7 +265,7 @@ function inboxCondition(actor: Actor): SQL {
 }
 
 function unreadCount(actor: Actor) {
-  return sql<number>`(select count(*)::int from ${m} where ${m.conversationId} = ${c.id} and ${m.senderId} <> ${actor.userId} and ${m.senderId} not in (select ${schema.blocks.blockedId} from ${schema.blocks} where ${schema.blocks.blockerId} = ${actor.userId}) and ${m.createdAt} > coalesce((select ${schema.conversationReads.lastReadAt} from ${schema.conversationReads} where ${schema.conversationReads.conversationId} = ${c.id} and ${schema.conversationReads.userId} = ${actor.userId}), 'epoch'::timestamptz))`;
+  return sql<number>`(select count(*)::int from ${m} where ${m.conversationId} = ${c.id} and ${m.deletedAt} is null and ${m.senderId} <> ${actor.userId} and ${m.senderId} not in (select ${schema.blocks.blockedId} from ${schema.blocks} where ${schema.blocks.blockerId} = ${actor.userId}) and ${m.createdAt} > coalesce((select ${schema.conversationReads.lastReadAt} from ${schema.conversationReads} where ${schema.conversationReads.conversationId} = ${c.id} and ${schema.conversationReads.userId} = ${actor.userId}), 'epoch'::timestamptz))`;
 }
 
 /** "Messages": every conversation of the actor, latest first, with unread counts. */
@@ -283,7 +283,7 @@ export async function listInbox(db: Executor, actor: Actor) {
       lastMessageAt: c.lastMessageAt,
       lastMessage: sql<
         string | null
-      >`(select ${m.body} from ${m} where ${m.conversationId} = ${c.id} order by ${m.createdAt} desc limit 1)`,
+      >`(select ${m.body} from ${m} where ${m.conversationId} = ${c.id} and ${m.deletedAt} is null order by ${m.createdAt} desc limit 1)`,
       unread: unreadCount(actor),
     })
     .from(c)

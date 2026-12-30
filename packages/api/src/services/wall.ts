@@ -29,6 +29,7 @@ async function loadWallEvent(db: Executor, eventId: string) {
       visibility: schema.events.visibility,
       status: schema.events.status,
       deletedAt: schema.events.deletedAt,
+      hiddenAt: schema.events.hiddenAt,
       creatorId: schema.events.creatorId,
       organizerOwnerId: schema.organizerProfiles.ownerUserId,
     })
@@ -39,7 +40,8 @@ async function loadWallEvent(db: Executor, eventId: string) {
     )
     .where(eq(schema.events.id, eventId));
   // Private events have no wall; say "not found" so nobody learns they exist.
-  if (!event || !wallOpen(event)) throw new AppError('NOT_FOUND', 'errors.notFound');
+  if (!event || event.hiddenAt || !wallOpen(event))
+    throw new AppError('NOT_FOUND', 'errors.notFound');
   return event;
 }
 type WallEvent = Awaited<ReturnType<typeof loadWallEvent>>;

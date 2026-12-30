@@ -264,15 +264,18 @@ export const providerProfiles = pgTable(
   (t) => [index().on(t.ownerUserId), index().on(t.type, t.city)],
 );
 
-/** ACC-04 verification requests; files live in the private bucket. */
+/**
+ * ACC-03 verification requests and decisions. Doulisha checks organizers by
+ * phone; the document columns are for papers, if they are ever asked for.
+ */
 export const verifications = pgTable(
   'verifications',
   {
     id: id(),
     organizerProfileId: uuid().references(() => organizerProfiles.id, { onDelete: 'cascade' }),
     providerProfileId: uuid().references(() => providerProfiles.id, { onDelete: 'cascade' }),
-    documentType: verificationDocument().notNull(),
-    fileKey: text().notNull(),
+    documentType: verificationDocument(),
+    fileKey: text(),
     status: reviewStatus().notNull().default('pending'),
     reviewedBy: uuid().references(() => users.id, { onDelete: 'set null' }),
     reviewedAt: timestamp({ withTimezone: true }),
@@ -284,6 +287,10 @@ export const verifications = pgTable(
     index().on(t.providerProfileId),
     index().on(t.reviewedBy),
     index().on(t.status),
+    // One open request per organizer.
+    uniqueIndex('verifications_one_pending')
+      .on(t.organizerProfileId)
+      .where(sql`${t.status} = 'pending'`),
   ],
 );
 
