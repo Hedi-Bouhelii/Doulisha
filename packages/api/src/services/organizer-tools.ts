@@ -12,6 +12,7 @@ import { randomCode } from './booking';
 import { loadManagedEvent } from './event-editor';
 import { recordManualPayment } from './payments';
 import { lockEventStock, movePlaces, releaseExpired } from './stock';
+import { tellOffers } from './waitlist';
 import { loadMediaRefs, pickMedia } from './media-refs';
 
 /** PRT-01 payment status of a person, from their order. */
@@ -105,6 +106,8 @@ export async function listAttendees(db: Executor, actor: Actor, eventId: string)
     bookingStatus: booking.status,
     /** Payment deadline of a D17 or transfer reservation (null while a receipt is reviewed). */
     paymentDeadline: booking.status === 'held' ? booking.holdExpiresAt : null,
+    /** Until when a place is offered to someone from the waitlist (PRT-04). */
+    offerExpiresAt: booking.status === 'offered' ? booking.offerExpiresAt : null,
     payment: attendeePayment(order, booking.status),
     proofs: proofs.filter((p) => p.orderId === order.id),
     refundRequests: refunds
@@ -174,6 +177,7 @@ export async function addManualAttendee(
     );
     return total > 0 ? order!.id : null;
   });
+  await tellOffers(db, deps, input.eventId, now);
   if (orderId && input.paid)
     await recordManualPayment(deps, actor.userId, orderId, input.method, now);
 }

@@ -15,6 +15,7 @@ import type { Actor } from '../permissions';
 import { track } from './analytics';
 import { notifyBuyer } from './notices';
 import { startPayment } from './payments';
+import { tellOffers } from './waitlist';
 import { HOLD_MINUTES, lockEventStock, releaseExpired, movePlaces } from './stock';
 
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -104,6 +105,8 @@ export async function createBooking(
   const created = await deps.transaction((tx) =>
     bookInTransaction(tx, actor, input, locale, now, onlineEnabled(deps)),
   );
+  // Booking first releases what expired, which can offer a place to the waitlist.
+  await tellOffers(db, deps, input.eventId, now);
 
   if (created.paymentToStart) {
     const redirectUrl = await startPayment(db, deps, {

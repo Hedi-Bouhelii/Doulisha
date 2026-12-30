@@ -20,7 +20,7 @@ import { duplicateEvent, updateEvent } from '../services/event-editor';
 import { addManualAttendee, checkIn } from '../services/organizer-tools';
 import { getMyOrder } from '../services/tickets';
 import { runDailyJob, tomorrowInTunis } from '../services/jobs';
-import { cancelEvent } from '../services/refunds';
+import { cancelEvent, cancelOwnBooking } from '../services/refunds';
 
 loadRootEnv();
 if (process.env.NEON_BRANCH === 'production') {
@@ -348,6 +348,37 @@ describe('the daily job', () => {
       .where(eq(schema.bookings.eventId, event.id));
     await runDailyJob(db, deps);
     expect(await placesTaken(event.id)).toBe(0);
+  });
+});
+
+describe('a place that frees up (PRT-04, J6)', () => {
+  const offerTo = async (cancel: string) => {
+    await cancelOwnBooking(db, deps, buyer, cancel);
+    return sent.filter((n) => n.kind === 'waitlist_offer');
+  };
+
+  it('is announced once to the next person on the waitlist, with its deadline', async () => {
+    const event = await createEvent(0, { capacity: 1 });
+    const first = await book(event);
+    const second = await book(event);
+    await book(event);
+    const offers = await offerTo(first.reference);
+    expect(offers.map((n) => n.reference)).toEqual([second.reference]);
+    expect(offers[0]!.deadline!.getTime()).toBeGreaterThan(Date.now() + 23 * HOUR);
+    expect(offers[0]!.tickets).toEqual([]);
+    await runDailyJob(db, deps);
+    expect(kinds(event.title).filter((k) => k === 'waitlist_offer')).toHaveLength(1);
+  });
+
+  it('is announced by the daily job when the message failed', async () => {
+    const event = await createEvent(0, { capacity: 1 });
+    const first = await book(event);
+    await book(event);
+    broken = true;
+    expect(await offerTo(first.reference)).toEqual([]);
+    broken = false;
+    await runDailyJob(db, deps);
+    expect(kinds(event.title)).toContain('waitlist_offer');
   });
 });
 

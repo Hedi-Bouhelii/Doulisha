@@ -11,6 +11,7 @@ import type { Actor } from '../permissions';
 import { reachBuyers } from './notices';
 import { getOwnOrder, organizerKey } from './payments';
 import { lockEventStock, movePlaces, offerFreedPlaces, orderBookings } from './stock';
+import { tellOffers } from './waitlist';
 
 const ACTIVE_BOOKINGS = ['held', 'confirmed', 'offered', 'waitlisted'] as const;
 
@@ -91,7 +92,7 @@ export async function cancelOwnBooking(
   if (!['pending', 'awaiting_payment', 'partially_paid', 'paid'].includes(order.status)) {
     throw new AppError('BAD_REQUEST', 'errors.cannotCancel');
   }
-  return deps.transaction(async (tx) => {
+  const result = await deps.transaction(async (tx) => {
     const stock = await lockEventStock(tx, order.eventId!);
     if (!stock) throw new AppError('NOT_FOUND', 'errors.notFound');
     if (stock.event.startsAt <= now) throw new AppError('BAD_REQUEST', 'errors.cannotCancel');
@@ -100,10 +101,12 @@ export async function cancelOwnBooking(
       .from(schema.orders)
       .where(eq(schema.orders.id, order.id))
       .for('update');
-    const result = await cancelOrderInTransaction(tx, stock, locked!, actor!.userId, false, now);
+    const own = await cancelOrderInTransaction(tx, stock, locked!, actor!.userId, false, now);
     const offered = await offerFreedPlaces(tx, stock, now);
-    return { ...result, offered: offered.length };
+    return { ...own, offered: offered.length };
   });
+  await tellOffers(db, deps, order.eventId, now);
+  return result;
 }
 
 async function reverseLedger(

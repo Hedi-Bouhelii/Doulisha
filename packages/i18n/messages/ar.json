@@ -618,7 +618,8 @@
     "absent": "{count, plural, zero {لا غائبين} one {غائب واحد} two {غائبان} few {# غائبين} many {# غائبًا} other {# غائب}}",
     "byName": "بدون تذكرة: بالاسم",
     "nobodyFound": "لا أحد بهذا الاسم.",
-    "checkInShort": "دخول"
+    "checkInShort": "دخول",
+    "offeredUntil": "المكان معروض عليه حتى {date}"
   },
   "Wizard": {
     "newTitle": "ماذا تنظّم؟",
@@ -1010,7 +1011,9 @@
     "event_cancelled_refundSubject": "أُلغي {event}",
     "open": "عرض حجزي",
     "broadcast": "دوليشة: رسالة من منظّم {event}: «{note}»",
-    "broadcastSubject": "رسالة بخصوص {event}"
+    "broadcastSubject": "رسالة بخصوص {event}",
+    "waitlist_offer": "دوليشة: توفّر مكان في {event} ({reference}). {when}. أكّد قبل {deadline}، وإلا ذهب المكان إلى الشخص التالي.",
+    "waitlist_offerSubject": "مكان لك: {event}"
   },
   "Account": {
     "title": "حسابي",

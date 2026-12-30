@@ -6,6 +6,7 @@ import type { ServiceDeps } from '../deps';
 import type { Actor } from '../permissions';
 import { loadManagedEvent } from './event-editor';
 import { lockEventStock, releaseExpired } from './stock';
+import { tellOffers } from './waitlist';
 
 type ManualMethod = 'd17' | 'bank_transfer' | 'cash';
 
@@ -56,6 +57,7 @@ async function releaseLapsed(deps: ServiceDeps, db: Executor, eventIds: string[]
       const stock = await lockEventStock(tx, eventId);
       if (stock) await releaseExpired(tx, stock, now);
     });
+    await tellOffers(db, deps, eventId, now);
   }
 }
 
