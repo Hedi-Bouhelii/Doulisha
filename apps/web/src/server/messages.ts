@@ -1,7 +1,7 @@
 import 'server-only';
 
-import type { BuyerNotice } from '@doulisha/api';
-import { formatEventDateTime, formatPrice, getDirection } from '@doulisha/i18n';
+import type { BuyerNotice, FollowNews } from '@doulisha/api';
+import { cityName, formatEventDateTime, formatPrice, getDirection } from '@doulisha/i18n';
 import {
   createMissingSender,
   createResendSender,
@@ -118,4 +118,48 @@ export async function sendBuyerNotice(notice: BuyerNotice, appUrl: string) {
       images: images.map(({ id, png }) => ({ id, png })),
     });
   }
+}
+
+/** SOC-01: new trips of the organizers a member follows, with a link that stops these e-mails. */
+export async function sendFollowNews(news: FollowNews, appUrl: string, stopQuery: string) {
+  const { locale, trips } = news;
+  const t = await getTranslations({ locale, namespace: 'FollowNews' });
+  const count = trips.length + news.more;
+  const subject = t('subject', { count, organizer: trips[0]?.organizer ?? '' });
+  const intro = t('intro', { count });
+  const more = news.more > 0 ? t('more', { count: news.more }) : null;
+  const links = trips.map((trip) => ({
+    label: trip.title,
+    detail: [
+      trip.organizer,
+      formatEventDateTime(trip.startsAt, locale),
+      cityName(trip.city, locale),
+    ]
+      .filter(Boolean)
+      .join(' · '),
+    url: `${appUrl}/${locale}/events/${trip.slug}`,
+  }));
+  const feed = { label: t('open'), url: `${appUrl}/${locale}/feed` };
+  const stop = { label: t('stop'), url: `${appUrl}/${locale}/unsubscribe?${stopQuery}` };
+  await getSenders().email.send({
+    to: news.to,
+    subject,
+    text: [
+      intro,
+      ...links.map((link) => `${link.label}\n${link.detail}\n${link.url}`),
+      ...(more ? [more] : []),
+      `${feed.label}: ${feed.url}`,
+      `${t('why')}\n${stop.label}: ${stop.url}`,
+    ].join('\n\n'),
+    html: renderEmailHtml({
+      locale,
+      dir: getDirection(locale),
+      title: subject,
+      text: [intro, more].filter(Boolean).join(' '),
+      links,
+      button: feed,
+      footer: { text: t('why'), ...stop },
+    }),
+    unsubscribeUrl: `${appUrl}/api/unsubscribe?${stopQuery}`,
+  });
 }

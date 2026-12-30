@@ -71,6 +71,7 @@ pnpm --filter @doulisha/db exec drizzle-kit check   # CI: migrations consistent 
 - `0023_favorites.sql` (DSC-06), additive: table `favorites`, deleted with its member, trip, place or plan. To roll back, drop it.
 - `0024_whatsapp_inbound.sql` (WAP-01), additive: table `whatsapp_inbound`. To roll back, drop it.
 - `0025_reviews.sql` (TRS-02), additive: table `reviews`, deleted with its trip or author, and the value `review` in `report_target`. To roll back, drop the table and delete the reports that use the value; the value itself can stay.
+- `0026_follow_notices.sql` (SOC-01), additive: table `follow_notices`. To roll back, drop it; the choice to stop these e-mails is in `notification_preferences` and stays.
 - Never run `drizzle-kit push` against production.
 - **Production migrates itself** (ADR 0020): the web build starts with `pnpm --filter @doulisha/db db:deploy`, which, on a Vercel production deployment only, applies the migrations and adds missing categories and templates (`ensureReferenceData`, also used by the seed). Keep migrations backward compatible: the new schema is live a few minutes before the new code.
 

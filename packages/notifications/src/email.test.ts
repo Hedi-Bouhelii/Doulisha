@@ -23,6 +23,21 @@ describe('Resend sender (F-05)', () => {
     });
   });
 
+  it('lets mail apps stop news in one tap', async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>(() => Promise.resolve(new Response('{}')));
+    const unsubscribeUrl = 'https://doulisha.test/api/unsubscribe?u=1&k=2';
+    await createResendSender({ apiKey: 'k', from: 'x', fetch }).send({
+      ...message,
+      unsubscribeUrl,
+    });
+    expect(JSON.parse(fetch.mock.calls[0]![1]!.body as string)).toMatchObject({
+      headers: {
+        'List-Unsubscribe': `<${unsubscribeUrl}>`,
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+      },
+    });
+  });
+
   it('waits when the rate limit is reached, then sends', async () => {
     const wait = vi.fn(() => Promise.resolve());
     const fetch = vi

@@ -52,7 +52,7 @@ Design in [tech-spec/phase-2.md](tech-spec/phase-2.md).
 | P2-12 | DSC-06: favorites                                                              | done   |
 | P2-13 | WAP-01, WAP-03, WAP-06: questions on WhatsApp, read only                       | done   |
 | P2-14 | TRS-02: reviews by people who were there                                       | done   |
-| P2-15 | SOC-01: followers hear about new trips                                         | todo   |
+| P2-15 | SOC-01: followers hear about new trips                                         | done   |
 | P2-16 | PRT-06: past attendees and re-invite; staff who check in                       | todo   |
 | P2-17 | EVT-04, EVT-06, EVT-07: minimum to confirm, GPX, weekly classes                | todo   |
 | P2-18 | ORG-04: plans and trial, paid offline, off until prices are set                | todo   |
@@ -231,6 +231,13 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - An order is one booking, whatever its number of tickets; only confirmed ones count. "Booked on Doulisha" is the share participants made themselves, against bookings the organizer added.
 - Not measured yet: organizers ready to pay (ask them), and the Planner's figures (phase 2). Numbers are too small for charts; the table is enough.
 - Tests: `kpis.test.ts`, `admin.int.test.ts`, `admin.spec.ts`.
+
+### P2-15 Followers hear about new trips (SOC-01, done 2026-12-30)
+
+- Plan: the daily job sends one e-mail per member with everything new; a row per member and trip keeps each told once; the choice goes in `notification_preferences`, which existed.
+- E-mail only: an SMS costs the founder money for each follower. Members with a phone number alone see the trips in their feed.
+- Only trips published in the last three days count, so turning e-mail on does not send old news.
+- Tests: `follow-news.int.test.ts`, `email.test.ts`, `follow-news.spec.ts`.
 
 ### P2-14 Reviews (TRS-02, done 2026-12-30)
 

@@ -1857,5 +1857,23 @@
     "replyLabel": "Your answer, visible to everyone",
     "cancel": "Cancel",
     "invite": "Leave a review"
+  },
+  "FollowNews": {
+    "subject": "{count, plural, one {New trip from {organizer}} other {# new trips to discover}}",
+    "intro": "{count, plural, one {An organizer you follow has a new trip.} other {Organizers you follow have new trips.}}",
+    "more": "{count, plural, one {And one more in your feed.} other {And # more in your feed.}}",
+    "open": "See my feed",
+    "why": "You receive this e-mail because you follow organizers on Doulisha.",
+    "stop": "Stop these e-mails",
+    "setting": "New trips by e-mail",
+    "settingHint": "One e-mail a day at most, when an organizer you follow publishes a trip.",
+    "noEmail": "Add an e-mail address to your account to receive them.",
+    "title": "Messages",
+    "stopTitle": "Stop e-mails about new trips?",
+    "stopHint": "You will still follow your organizers: their trips stay in your feed. Messages about your bookings continue.",
+    "stopped": "Done. You will not receive these e-mails any more.",
+    "stoppedHint": "You can turn them on again in “My account”.",
+    "badLink": "This link is not valid. You can stop these e-mails in “My account”.",
+    "account": "My account"
   }
 }

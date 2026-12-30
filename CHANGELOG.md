@@ -4,6 +4,12 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: followers hear about new trips (SOC-01, 2026-12-30)
+
+- Members who follow an organizer get an e-mail with their new public trips: one a day at most, each trip once, only at an address they proved. A switch in "My account", a link in each e-mail and the mail app's own button stop them, without signing in.
+- Part of the daily job; nothing is sent until e-mail is set up.
+- Migration `0026_follow_notices.sql`, additive: table `follow_notices`.
+
 ### Added: reviews by people who were there (TRS-02, 2026-12-30)
 
 - Once a trip is over, participants who were checked in give 1 to 5 stars and a few words; their ticket invites them to. They can change or delete their review.

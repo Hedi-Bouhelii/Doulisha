@@ -10,6 +10,7 @@ import { getSession } from '@/server/auth';
 import { api } from '@/trpc/server';
 
 import { ConnectedAccounts } from './connected-accounts';
+import { NewsSettings } from './news-settings';
 import { BlockedList, PrivacySettings } from './privacy-settings';
 
 export async function generateMetadata({
@@ -32,10 +33,11 @@ export default async function AccountPage({
     redirect({ href: `/sign-in?next=${encodeURIComponent('/account')}`, locale });
   }
   const caller = await api();
-  const [methods, privacy, blocked] = await Promise.all([
+  const [methods, privacy, blocked, news] = await Promise.all([
     caller.account.signInMethods(),
     caller.account.privacy(),
     caller.safety.blocked(),
+    caller.account.newsEmails(),
   ]);
   const configured = socialProviderList(getServerEnv());
   // Connected providers stay listed even if their keys were removed since.
@@ -64,6 +66,7 @@ export default async function AccountPage({
         linked={typeof sp.linked === 'string' ? sp.linked : undefined}
       />
       <PrivacySettings userId={session!.user.id} initial={privacy} />
+      <NewsSettings enabled={news} hasEmail={Boolean(methods.email)} />
       <BlockedList people={blocked} />
     </div>
   );

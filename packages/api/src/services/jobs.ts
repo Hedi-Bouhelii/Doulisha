@@ -5,6 +5,7 @@ import { and, eq, gt, gte, inArray, isNotNull, lt, or, sum } from 'drizzle-orm';
 
 import type { ServiceDeps } from '../deps';
 import { sendChange } from './changes';
+import { tellFollowers } from './follow-news';
 import { notifyOnce, ordersOf } from './notices';
 import { lockEventStock, releaseExpired } from './stock';
 import { tellOffers } from './waitlist';
@@ -27,11 +28,12 @@ export function tomorrowInTunis(now: Date): { from: Date; to: Date } {
  * The daily job (F-05), run every morning by Vercel Cron: frees places of
  * lapsed reservations and offers, tells the waitlist about places offered to it,
  * tells participants about changes their
- * organizer did not announce, and reminds those who go tomorrow. Safe to run
+ * organizer did not announce, tells followers about new trips, and reminds
+ * those who go tomorrow. Safe to run
  * again: nothing is sent twice, and one failure does not stop the rest.
  */
 export async function runDailyJob(db: Executor, deps: ServiceDeps, now = new Date()) {
-  const result = { released: 0, offers: 0, changes: 0, reminders: 0, failures: 0 };
+  const result = { released: 0, offers: 0, changes: 0, reminders: 0, followers: 0, failures: 0 };
   // Messages are sent here, not after the answer, so the result tells what happened.
   const inline: ServiceDeps = {
     ...deps,
@@ -85,6 +87,12 @@ export async function runDailyJob(db: Executor, deps: ServiceDeps, now = new Dat
   }
 
   await attempt(() => forgetUnknownNumbers(db, now));
+
+  await attempt(async () => {
+    const { told, failures } = await tellFollowers(db, deps, now);
+    result.followers += told;
+    result.failures += failures;
+  });
 
   const { from } = tomorrowInTunis(now);
   const tomorrow = await eventsTomorrow(db, now);
