@@ -8,6 +8,7 @@ import { cache } from 'react';
 
 import { GroupChatButton } from '@/components/doulisha/chat';
 import { HillsBackdrop } from '@/components/doulisha/decor';
+import { DirectionsLink } from '@/components/doulisha/directions-link';
 import { FriendsGoing, initials } from '@/components/doulisha/friends-going';
 import { Badge } from '@/components/ui/badge';
 import { MediaImage } from '@/components/doulisha/media-image';
@@ -17,6 +18,7 @@ import { Link } from '@/i18n/navigation';
 import { getSession } from '@/server/auth';
 import { api } from '@/trpc/server';
 
+import { InvitePlan } from './invite-plan';
 import { RsvpForm } from './rsvp-form';
 
 const loadInvitation = cache(async (token: string) => {
@@ -119,6 +121,7 @@ export default async function InvitationPage({ params }: PageProps<'/[locale]/in
               </span>
             ) : null}
           </div>
+          {invitation.point ? <DirectionsLink point={invitation.point} /> : null}
           {invitation.addressHidden ? (
             <p className="text-sm text-muted-foreground">{t('addressHidden')}</p>
           ) : null}
@@ -158,6 +161,13 @@ export default async function InvitationPage({ params }: PageProps<'/[locale]/in
           />
         )}
       </div>
+
+      <InvitePlan
+        eventId={invitation.eventId}
+        startsAt={invitation.startsAt}
+        plan={invitation.plan}
+        canEdit={invitation.isHost && !cancelled && !past}
+      />
 
       {/* COM-06: hosts and guests who answered going or maybe share one chat. */}
       {!cancelled &&

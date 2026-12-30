@@ -13,10 +13,12 @@ import { absoluteUrl } from '@/lib/site';
 import { api } from '@/trpc/server';
 
 import { InviteLinkActions } from './invite-link-actions';
+import { requireMember } from './require-member';
 
 /** The member's private events, each with its invitation link (INV-01/02). */
 export default async function HostPage({ params }: PageProps<'/[locale]/host'>) {
   const locale = await resolveLocale(params);
+  await requireMember(locale, '/host');
   const t = await getTranslations('Host');
   const events = await (await api()).invitations.hosted();
 

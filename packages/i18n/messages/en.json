@@ -821,7 +821,26 @@
     "whereHint": "An address or a description of the place.",
     "cityPlaceholder": "e.g. Tunis",
     "coverFormats": "JPG, PNG, WebP or HEIC · 10 MB maximum",
-    "createHint": "You then get a link to share on WhatsApp."
+    "createHint": "You then get a link to share on WhatsApp.",
+    "plan": {
+      "title": "The plan (optional)",
+      "hint": "The stops of your trip, in order.",
+      "stopTitle": "Stop {number}",
+      "time": "Time",
+      "moveUp": "Move “{title}” up",
+      "moveDown": "Move “{title}” down",
+      "remove": "Remove “{title}”",
+      "add": "Add a stop",
+      "addText": "Add",
+      "addHint": "Choose a place from the list, or write anything you like.",
+      "edit": "Edit the plan",
+      "create": "Add a plan",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "saved": "Plan saved",
+      "heading": "The plan"
+    }
   },
   "Invite": {
     "invitedBy": "{name} invites you",
@@ -1363,7 +1382,10 @@
       "ownHint": "Create a private trip and invite your friends with a link.",
       "ownAction": "Create my trip",
       "nothingTitle": "Nothing to show for now",
-      "nothingHint": "Change an answer, or create your own trip."
+      "nothingHint": "Change an answer, or create your own trip.",
+      "makeMine": "Make it my trip",
+      "makeMineOf": "Make it my trip: {place}",
+      "join": "Join this trip"
     },
     "map": {
       "label": "Map of the results",

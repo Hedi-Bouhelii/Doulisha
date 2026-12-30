@@ -1,4 +1,4 @@
-import { quickPrivateEventSchema, rsvpInputSchema } from '@doulisha/validators';
+import { planStopsSchema, quickPrivateEventSchema, rsvpInputSchema } from '@doulisha/validators';
 import { z } from 'zod';
 
 import {
@@ -7,6 +7,7 @@ import {
   getOrCreateLinkInvitation,
   listHostedPrivateEvents,
   respondToInvitation,
+  setEventPlan,
 } from '../services/invitations';
 import { protectedProcedure, publicProcedure, router } from '../trpc';
 
@@ -17,6 +18,13 @@ export const invitationsRouter = router({
     .input(quickPrivateEventSchema)
     .mutation(({ ctx, input }) =>
       createQuickPrivateEvent(ctx.db, ctx.deps, ctx.actor, input, ctx.locale),
+    ),
+
+  /** INV-04: the host replaces the plan: places, titles, times, order. */
+  setPlan: protectedProcedure
+    .input(z.object({ eventId: z.uuid(), stops: planStopsSchema }))
+    .mutation(({ ctx, input }) =>
+      ctx.deps.transaction((tx) => setEventPlan(tx, ctx.actor, input, ctx.locale)),
     ),
 
   /** The shareable link token of one of the host's events. */

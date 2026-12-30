@@ -122,13 +122,14 @@ Access: **public** (anyone, guests included), **member** (`protectedProcedure`: 
 
 ### Private events (INV)
 
-| Procedure                 | Type     | Access  | Description                                                                                                                                                                    |
-| ------------------------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `invitations.quickCreate` | mutation | member  | INV-01 private event in one step, published at once with a link invitation. The host is on the list as "going". The cover is a `coverMediaId` from `media.confirm`.            |
-| `invitations.link`        | query    | manager | The event's link invitation token, created on demand.                                                                                                                          |
-| `invitations.hosted`      | query    | member  | The member's private events with their link tokens.                                                                                                                            |
-| `invitations.byToken`     | query    | public  | INV-02 invitation page. The guest list is returned only to the host and to guests who answered; dietary notes only to the host; a hidden address only to guests who are going. |
-| `invitations.respond`     | mutation | public  | INV-03 answer (going, maybe, not going, +1s, food notes). Guests without an account give a name.                                                                               |
+| Procedure                 | Type     | Access  | Description                                                                                                                                                                             |
+| ------------------------- | -------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `invitations.quickCreate` | mutation | member  | INV-01 private event in one step, published at once with a link invitation. The host is on the list as "going". The cover is a `coverMediaId` from `media.confirm`.                     |
+| `invitations.setPlan`     | mutation | host    | INV-04: replaces the plan of a private event: up to 10 stops `{ title, placeId?, startsAt? }`, in order. `invitations.byToken` returns it as `plan`, empty while the address is hidden. |
+| `invitations.link`        | query    | manager | The event's link invitation token, created on demand.                                                                                                                                   |
+| `invitations.hosted`      | query    | member  | The member's private events with their link tokens.                                                                                                                                     |
+| `invitations.byToken`     | query    | public  | INV-02 invitation page. The guest list is returned only to the host and to guests who answered; dietary notes only to the host; a hidden address only to guests who are going.          |
+| `invitations.respond`     | mutation | public  | INV-03 answer (going, maybe, not going, +1s, food notes). Guests without an account give a name.                                                                                        |
 
 ### Following and chat (SOC-01, SOC-03, COM-05, COM-06, ADR 0021)
 
@@ -162,6 +163,7 @@ Access: **public** (anyone, guests included), **member** (`protectedProcedure`: 
 | `safety.block` / `safety.unblock`           | mutation         | member | Block or unblock a person.                                                                                                                                                                                                                  |
 | `safety.blocked`                            | query            | member | People the member blocked.                                                                                                                                                                                                                  |
 | `places.search`                             | query            | member | EVT-02: up to 8 catalog places whose names contain every word, in any language, with their kind and governorate. Show "© OpenStreetMap contributors" with them.                                                                             |
+| `places.byIds`                              | query            | public | INV-04: up to 10 places by id, in the order asked, with their position.                                                                                                                                                                     |
 | `members.byId`                              | query            | public | A member's page: name and photo, and unless private: city, bio, organizer page, and upcoming public events booked when the member shows them.                                                                                               |
 | `account.privacy` / `account.setPrivacy`    | query / mutation | member | ACC-06: `visibility` and `attendanceVisibility`, each `public` or `private`.                                                                                                                                                                |
 

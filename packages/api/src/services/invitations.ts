@@ -4,7 +4,11 @@ import type { Executor } from '@doulisha/db';
 import { schema } from '@doulisha/db';
 import type { Locale } from '@doulisha/i18n';
 import { localizeBrief } from '@doulisha/templates';
-import type { quickPrivateEventSchema, rsvpInputSchema } from '@doulisha/validators';
+import type {
+  planStopsSchema,
+  quickPrivateEventSchema,
+  rsvpInputSchema,
+} from '@doulisha/validators';
 import { and, asc, eq } from 'drizzle-orm';
 import type { z } from 'zod';
 
@@ -15,10 +19,53 @@ import type { Actor } from '../permissions';
 import { loadManagedEvent } from './event-editor';
 import { attachableMedia } from './media';
 import { loadMediaRefs, pickMedia } from './media-refs';
+import { placeLocation, placesByIds } from './places';
 
 /** Unguessable token for invitation links (INV-02). */
 export function invitationToken() {
   return randomBytes(12).toString('base64url');
+}
+
+type PlanStops = z.infer<typeof planStopsSchema>;
+
+/**
+ * Steps of a plan (INV-04). A stop from the catalog brings its position; one
+ * whose place left the catalog keeps the host's words.
+ */
+async function planSteps(db: Executor, locale: Locale, stops: PlanStops) {
+  const places = await placesByIds(
+    db,
+    locale,
+    stops.flatMap((stop) => stop.placeId ?? []),
+  );
+  return stops.map((stop, sort) => {
+    const place = places.find(({ id }) => id === stop.placeId);
+    return {
+      title: stop.title,
+      startsAt: stop.startsAt ?? null,
+      placeId: place?.id ?? null,
+      location: place?.point ?? null,
+      sort,
+    };
+  });
+}
+
+/** INV-04: the host replaces the plan of a private event. */
+export async function setEventPlan(
+  db: Executor,
+  actor: Actor,
+  input: { eventId: string; stops: PlanStops },
+  locale: Locale,
+) {
+  const event = await loadManagedEvent(db, actor, input.eventId);
+  if (event.visibility !== 'private') throw new AppError('BAD_REQUEST', 'errors.notFound');
+  const steps = await planSteps(db, locale, input.stops);
+  await db.delete(schema.itinerarySteps).where(eq(schema.itinerarySteps.eventId, event.id));
+  if (steps.length > 0) {
+    await db
+      .insert(schema.itinerarySteps)
+      .values(steps.map((step) => ({ ...step, eventId: event.id })));
+  }
 }
 
 /**
@@ -34,6 +81,8 @@ export async function createQuickPrivateEvent(
 ) {
   if (input.startsAt <= new Date()) throw new AppError('BAD_REQUEST', 'errors.dateInPast');
   const coverMediaId = await attachableMedia(db, actor, input.coverMediaId, 'cover');
+  const location = input.placeId ? await placeLocation(db, input.placeId) : null;
+  const steps = await planSteps(db, locale, input.stops);
   const [template] = await db
     .select()
     .from(schema.templates)
@@ -56,6 +105,8 @@ export async function createQuickPrivateEvent(
       startsAt: input.startsAt,
       venueName: input.venueName ?? null,
       city: input.city ?? null,
+      placeId: input.placeId ?? null,
+      location,
       locationHiddenUntilBooking: input.locationHiddenUntilBooking,
       registrationType: 'free_rsvp',
       cancellationPolicy: 'flexible',
@@ -68,6 +119,11 @@ export async function createQuickPrivateEvent(
       .update(schema.media)
       .set({ eventId: event!.id })
       .where(eq(schema.media.id, coverMediaId));
+  }
+  if (steps.length > 0) {
+    await db
+      .insert(schema.itinerarySteps)
+      .values(steps.map((step) => ({ ...step, eventId: event!.id })));
   }
   const token = invitationToken();
   await db.insert(schema.invitations).values({
@@ -166,7 +222,17 @@ export async function getInvitation(db: Executor, actor: Actor | null, token: st
     if (g.status === 'not_going') counts.notGoing += 1;
   }
   const showAddress = !event.locationHiddenUntilBooking || isHost || mine?.status === 'going';
-  const media = await loadMediaRefs(db, [event.coverMediaId]);
+  const [media, steps] = await Promise.all([
+    loadMediaRefs(db, [event.coverMediaId]),
+    // The plan says where to go: it stays hidden with the address.
+    showAddress
+      ? db
+          .select()
+          .from(schema.itinerarySteps)
+          .where(eq(schema.itinerarySteps.eventId, event.id))
+          .orderBy(asc(schema.itinerarySteps.day), asc(schema.itinerarySteps.sort))
+      : [],
+  ]);
   return {
     eventId: event.id,
     title: event.title,
@@ -179,6 +245,18 @@ export async function getInvitation(db: Executor, actor: Actor | null, token: st
     /** The host shares the address only with guests who are going. */
     addressHidden: !showAddress,
     city: event.city,
+    /** Exact position, when the event happens at a place of the catalog. */
+    point:
+      showAddress && event.location
+        ? { ...event.location, fromCatalog: event.placeId !== null }
+        : null,
+    plan: steps.map((step) => ({
+      id: step.id,
+      title: step.title,
+      startsAt: step.startsAt,
+      placeId: step.placeId,
+      point: step.location,
+    })),
     status: event.status,
     hostName,
     isHost,

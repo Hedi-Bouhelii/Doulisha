@@ -23,6 +23,7 @@ import { ResultsMap, type MapPin } from '@/components/doulisha/results-map';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
+import { captureUtm } from '@/lib/utm';
 import { useTRPCClient } from '@/trpc/client';
 import type { RouterOutputs } from '@/trpc/types';
 
@@ -32,6 +33,17 @@ import { LocateButton, RadiusChips, type Position } from './where-step';
 type Results = RouterOutputs['planner']['results'];
 type Reason = Results['trips'][number]['reasons'][number];
 type Place = Pick<Results['places'][number], 'id' | 'name' | 'kind' | 'governorate' | 'point'>;
+
+/** SHR-04: a booking that starts here counts for the Planner, unless a shared link came first. */
+const fromPlanner = () => captureUtm(new URLSearchParams('utm_source=planner'));
+
+/** "Make it my trip" (J10): the invitation form, filled with these places. */
+function myTrip({ activity, when }: PlannerAnswers, places: string[]) {
+  const params = new URLSearchParams();
+  if (activity) params.set('act', activity);
+  if (when) params.set('when', when);
+  return `/host/new?places=${places.join(',')}&${params.toString()}`.replace(/&$/, '');
+}
 
 /** REC-04, REC-05: trips to join, places to go, a ready plan, and one-tap refinements. */
 export function PlannerResults({
@@ -178,6 +190,7 @@ export function PlannerResults({
               <li
                 key={event.id}
                 id={`card-${event.id}`}
+                onClickCapture={fromPlanner}
                 tabIndex={-1}
                 className={cn(
                   'relative flex w-[78vw] max-w-80 shrink-0 snap-start flex-col gap-2 rounded-2xl outline-none sm:w-auto sm:max-w-none',
@@ -225,6 +238,17 @@ export function PlannerResults({
                 />
                 <PlaceLine place={place}>
                   <Reasons reasons={reasons} place />
+                  <Link
+                    href={myTrip(answers, [place.id])}
+                    aria-label={t('makeMineOf', {
+                      place: place.name ?? tKinds(place.kind as 'beach'),
+                    })}
+                    className="-mb-2 me-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                    data-testid="make-mine"
+                  >
+                    <PartyPopper className="size-4" aria-hidden="true" />
+                    {t('makeMine')}
+                  </Link>
                 </PlaceLine>
               </li>
             ))}
@@ -240,6 +264,7 @@ export function PlannerResults({
               <li className="rounded-2xl border border-primary/25 bg-primary-soft/40 p-4">
                 <Link
                   href={`/events/${plan.trip.slug}`}
+                  onClick={fromPlanner}
                   className="flex min-h-11 items-center gap-3 font-semibold"
                 >
                   <PartyPopper className="size-5 shrink-0 text-primary" aria-hidden="true" />
@@ -259,6 +284,24 @@ export function PlannerResults({
               </li>
             ))}
           </ol>
+          <Button asChild size="lg" className="mt-4 w-full sm:w-auto">
+            {plan.trip ? (
+              <Link href={`/events/${plan.trip.slug}`} onClick={fromPlanner}>
+                {t('join')}
+              </Link>
+            ) : (
+              <Link
+                href={myTrip(
+                  answers,
+                  plan.stops.map(({ id }) => id),
+                )}
+                data-testid="plan-make-mine"
+              >
+                <PartyPopper aria-hidden="true" />
+                {t('makeMine')}
+              </Link>
+            )}
+          </Button>
         </section>
       ) : null}
 

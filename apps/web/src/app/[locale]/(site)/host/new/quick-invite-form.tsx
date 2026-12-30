@@ -14,6 +14,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 
 import { Field } from '@/components/doulisha/form-field';
+import { PlanEditor } from '@/components/doulisha/plan-editor';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -23,6 +24,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useErrorMessage } from '@/lib/errors';
 import { absoluteUrl } from '@/lib/site';
 import { IMAGE_ACCEPT, useMediaUpload } from '@/lib/media-upload';
+import { stopsToSave, type PlanStop } from '@/lib/plan-stops';
 import { cn } from '@/lib/utils';
 import { useTRPC } from '@/trpc/client';
 
@@ -62,18 +64,28 @@ function FormSection({
  * INV-01: a private event in one short form (occasion, details, when, where,
  * cover), then a link to share. Layout from the founder's draft (2026-09-30).
  */
-export function QuickInviteForm({ suggestedStart }: { suggestedStart: string }) {
+export function QuickInviteForm({
+  suggestedStart,
+  initial,
+}: {
+  suggestedStart: string;
+  /** From the Planner (J10): the first place is where it happens. */
+  initial?:
+    | { title: string; place: { id: string; name: string; city: string }; stops: PlanStop[] }
+    | undefined;
+}) {
   const t = useTranslations('Host');
   const tWizard = useTranslations('Wizard');
   const locale = useLocale();
   const trpc = useTRPC();
   const errorMessage = useErrorMessage();
   const fileInput = useRef<HTMLInputElement>(null);
-  const [kind, setKind] = useState<Kind>('birthday');
-  const [title, setTitle] = useState('');
+  const [kind, setKind] = useState<Kind>(initial ? 'private_gathering' : 'birthday');
+  const [title, setTitle] = useState(initial?.title ?? '');
+  const [stops, setStops] = useState(initial?.stops ?? []);
   const [startsAt, setStartsAt] = useState(suggestedStart);
-  const [venueName, setVenueName] = useState('');
-  const [city, setCity] = useState('');
+  const [venueName, setVenueName] = useState(initial?.place.name ?? '');
+  const [city, setCity] = useState(initial?.place.city ?? '');
   const [description, setDescription] = useState('');
   const [hideAddress, setHideAddress] = useState(false);
   const [cover, setCover] = useState<File | null>(null);
@@ -102,6 +114,9 @@ export function QuickInviteForm({ suggestedStart }: { suggestedStart: string }) 
         description: description.trim() || null,
         coverMediaId,
         locationHiddenUntilBooking: hideAddress,
+        // Another name typed over it is another place.
+        placeId: initial && venueName.trim() === initial.place.name ? initial.place.id : null,
+        stops: stopsToSave(stops, start),
       });
       setCreated({ url: absoluteUrl(`/${locale}/invite/${token}`), title });
     } catch (err) {
@@ -257,6 +272,10 @@ export function QuickInviteForm({ suggestedStart }: { suggestedStart: string }) 
           </div>
           <Switch id="host-hide" checked={hideAddress} onCheckedChange={setHideAddress} />
         </div>
+      </FormSection>
+
+      <FormSection title={t('plan.title')} hint={t('plan.hint')}>
+        <PlanEditor stops={stops} onChange={setStops} />
       </FormSection>
 
       <FormSection title={t('coverPhoto')} hint={t('coverPhotoHint')}>

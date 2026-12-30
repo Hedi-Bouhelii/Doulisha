@@ -234,10 +234,12 @@ export const itinerarySteps = pgTable(
     title: text().notNull(),
     description: text(),
     location: geographyPoint(),
+    /** INV-04: the catalog place this step came from, which gave `location`. */
+    placeId: uuid().references(() => places.id, { onDelete: 'set null' }),
     sort: integer().notNull().default(0),
     ...timestamps(),
   },
-  (t) => [index().on(t.eventId, t.day, t.sort)],
+  (t) => [index().on(t.eventId, t.day, t.sort), index().on(t.placeId)],
 );
 
 /** LOG-01 pick-up points; the participant chooses one at booking. */
