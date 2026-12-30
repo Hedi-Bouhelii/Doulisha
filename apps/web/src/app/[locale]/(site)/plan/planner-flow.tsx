@@ -37,7 +37,16 @@ import { WhereStep, type Position } from './where-step';
 let lastPosition: Position | null = null;
 
 /** REC-01: intent, up to four questions, the place last, then the results. */
-export function PlannerFlow({ bank, isMember }: { bank: PlannerQuestion[]; isMember: boolean }) {
+export function PlannerFlow({
+  bank,
+  isMember,
+  hasAi,
+}: {
+  bank: PlannerQuestion[];
+  isMember: boolean;
+  /** A sentence the word lists do not understand can go to the AI. */
+  hasAi: boolean;
+}) {
   const t = useTranslations('Planner.flow');
   const locale = useLocale() as Locale;
   const params = useSearchParams();
@@ -135,6 +144,7 @@ export function PlannerFlow({ bank, isMember }: { bank: PlannerQuestion[]; isMem
           <IntentTiles answers={answers} />
           <SentenceForm
             answers={answers}
+            hasAi={hasAi}
             onAnswers={(found) => {
               goTo(found, locale);
               title.current?.focus({ preventScroll: true });

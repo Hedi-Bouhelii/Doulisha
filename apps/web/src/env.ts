@@ -65,6 +65,15 @@ const schema = z
     NEXT_PUBLIC_SENTRY_DSN: optional,
     NEXT_PUBLIC_POSTHOG_KEY: optional,
     NEXT_PUBLIC_POSTHOG_HOST: z.url().default('https://eu.i.posthog.com'),
+    /**
+     * AI-01 (D3): the three together turn the AI on; without them every feature
+     * keeps its own way of working and shows no error.
+     */
+    AI_PROVIDER: z.preprocess((v) => v || undefined, z.enum(['anthropic', 'openai']).optional()),
+    AI_MODEL: optional,
+    AI_API_KEY: optional,
+    /** US dollars per feature and per day. */
+    AI_DAILY_BUDGET_USD: z.preprocess((v) => v || undefined, z.coerce.number().min(0).default(1)),
     /** Style of the maps (ADR 0031). Defaults to OpenFreeMap. */
     NEXT_PUBLIC_MAP_STYLE_URL: optional.pipe(z.url().optional()),
     /** Public contact of the legal pages (F-08), e.g. support@ the final domain. */
@@ -95,6 +104,14 @@ const schema = z
         code: 'custom',
         path: ['EMAIL_PROVIDER'],
         message: 'Resend needs RESEND_API_KEY and EMAIL_FROM.',
+      });
+    }
+    const ai = [env.AI_PROVIDER, env.AI_MODEL, env.AI_API_KEY].filter(Boolean).length;
+    if (ai > 0 && ai < 3) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['AI_PROVIDER'],
+        message: 'The AI needs AI_PROVIDER, AI_MODEL and AI_API_KEY together.',
       });
     }
     return {

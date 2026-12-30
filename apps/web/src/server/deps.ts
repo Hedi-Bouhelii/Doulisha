@@ -2,6 +2,7 @@ import 'server-only';
 
 import { createHmac } from 'node:crypto';
 
+import { createModel } from '@doulisha/ai';
 import type { ServiceDeps } from '@doulisha/api';
 import { withTransaction } from '@doulisha/db';
 import { after } from 'next/server';
@@ -53,6 +54,7 @@ export function getServiceDeps(): ServiceDeps {
     background: (work) => after(work),
     track: createTracker(env),
     whatsapp: whatsappDeps(env),
+    ai: aiOptions(env),
   };
   // While nothing can deliver, changes wait and no message passes for sent.
   if (delivers.sms || delivers.email) {
@@ -60,6 +62,15 @@ export function getServiceDeps(): ServiceDeps {
     deps.channels = delivers;
   }
   return deps;
+}
+
+/** AI-01: undefined without a provider, a model and a key (env.ts refuses a part of them). */
+function aiOptions(env: ReturnType<typeof getServerEnv>): ServiceDeps['ai'] {
+  if (!env.AI_PROVIDER || !env.AI_MODEL || !env.AI_API_KEY) return undefined;
+  return {
+    model: createModel(env.AI_PROVIDER, { model: env.AI_MODEL, apiKey: env.AI_API_KEY }),
+    dailyBudgetUsd: env.AI_DAILY_BUDGET_USD,
+  };
 }
 
 /**

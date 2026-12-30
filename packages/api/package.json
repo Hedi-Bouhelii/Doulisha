@@ -21,6 +21,7 @@
     "vitest": "catalog:"
   },
   "dependencies": {
+    "@doulisha/ai": "workspace:*",
     "@doulisha/auth": "workspace:*",
     "@doulisha/db": "workspace:*",
     "@doulisha/i18n": "workspace:*",

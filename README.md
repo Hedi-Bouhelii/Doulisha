@@ -111,6 +111,7 @@ packages/
   db/         Drizzle schema, migrations, seed
   api/        tRPC routers, services, permissions
   api-types/  the API types bundled into one file for the mobile app (pnpm --filter @doulisha/api-types build)
+  ai/         AI gateway: provider adapters, checked answers, daily limit
   auth/       Better Auth configuration
   i18n/       ar/fr/en messages, TND and date formatters
   ui-tokens/  design tokens (colours, status tints, fonts, radii, shadows) and tokens.css

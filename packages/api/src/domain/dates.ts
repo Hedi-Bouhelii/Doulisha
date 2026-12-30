@@ -5,7 +5,7 @@ const DAY = 86_400_000;
 export type WhenFilter = 'today' | 'tonight' | 'weekend' | 'week' | 'month';
 
 /** Midnight (Tunis) of the day containing `now`, as a UTC instant. */
-function startOfTunisDay(now: Date): number {
+export function startOfTunisDay(now: Date): number {
   const local = now.getTime() + TUNIS_OFFSET_MS;
   return local - (local % DAY) - TUNIS_OFFSET_MS;
 }

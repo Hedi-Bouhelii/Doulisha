@@ -1,6 +1,7 @@
 import { readPlannerAnswers } from '@doulisha/templates';
 import { z } from 'zod';
 
+import { readSentence } from '../services/ai';
 import {
   deletePlan,
   getPlan,
@@ -44,6 +45,11 @@ export const plannerRouter = router({
         position: input.position,
       }),
     ),
+
+  /** REC-02 with an AI key: a sentence the browser did not understand. Null without one. */
+  readSentence: publicProcedure
+    .input(z.object({ sentence: z.string().trim().min(2).max(300) }))
+    .mutation(({ ctx, input }) => readSentence(ctx.db, ctx.deps.ai, input.sentence)),
 
   /** REC-06: saves a plan; the answer gives its link, `/plan/<id>`. */
   savePlan: protectedProcedure

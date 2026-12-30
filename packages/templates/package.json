@@ -5,7 +5,8 @@
   "description": "Category template definitions and their Zod field schemas",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./sentence-examples": "./src/sentence-examples.ts"
   },
   "scripts": {
     "lint": "eslint .",

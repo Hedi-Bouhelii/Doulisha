@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { Container } from '@/components/doulisha/page';
 import { resolveLocale } from '@/i18n/locale';
 import { getSession } from '@/server/auth';
+import { getServiceDeps } from '@/server/deps';
 import { api } from '@/trpc/server';
 
 import { PlannerFlow } from './planner-flow';
@@ -26,7 +27,11 @@ export default async function PlanPage({ params }: PageProps<'/[locale]/plan'>) 
   const [bank, session] = await Promise.all([caller.planner.questions(), getSession()]);
   return (
     <Container>
-      <PlannerFlow bank={bank} isMember={Boolean(session && !session.user.isAnonymous)} />
+      <PlannerFlow
+        bank={bank}
+        isMember={Boolean(session && !session.user.isAnonymous)}
+        hasAi={Boolean(getServiceDeps().ai)}
+      />
     </Container>
   );
 }

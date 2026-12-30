@@ -1,3 +1,4 @@
+import type { AiOptions } from '@doulisha/ai';
 import type { Tx } from '@doulisha/db';
 import type { Locale } from '@doulisha/i18n';
 import type { PaymentProvider, PaymentProviderId } from '@doulisha/payments';
@@ -36,6 +37,8 @@ export interface ServiceDeps {
         ) => Promise<void>;
       }
     | undefined;
+  /** AI-01: absent without a key; every feature then does without it (D3). */
+  ai?: AiOptions | undefined;
   /** Channels that really reach people. Absent: both. */
   channels?: { sms: boolean; email: boolean };
   /** Runs long work (telling every participant) after the answer. Absent: it runs at once. */

@@ -45,7 +45,7 @@ Design in [tech-spec/phase-2.md](tech-spec/phase-2.md).
 | P2-05 | REC-06: join and "make it my trip", with the plan attached (J9, J10, INV-04)   | done   |
 | P2-06 | REC-06: save, share and "plan something similar", preview image (J11)          | done   |
 | P2-07 | REC-02: a typed sentence becomes answers, without AI                           | done   |
-| P2-08 | AI-01: gateway, budget, log; used by REC-02 and the captions                   | todo   |
+| P2-08 | AI-01: gateway, budget, log; used by REC-02 and the captions                   | done   |
 | P2-09 | DSC-02: Planner first on the home page                                         | todo   |
 | P2-10 | REC-07: funnel, no-supply report, question bank editor                         | todo   |
 | P2-11 | DSC-04, PLC-02: place pages, enrichment, photos, reports                       | todo   |
@@ -231,6 +231,13 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - An order is one booking, whatever its number of tickets; only confirmed ones count. "Booked on Doulisha" is the share participants made themselves, against bookings the organizer added.
 - Not measured yet: organizers ready to pay (ask them), and the Planner's figures (phase 2). Numbers are too small for charts; the table is enough.
 - Tests: `kpis.test.ts`, `admin.int.test.ts`, `admin.spec.ts`.
+
+### P2-08 AI gateway (AI-01, REC-02, STU-02, done 2026-12-30)
+
+- Plan: one function that returns a checked value or nothing, two providers over HTTP, a log of costs, and each feature keeping its own way without AI (ADR 0032). New package `packages/ai`, no new library.
+- Reasons shown on Planner results stay built from the data; rewording them with AI adds a wait and a cost to every search for little, so it is left out.
+- Tests: `packages/ai` (both providers with recorded answers, limit, timeout, failures); `ai.int.test.ts` (invented town, past day, someone else's event, no key).
+- Not verified: a real provider, for want of a key. With the three variables set, `ai.int.test.ts` also reads the 30 sentences of R2 with the real model.
 
 ### P2-07 A sentence instead of taps (REC-02, R2, done 2026-12-30)
 

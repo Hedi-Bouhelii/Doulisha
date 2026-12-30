@@ -8,6 +8,7 @@ import {
 } from '@doulisha/validators';
 import { z } from 'zod';
 
+import { captionHook } from '../services/ai';
 import {
   createDraft,
   duplicateEvent,
@@ -54,6 +55,11 @@ export const editorRouter = router({
   get: protectedProcedure
     .input(eventId)
     .query(({ ctx, input }) => getEditableEvent(ctx.db, ctx.actor, input.eventId)),
+
+  /** STU-02 with an AI key: an opening line for the captions, or null. */
+  captionHook: protectedProcedure
+    .input(eventId.extend({ locale: localeSchema }))
+    .mutation(({ ctx, input }) => captionHook(ctx.db, ctx.deps.ai, ctx.actor, input)),
 
   /** Auto-save: partial update of the event fields (template details validated). */
   update: protectedProcedure

@@ -7,6 +7,7 @@ import { BackLink, PageHeader } from '@/components/doulisha/page';
 import { resolveLocale } from '@/i18n/locale';
 import { absoluteUrl, siteUrl } from '@/lib/site';
 import { caption, CAPTION_NETWORKS, posterTexts, type StudioEvent } from '@/lib/studio';
+import { getServiceDeps } from '@/server/deps';
 import { api } from '@/trpc/server';
 
 import { Captions } from './captions';
@@ -93,6 +94,8 @@ export default async function StudioPage({
           texts={{ ar: texts.ar.poster, fr: texts.fr.poster, en: texts.en.poster }}
         />
         <Captions
+          eventId={id}
+          hasAi={Boolean(getServiceDeps().ai)}
           initialLocale={locale}
           captions={{ ar: texts.ar.captions, fr: texts.fr.captions, en: texts.en.captions }}
         />
