@@ -48,7 +48,7 @@ Design in [tech-spec/phase-2.md](tech-spec/phase-2.md).
 | P2-08 | AI-01: gateway, budget, log; used by REC-02 and the captions                   | done   |
 | P2-09 | DSC-02: Planner first on the home page                                         | done   |
 | P2-10 | REC-07: funnel, no-supply report, question bank editor                         | done   |
-| P2-11 | DSC-04, PLC-02: place pages, enrichment, photos, reports                       | todo   |
+| P2-11 | DSC-04, PLC-02: place pages, enrichment, photos, reports                       | done   |
 | P2-12 | DSC-06: favorites                                                              | todo   |
 | P2-13 | WAP-01, WAP-03, WAP-06: questions on WhatsApp, read only                       | todo   |
 | P2-14 | TRS-02: reviews by people who were there                                       | todo   |
@@ -231,6 +231,15 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - An order is one booking, whatever its number of tickets; only confirmed ones count. "Booked on Doulisha" is the share participants made themselves, against bookings the organizer added.
 - Not measured yet: organizers ready to pay (ask them), and the Planner's figures (phase 2). Numbers are too small for charts; the table is enough.
 - Tests: `kpis.test.ts`, `admin.int.test.ts`, `admin.spec.ts`.
+
+### P2-11 Place pages (DSC-04, PLC-02, done 2026-12-30)
+
+- Plan: a table of our own beside the imported one; one page that leaves out what is unknown; "around this" as a third kind of area in the Planner's answers, so links, steps and refinements work unchanged.
+- A saved plan or a wish keeps the closest town instead of the place or trip, so it still means something when that one is gone.
+- Photos: uploaded by admins through MED with the purpose `place`. The page asks for the author and says never to use photos from Google.
+- `claimed` (a place run by its owner) is V1: the status exists, nothing sets it.
+- Found and fixed on the way: distance filters used the exact position of trips whose address is given after booking; saving the organizer profile during an upload lost the new logo (T7).
+- Tests: `place-page.int.test.ts`, `place-path.test.ts`, and the whole round (complete, read in another language, plan around, report, hide, restore) in `places.spec.ts`. By a person: the Arabic wording, and real photos.
 
 ### P2-10 Planner report and questions (REC-07, REC-03, done 2026-12-30)
 

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { getPlacePage, placesForSitemap } from '../services/place-page';
 import { placesByIds, searchPlaces } from '../services/places';
 import { protectedProcedure, publicProcedure, router } from '../trpc';
 
@@ -9,6 +10,14 @@ export const placesRouter = router({
   search: protectedProcedure
     .input(z.object({ query: z.string().trim().max(80) }))
     .query(({ ctx, input }) => searchPlaces(ctx.db, ctx.locale, input.query)),
+
+  /** DSC-04: a place with what the team added, trips and places nearby. */
+  page: publicProcedure
+    .input(z.object({ id: z.uuid() }))
+    .query(({ ctx, input }) => getPlacePage(ctx.db, ctx.locale, input.id)),
+
+  /** Places worth indexing: those with a photo or a description. */
+  sitemap: publicProcedure.query(({ ctx }) => placesForSitemap(ctx.db, ctx.locale)),
 
   /** Places of a plan (INV-04), in the order asked. */
   byIds: publicProcedure

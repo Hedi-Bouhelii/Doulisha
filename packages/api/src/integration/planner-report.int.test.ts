@@ -26,7 +26,7 @@ const db = createHttpDb(requireEnv('DATABASE_URL'));
 const NOW = new Date('2091-03-10T10:00:00Z');
 const run = `it-report-${Date.now()}`;
 const found = (trips: number, tripsWidened: PlannerResults['tripsWidened'] = null) =>
-  ({ trips: Array(trips), tripsWidened, places: [] }) as unknown as PlannerResults;
+  ({ center: null, trips: Array(trips), tripsWidened, places: [] }) as unknown as PlannerResults;
 let userId = '';
 const started = new Date();
 
@@ -82,6 +82,7 @@ describe('the Planner report (REC-07)', () => {
       db,
       { userId, roles: [], isAnonymous: false },
       readPlannerAnswers({ activity: 'camping', area: 'Kesra' }),
+      'fr',
     );
     const { noSupply } = await plannerReport(db);
     const camping = noSupply.filter(({ activity }) => activity === 'camping');

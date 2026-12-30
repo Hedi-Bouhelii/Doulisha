@@ -65,6 +65,13 @@ export type PlannerAnswers = z.output<typeof plannerAnswersSchema>;
 
 export const HERE = 'here';
 
+/** "Plan around this" (DSC-03, DSC-04): an area can also be a place or a trip of ours. */
+export function anchorOf(area: string | undefined): { kind: 'place' | 'trip'; id: string } | null {
+  const found = /^(place|trip):([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/.exec(area ?? '');
+  return found ? { kind: found[1] as 'place', id: found[2]! } : null;
+}
+export const anchorArea = (kind: 'place' | 'trip', id: string) => `${kind}:${id}`;
+
 /** Names in the address bar: short, and stable because links to them are shared. */
 const PARAMS = {
   intent: 'do',

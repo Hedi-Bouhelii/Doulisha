@@ -1,4 +1,13 @@
-import { BadgeCheck, ChartColumn, Flag, Inbox, LayoutTemplate, Sparkles, Star } from 'lucide-react';
+import {
+  BadgeCheck,
+  ChartColumn,
+  Flag,
+  Inbox,
+  LayoutTemplate,
+  MapPin,
+  Sparkles,
+  Star,
+} from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
 import { PageHeader } from '@/components/doulisha/page';
@@ -19,6 +28,7 @@ export default async function AdminPage({ params }: PageProps<'/[locale]/admin'>
   const queues = await (await api()).admin.queues();
   const tKpis = await getTranslations('Kpis');
   const tPlanner = await getTranslations('AdminPlanner');
+  const tPlaces = await getTranslations('AdminPlaces');
   const links = [
     { href: '/admin/kpis', icon: ChartColumn, label: tKpis('title'), count: 0 },
     { href: '/admin/planner', icon: Sparkles, label: tPlanner('title'), count: 0 },
@@ -36,6 +46,7 @@ export default async function AdminPage({ params }: PageProps<'/[locale]/admin'>
       count: queues.feedback,
     },
     { href: '/admin/events', icon: Star, label: tTools('events'), count: 0 },
+    { href: '/admin/places', icon: MapPin, label: tPlaces('title'), count: 0 },
     { href: '/admin/templates', icon: LayoutTemplate, label: tTemplates('title'), count: 0 },
   ];
   return (

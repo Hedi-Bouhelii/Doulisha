@@ -26,9 +26,12 @@ import { useErrorMessage } from '@/lib/errors';
 import { cn } from '@/lib/utils';
 import { useTRPC } from '@/trpc/client';
 
-export type ReportTarget = 'event' | 'post' | 'comment' | 'user' | 'organizer' | 'message';
+export type ReportTarget =
+  'event' | 'post' | 'comment' | 'user' | 'organizer' | 'message' | 'place';
 const REASONS = ['spam', 'harassment', 'inappropriate', 'scam', 'other'] as const;
-type Reason = (typeof REASONS)[number];
+/** PLC-02: what can be wrong with a place is not what can be wrong with people. */
+const PLACE_REASONS = ['closed', 'wrong', 'unsafe', 'other'] as const;
+type Reason = (typeof REASONS | typeof PLACE_REASONS)[number];
 
 /** TRS-03: report something to the Doulisha team, with a reason and optional details. */
 export function ReportDialog({
@@ -43,7 +46,8 @@ export function ReportDialog({
   const t = useTranslations('Safety');
   const trpc = useTRPC();
   const errorMessage = useErrorMessage();
-  const [reason, setReason] = useState<Reason>('spam');
+  const reasons: readonly Reason[] = target.type === 'place' ? PLACE_REASONS : REASONS;
+  const [reason, setReason] = useState<Reason>(reasons[0]!);
   const [details, setDetails] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
@@ -81,7 +85,7 @@ export function ReportDialog({
               onValueChange={(value) => setReason(value as Reason)}
               className="gap-2"
             >
-              {REASONS.map((r) => (
+              {reasons.map((r) => (
                 <Label
                   key={r}
                   htmlFor={`reason-${r}`}

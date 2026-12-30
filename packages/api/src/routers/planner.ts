@@ -6,6 +6,7 @@ import { readVisit, track } from '../services/analytics';
 import { countPlannerMoves, recordSearch } from '../services/planner-report';
 import {
   deletePlan,
+  findAnchor,
   getPlan,
   listPlans,
   loadQuestionBank,
@@ -76,6 +77,11 @@ export const plannerRouter = router({
       }
     }),
 
+  /** The place or trip of "plan around this", for its name; null when it is gone. */
+  anchor: publicProcedure
+    .input(z.object({ area: z.string().max(60) }))
+    .query(({ ctx, input }) => findAnchor(ctx.db, ctx.locale, input.area)),
+
   /** REC-02 with an AI key: a sentence the browser did not understand. Null without one. */
   readSentence: publicProcedure
     .input(z.object({ sentence: z.string().trim().min(2).max(300) }))
@@ -111,5 +117,5 @@ export const plannerRouter = router({
   /** "I would like this trip": kept for the report to organizers. */
   wantTrip: protectedProcedure
     .input(z.object({ answers }))
-    .mutation(({ ctx, input }) => wantTrip(ctx.db, ctx.actor, input.answers)),
+    .mutation(({ ctx, input }) => wantTrip(ctx.db, ctx.actor, input.answers, ctx.locale)),
 });

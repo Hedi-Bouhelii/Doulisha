@@ -9,11 +9,13 @@ export const mediaUploadPolicies = {
   'organizer-logo': { purpose: 'logo', private: false },
   'organizer-cover': { purpose: 'cover', private: false },
   'organizer-photo': { purpose: 'gallery', private: false },
+  /** PLC-02: places of the catalog, by the team only. */
+  'place-photo': { purpose: 'place', private: false },
   /** D17 screenshots and transfer receipts: never public (MED-05). */
   'payment-proof': { purpose: 'proof', private: true },
 } as const satisfies Record<
   string,
-  { purpose: 'cover' | 'gallery' | 'avatar' | 'logo' | 'proof'; private: boolean }
+  { purpose: 'cover' | 'gallery' | 'avatar' | 'logo' | 'proof' | 'place'; private: boolean }
 >;
 
 export type MediaUploadKind = keyof typeof mediaUploadPolicies;

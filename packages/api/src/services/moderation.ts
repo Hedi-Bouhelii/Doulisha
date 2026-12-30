@@ -7,12 +7,13 @@ import type { ReportTarget } from '../domain/wall-rules';
 import { AppError } from '../errors';
 import type { Actor } from '../permissions';
 import { publicListingConditions, textSearchCondition } from './events';
+import { setPlaceHidden } from './place-page';
 
 const r = schema.reports;
 const e = schema.events;
 
 /** What an admin can take off the site from a report; people are only looked into. */
-export const REMOVABLE = ['event', 'post', 'comment', 'message'] as const;
+export const REMOVABLE = ['event', 'post', 'comment', 'message', 'place'] as const;
 type Removable = (typeof REMOVABLE)[number];
 const isRemovable = (type: string): type is Removable =>
   (REMOVABLE as readonly string[]).includes(type);
@@ -170,6 +171,19 @@ async function loadTargets(db: Executor, reports: (typeof r.$inferSelect)[]) {
         });
       }
     }),
+    load('place', async (ids) => {
+      const p = schema.places;
+      const rows = await db.select().from(p).where(inArray(p.id, ids));
+      for (const row of rows) {
+        const removed = row.status === 'hidden';
+        found.set(row.id, {
+          text: row.name ?? row.kind,
+          author: null,
+          href: removed || row.missingSince ? null : `/places/${row.id}`,
+          removed,
+        });
+      }
+    }),
     load('user', async (ids) => {
       const rows = await db.select({ id: u.id, name: u.name }).from(u).where(inArray(u.id, ids));
       for (const row of rows) {
@@ -240,6 +254,10 @@ export async function answerReports(
         .where(and(eq(e.id, input.targetId), isNull(e.hiddenAt)));
       return;
     }
+    if (input.targetType === 'place') {
+      await setPlaceHidden(tx, input.targetId, true);
+      return;
+    }
     const table = contentTable(input.targetType);
     await tx
       .update(table)
@@ -262,6 +280,7 @@ export async function restoreReported(
   if (input.targetType === 'event') {
     return setEventHidden(db, { eventId: input.targetId, hidden: false });
   }
+  if (input.targetType === 'place') return setPlaceHidden(db, input.targetId, false);
   if (!isRemovable(input.targetType)) throw new AppError('BAD_REQUEST', 'errors.generic');
   const table = contentTable(input.targetType);
   const removedHere = db

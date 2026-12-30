@@ -6,6 +6,7 @@ import { REPORTS_PER_DAY, type ReportReason, type ReportTarget } from '../domain
 import { AppError } from '../errors';
 import type { Actor } from '../permissions';
 import { requireAccess } from './chat';
+import { proposablePlace } from './places';
 
 const DAY = 86_400_000;
 
@@ -44,6 +45,13 @@ async function targetExists(db: Executor, actor: Actor, type: ReportTarget, id: 
         .select({ id: schema.organizerProfiles.id })
         .from(schema.organizerProfiles)
         .where(eq(schema.organizerProfiles.id, id));
+      return Boolean(row);
+    }
+    case 'place': {
+      const [row] = await db
+        .select({ id: schema.places.id })
+        .from(schema.places)
+        .where(and(eq(schema.places.id, id), proposablePlace()));
       return Boolean(row);
     }
     case 'message': {

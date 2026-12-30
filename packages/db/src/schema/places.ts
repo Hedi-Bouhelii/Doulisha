@@ -1,3 +1,5 @@
+import type { Locale } from '@doulisha/i18n';
+import { sql } from 'drizzle-orm';
 import {
   bigint,
   boolean,
@@ -8,10 +10,12 @@ import {
   text,
   timestamp,
   uniqueIndex,
+  uuid,
 } from 'drizzle-orm/pg-core';
 
 import { geographyPoint, id, timestamps } from './columns';
 import { osmType, placeCategory, placeStatus } from './enums';
+import { users } from './identity';
 
 /**
  * PLC-01: Doulisha's own catalog of Tunisian places, imported every week from
@@ -61,4 +65,39 @@ export const placeImports = pgTable('place_imports', {
   missing: integer().notNull(),
   /** Every governorate answered. Places are only marked missing by complete imports. */
   complete: boolean().notNull(),
+});
+
+/**
+ * PLC-02: what Doulisha adds to a place, kept apart from `places` so the weekly
+ * import never overwrites it. The values are those of `placeDetailsSchema`.
+ */
+export const placeDetails = pgTable('place_details', {
+  placeId: uuid()
+    .primaryKey()
+    .references(() => places.id, { onDelete: 'cascade' }),
+  description: jsonb().$type<Record<Locale, string | null>>().notNull(),
+  access: text()
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  parking: text(),
+  seasons: text()
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  difficulty: text(),
+  shade: text(),
+  familyFriendly: boolean(),
+  /** Entry per person; 0 is free, null is unknown. */
+  feeMillimes: integer(),
+  /** Images of module MED, in order. */
+  photoIds: uuid()
+    .array()
+    .notNull()
+    .default(sql`'{}'::uuid[]`),
+  photoCredit: text(),
+  /** Last time someone of the team checked it. */
+  verifiedAt: timestamp({ withTimezone: true }),
+  updatedBy: uuid().references(() => users.id, { onDelete: 'set null' }),
+  ...timestamps(),
 });

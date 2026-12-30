@@ -1,5 +1,5 @@
 import { cityName, formatDate, type Locale } from '@doulisha/i18n';
-import { HERE, type PlannerAnswers, type PlannerIntent } from '@doulisha/templates';
+import { anchorOf, HERE, type PlannerAnswers, type PlannerIntent } from '@doulisha/templates';
 import type { useTranslations } from 'next-intl';
 
 /** Answers in the order the Planner asks for them. */
@@ -31,7 +31,9 @@ export function answerText(
         ? formatDate(new Date(`${value}T12:00:00+01:00`), locale)
         : t(`flow.when.${value as 'today'}`);
     case 'area':
-      return value === HERE ? t('flow.here') : cityName(value, locale);
+      if (value === HERE) return t('flow.here');
+      // Its name comes from the server (`planner.anchor`).
+      return anchorOf(value) ? t('flow.aroundPlace') : cityName(value, locale);
   }
 }
 

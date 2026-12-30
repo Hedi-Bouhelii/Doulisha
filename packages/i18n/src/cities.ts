@@ -193,6 +193,16 @@ export function cityPosition(city: string): { lat: number; lng: number } | null 
   return position ? { lat: position[0], lng: position[1] } : null;
 }
 
+/** The town closest to a point, in its French spelling: a way to say "around there" without the point. */
+export function nearestCity({ lat, lng }: { lat: number; lng: number }): string {
+  const shrink = Math.cos((lat * Math.PI) / 180);
+  const far = ([townLat, townLng]: readonly [number, number]) =>
+    (townLat - lat) ** 2 + ((townLng - lng) * shrink) ** 2;
+  return Object.entries(CITY_POSITIONS).reduce((best, town) =>
+    far(town[1]) < far(best[1]) ? town : best,
+  )[0];
+}
+
 /** Every known name in one language, for suggestion lists. */
 export function cityNames(locale: Locale): string[] {
   return cities.map((city) => city[locale]);

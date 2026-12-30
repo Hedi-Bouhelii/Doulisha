@@ -2,6 +2,7 @@
 
 import { toTunisInput, type Locale } from '@doulisha/i18n';
 import {
+  anchorOf,
   answersFromQuery,
   answerWith,
   askAgain,
@@ -16,6 +17,7 @@ import {
   type PlannerQuestion,
 } from '@doulisha/templates';
 import { ArrowLeft, ArrowRight, CalendarDays, RotateCcw, X } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -25,6 +27,7 @@ import { activityIcons } from '@/components/doulisha/planner-icons';
 import { Button } from '@/components/ui/button';
 import { ANSWERED, answerText, type AnsweredField } from '@/lib/planner-text';
 import { cn } from '@/lib/utils';
+import { useTRPC } from '@/trpc/client';
 
 import { PlannerResults } from './planner-results';
 import { SentenceForm } from './sentence-form';
@@ -51,10 +54,18 @@ export function PlannerFlow({
   const locale = useLocale() as Locale;
   const params = useSearchParams();
   const tPlanner = useTranslations('Planner');
-  const textOf = (field: AnsweredField, value: string) =>
-    answerText(tPlanner, locale, field, value);
   const [position, setPosition] = useState(lastPosition);
   const answers = answersFromQuery(Object.fromEntries(params));
+  const anchored = anchorOf(answers.area) !== null;
+  const anchor = useQuery({
+    ...useTRPC().planner.anchor.queryOptions({ area: answers.area ?? '' }),
+    enabled: anchored,
+    staleTime: Infinity,
+  });
+  const textOf = (field: AnsweredField, value: string) =>
+    field === 'area' && anchored && anchor.data?.name
+      ? t('around', { name: anchor.data.name })
+      : answerText(tPlanner, locale, field, value);
   const step = plannerStep(answers, bank);
   const back = stepBack(answers, bank);
   const actions = usePlanActions(isMember, answers);
@@ -119,6 +130,11 @@ export function PlannerFlow({
               </li>
             ))}
           </ul>
+          {anchored && anchor.data === null ? (
+            <p className="text-sm text-muted-foreground" role="status">
+              {t('anchorGone')}
+            </p>
+          ) : null}
         </nav>
       )}
 

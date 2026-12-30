@@ -1155,7 +1155,8 @@
       "comment": "Signaler ce commentaire",
       "user": "Signaler ce membre",
       "organizer": "Signaler cet organisateur",
-      "message": "Signaler ce message"
+      "message": "Signaler ce message",
+      "place": "Signaler un problème sur ce lieu"
     },
     "reportHint": "Votre signalement reste confidentiel. L’équipe Doulisha l’examine.",
     "reasons": {
@@ -1163,6 +1164,9 @@
       "harassment": "Harcèlement ou insultes",
       "inappropriate": "Contenu choquant ou inapproprié",
       "scam": "Arnaque ou fausse information",
+      "closed": "Fermé ou n’existe plus",
+      "wrong": "Informations ou position fausses",
+      "unsafe": "Dangereux",
       "other": "Autre"
     },
     "details": "Détails (facultatif)",
@@ -1392,7 +1396,11 @@
       "nothingHint": "Changez une réponse, ou créez votre propre sortie.",
       "makeMine": "En faire ma sortie",
       "makeMineOf": "En faire ma sortie : {place}",
-      "join": "Rejoindre cette sortie"
+      "join": "Rejoindre cette sortie",
+      "around": "Autour de {name}",
+      "aroundPlace": "Autour de ce lieu",
+      "planAroundTrip": "Que faire autour de cette sortie ?",
+      "anchorGone": "Ce point de départ n’est plus disponible : voici ce qu’il y a dans toute la Tunisie."
     },
     "map": {
       "label": "Carte des résultats",
@@ -1462,6 +1470,61 @@
       "historic_site": "Site historique",
       "attraction": "À voir",
       "public_bath": "Hammam"
+    },
+    "page": {
+      "practical": "Infos pratiques",
+      "about": "À propos",
+      "photos": "Photos",
+      "credit": "Photos : {credit}",
+      "verified": "Vérifié par Doulisha",
+      "verifiedOn": "Vérifié le {date}",
+      "nothingYet": "Nous n’avons pas encore d’infos pratiques sur ce lieu. Renseignez-vous avant de partir.",
+      "checkFirst": "Les horaires et l’accès peuvent changer : vérifiez avant de partir.",
+      "planAround": "Planifier autour de ce lieu",
+      "makeMine": "Organiser une sortie ici",
+      "trips": "Sorties à proximité",
+      "nearby": "Autres lieux à proximité",
+      "metaDescription": "{kind} · {governorate}. Infos pratiques, itinéraire et sorties à proximité.",
+      "openPage": "Voir le lieu",
+      "access": "Accès",
+      "parking": "Parking",
+      "season": "Meilleure saison",
+      "difficulty": "Difficulté",
+      "shade": "Ombre",
+      "family": "En famille",
+      "fee": "Entrée",
+      "hours": "Horaires",
+      "website": "Site web",
+      "phone": "Téléphone",
+      "wheelchair": "Fauteuil roulant",
+      "accessible": "Accessible",
+      "familyYes": "Adapté aux enfants",
+      "familyNo": "Peu adapté aux enfants",
+      "free": "Gratuite",
+      "paid": "Payante",
+      "perPerson": "{price} par personne"
+    },
+    "accessKinds": {
+      "car": "En voiture",
+      "offroad": "En 4x4",
+      "foot": "À pied",
+      "public_transport": "En transport en commun"
+    },
+    "parkingKinds": {
+      "yes": "Sur place",
+      "nearby": "À proximité",
+      "no": "Pas de parking"
+    },
+    "seasons": {
+      "spring": "Printemps",
+      "summer": "Été",
+      "autumn": "Automne",
+      "winter": "Hiver"
+    },
+    "shadeKinds": {
+      "yes": "Ombragé",
+      "some": "Un peu d’ombre",
+      "no": "Sans ombre"
     }
   },
   "Studio": {
@@ -1565,7 +1628,8 @@
       "comment": "Commentaire",
       "message": "Message",
       "user": "Membre",
-      "organizer": "Organisateur"
+      "organizer": "Organisateur",
+      "place": "Lieu"
     },
     "removed": "Retiré",
     "gone": "Ce contenu n’existe plus.",
@@ -1669,5 +1733,43 @@
     },
     "save": "Enregistrer",
     "saved": "Question enregistrée."
+  },
+  "AdminPlaces": {
+    "title": "Lieux",
+    "hint": "Ajoutez ce que l’équipe sait d’un lieu : description, infos pratiques, photos. L’import hebdomadaire ne touche pas à ces informations.",
+    "search": "Nom du lieu",
+    "recent": "Derniers lieux complétés",
+    "none": "Aucun lieu trouvé.",
+    "noneYet": "Aucun lieu complété pour l’instant. Cherchez un lieu par son nom.",
+    "photoCount": "{count, plural, =0 {sans photo} one {# photo} other {# photos}}",
+    "described": "décrit",
+    "missing": "Absent d’OpenStreetMap",
+    "status": "État",
+    "statuses": {
+      "imported": "Importé",
+      "verified": "Vérifié",
+      "claimed": "Géré par son propriétaire",
+      "hidden": "Retiré du site"
+    },
+    "statusHint": "« Vérifié » enregistre la date du jour.",
+    "description": {
+      "ar": "Description en arabe",
+      "fr": "Description en français",
+      "en": "Description en anglais"
+    },
+    "unknown": "Inconnu",
+    "yes": "Oui",
+    "no": "Non",
+    "fee": "Entrée par personne (DT)",
+    "feeHint": "0 si gratuit, vide si inconnu.",
+    "photosHint": "Vos propres photos, ou des photos dont l’auteur vous a donné l’accord. Jamais de photos de Google.",
+    "addPhotos": "Ajouter des photos",
+    "removePhoto": "Retirer la photo {number}",
+    "credit": "Auteur des photos",
+    "save": "Enregistrer",
+    "saved": "Enregistré.",
+    "see": "Voir la page",
+    "osm": "Voir sur OpenStreetMap",
+    "badFee": "Le prix doit être un nombre entre 0 et 1 000."
   }
 }

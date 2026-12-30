@@ -1,7 +1,8 @@
 import type { Executor } from '@doulisha/db';
 import { schema } from '@doulisha/db';
-import { cityPosition, type Locale } from '@doulisha/i18n';
+import { cityPosition, nearestCity, type Locale } from '@doulisha/i18n';
 import {
+  anchorOf,
   HERE,
   placeKinds,
   plannerQuestionSchema,
@@ -134,12 +135,11 @@ export async function plannerResults(
   now = new Date(),
 ): Promise<PlannerResults> {
   const { answers } = input;
+  const anchor = await findAnchor(db, locale, answers.area);
   const center =
     answers.area === HERE
       ? (input.position ?? null)
-      : answers.area
-        ? cityPosition(answers.area)
-        : null;
+      : (anchor?.point ?? (answers.area ? cityPosition(answers.area) : null));
   const kinds = placeKinds(answers);
   if (answers.refine.includes('indoor')) kinds.push(...INDOOR_KINDS);
 
@@ -156,13 +156,18 @@ export async function plannerResults(
   const cards = new Map(tripRows.map((row) => [row.card.id, row.card]));
   const rows = new Map(placeRows.map((row) => [row.id, row]));
   const found = findTrips(
-    tripRows.map((row) => row.facts),
+    tripRows.filter((row) => row.card.id !== anchor?.id).map((row) => row.facts),
     answers,
     center,
     now,
     TRIPS,
   );
-  const around = findPlaces(placeRows.map(placeFacts), answers, center, PLACES);
+  const around = findPlaces(
+    placeRows.filter((row) => row.id !== anchor?.id).map(placeFacts),
+    answers,
+    center,
+    PLACES,
+  );
 
   const plan = await readyPlan();
   return {
@@ -185,9 +190,11 @@ export async function plannerResults(
     // A trip that needed no widening leads the plan; else the first named place.
     const trip = found.widened === null ? found.trips.find(({ item }) => item.point) : undefined;
     const place = around.places.find(({ item }) => item.name)?.item;
-    const first = trip
-      ? { id: trip.item.id, kind: null, point: trip.item.point! }
-      : place && { id: place.id, kind: place.kind, point: place.point };
+    const first = anchor
+      ? { id: anchor.id, kind: anchor.placeKind, point: anchor.point }
+      : trip
+        ? { id: trip.item.id, kind: null, point: trip.item.point! }
+        : place && { id: place.id, kind: place.kind, point: place.point };
     if (!first) return null;
     const nearby = await readPlaces(db, PLAN_KINDS, first.point, {
       withinKm: PLAN_RADIUS_KM,
@@ -196,14 +203,24 @@ export async function plannerResults(
     const byId = new Map(nearby.map((row) => [row.id, row]));
     const next = planStops(first, nearby.map(placeFacts)).map((stop) => byId.get(stop.id)!);
     if (next.length === 0) return null;
-    const stops = [...(trip ? [] : [rows.get(first.id)!]), ...next];
-    const card = trip && cards.get(trip.item.id)!;
+    // The plan opens with what the visitor started from, else with the trip.
+    const card =
+      anchor?.kind === 'trip'
+        ? (await getTripCard(db, locale, anchor.id))?.event
+        : anchor
+          ? undefined
+          : trip && cards.get(trip.item.id);
+    const stops = next.map((row) => toPlannerPlace(row, locale));
+    if (!card) {
+      const own = rows.get(first.id);
+      const [opening] = own
+        ? [toPlannerPlace(own, locale)]
+        : await placesByIds(db, locale, [first.id]);
+      if (opening) stops.unshift(opening);
+    }
     return {
       trip: card ? { id: card.id, title: card.title, slug: card.slug } : null,
-      stops: withDistances(
-        stops.map((row) => toPlannerPlace(row, locale)),
-        trip ? first.point : null,
-      ),
+      stops: withDistances(stops, card ? first.point : null),
     };
   }
 }
@@ -217,11 +234,50 @@ function withDistances(places: PlannerPlace[], start: Point | null): PlanStop[] 
   });
 }
 
-/** What is kept of the answers: "around me" would mean the reader's place, not the writer's. */
-function withoutPosition(answers: PlannerAnswers): PlannerAnswers {
-  if (answers.area !== HERE) return answers;
-  const { area: _here, radiusKm: _radius, ...rest } = answers;
-  return rest;
+/**
+ * Answers as they are kept: "around me" is left out, because the position
+ * belongs to nobody but the visitor, and "around this place" becomes its town,
+ * which still means something when the place or the trip is gone.
+ */
+async function keptAnswers(
+  db: Executor,
+  locale: Locale,
+  answers: PlannerAnswers,
+): Promise<PlannerAnswers> {
+  const anchor = anchorOf(answers.area);
+  if (answers.area !== HERE && !anchor) return answers;
+  const { area: _area, radiusKm, ...rest } = answers;
+  const point = anchor && (await findAnchor(db, locale, answers.area))?.point;
+  return point ? { ...rest, area: nearestCity(point), radiusKm } : rest;
+}
+
+export interface Anchor {
+  kind: 'place' | 'trip';
+  id: string;
+  /** Null for a place without a name: show its kind. */
+  name: string | null;
+  placeKind: string | null;
+  point: Point;
+}
+
+/** What "plan around this" points at, when anyone may see it. */
+export async function findAnchor(
+  db: Executor,
+  locale: Locale,
+  area: string | undefined,
+): Promise<Anchor | null> {
+  const anchor = anchorOf(area);
+  if (!anchor) return null;
+  if (anchor.kind === 'place') {
+    const [place] = await placesByIds(db, locale, [anchor.id]);
+    return place
+      ? { ...anchor, name: place.name, placeKind: place.kind, point: place.point }
+      : null;
+  }
+  const trip = await getTripCard(db, locale, anchor.id);
+  return trip?.state === 'open' && trip.point
+    ? { ...anchor, name: trip.event.title, placeKind: null, point: trip.point }
+    : null;
 }
 
 const MAX_PLANS = 100;
@@ -250,7 +306,7 @@ export async function savePlan(
     .values({
       publicId: invitationToken(),
       userId: actor.userId,
-      answers: withoutPosition(input.answers),
+      answers: await keptAnswers(db, locale, input.answers),
       placeIds: places.map((place) => place.id),
       eventId: trip?.event.id ?? null,
       sharedAt: input.share ? new Date() : null,
@@ -313,13 +369,18 @@ export async function deletePlan(db: Executor, actor: Actor, id: string) {
 }
 
 /** REC-06: "I would like this trip", once per member and search. */
-export async function wantTrip(db: Executor, actor: Actor, answers: PlannerAnswers) {
+export async function wantTrip(
+  db: Executor,
+  actor: Actor,
+  answers: PlannerAnswers,
+  locale: Locale,
+) {
   if (!answers.intent) throw new AppError('BAD_REQUEST', 'errors.notFound');
   await db
     .insert(schema.demandAlerts)
     .values({
       userId: actor.userId,
-      answers: withoutPosition({ ...answers, refine: [], skipped: [] }),
+      answers: await keptAnswers(db, locale, { ...answers, refine: [], skipped: [] }),
     })
     .onConflictDoNothing();
 }

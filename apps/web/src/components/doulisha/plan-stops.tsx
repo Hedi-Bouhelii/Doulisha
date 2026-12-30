@@ -3,6 +3,8 @@ import { Navigation } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
+import { Link } from '@/i18n/navigation';
+import { placePath } from '@/lib/place-path';
 import type { RouterOutputs } from '@/trpc/types';
 
 import { PlaceIcon } from './planner-icons';
@@ -31,7 +33,7 @@ export function PlanStops({ stops }: { stops: Stop[] }) {
 }
 
 /** A place of the catalog: what it is, where, and how to get there. */
-export function PlaceLine({ place, children }: { place: Omit<Stop, 'km'>; children: ReactNode }) {
+export function PlaceLine({ place, children }: { place: Omit<Stop, 'km'>; children?: ReactNode }) {
   const t = useTranslations('Places');
   const kind = t(`kinds.${place.kind as 'beach'}`);
   return (
@@ -41,7 +43,13 @@ export function PlaceLine({ place, children }: { place: Omit<Stop, 'km'>; childr
       </span>
       <div className="min-w-0 flex-1 space-y-1">
         <p className="pe-5 leading-snug font-semibold">
-          <bdi>{place.name ?? kind}</bdi>
+          <Link
+            href={placePath(place)}
+            className="underline-offset-4 hover:text-primary hover:underline"
+            data-testid="place-link"
+          >
+            <bdi>{place.name ?? kind}</bdi>
+          </Link>
         </p>
         <p className="text-sm text-muted-foreground">
           {place.name ? `${kind} · ${place.governorate}` : place.governorate}

@@ -16,7 +16,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 
 import type { ServiceDeps } from '../deps';
 import { AppError } from '../errors';
-import type { Actor } from '../permissions';
+import { assertRole, type Actor } from '../permissions';
 import { loadManagedEvent } from './event-editor';
 import { loadOwnProfile } from './organizers';
 import { loadOwnMedia, toMediaRef, type MediaRow } from './media-refs';
@@ -55,6 +55,7 @@ async function assertMayUploadFor(
     await getOwnOrder(db, actor, target.reference);
     return;
   }
+  if (kind === 'place-photo') assertRole(actor, 'admin');
   // A cover or logo may be uploaded before its event or profile exists (quick
   // invitation, organizer sign-up); it is checked again when attached.
   if (target.eventId) await loadManagedEvent(db, actor, target.eventId);

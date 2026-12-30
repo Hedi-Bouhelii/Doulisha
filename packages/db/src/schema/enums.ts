@@ -61,6 +61,7 @@ export const mediaPurpose = pgEnum('media_purpose', [
   'avatar',
   'logo',
   'proof',
+  'place',
 ]);
 export const reportTarget = pgEnum('report_target', [
   'event',
@@ -70,6 +71,7 @@ export const reportTarget = pgEnum('report_target', [
   'organizer',
   'provider',
   'message',
+  'place',
 ]);
 /** F-10: what an organizer sends the team from the dashboard. */
 export const feedbackKind = pgEnum('feedback_kind', ['problem', 'suggestion']);
