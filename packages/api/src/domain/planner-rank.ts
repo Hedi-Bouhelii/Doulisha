@@ -93,8 +93,29 @@ export interface Ranked<T> {
 }
 
 const SCENIC_KINDS = ['viewpoint', 'peak', 'beach', 'waterfall', 'nature_reserve'];
-export const INDOOR_KINDS = ['museum', 'public_bath', 'sports_centre'];
-const FAMILY_KINDS = ['park', 'playground', 'zoo', 'beach', 'museum'];
+export const INDOOR_KINDS = [
+  'museum',
+  'gallery',
+  'public_bath',
+  'spa',
+  'sports_centre',
+  'gym',
+  'bowling',
+  'cinema',
+  'theatre',
+  'restaurant',
+  'cafe',
+];
+const FAMILY_KINDS = [
+  'park',
+  'playground',
+  'zoo',
+  'aquarium',
+  'theme_park',
+  'water_park',
+  'beach',
+  'museum',
+];
 const SCENIC_ACTIVITIES = ['hiking', 'viewpoint', 'waterfall', 'beach', 'forest_walk'];
 const INDOOR_ACTIVITIES = [
   'cooking_class',
@@ -105,6 +126,9 @@ const INDOOR_ACTIVITIES = [
   'concert',
   'party',
   'show',
+  'cinema',
+  'bowling',
+  'restaurant',
 ] as const;
 
 /** 1 next door, about a third at 50 km. */
@@ -334,6 +358,9 @@ const PLAN_ROLES = [
   ['viewpoint', 'peak'],
 ] as const;
 export const PLAN_KINDS: string[] = PLAN_ROLES.flat();
+/** What may follow a place of this kind: never the same sort of thing again. */
+export const planKindsAfter = (kind: string | null): string[] =>
+  PLAN_ROLES.filter((role) => !kind || !(role as readonly string[]).includes(kind)).flat();
 
 /**
  * A ready plan: the first choice, then up to two different things close to

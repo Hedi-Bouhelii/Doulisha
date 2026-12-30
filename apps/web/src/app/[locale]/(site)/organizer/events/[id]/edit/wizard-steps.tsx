@@ -4,16 +4,16 @@ import { cityNames, type Locale } from '@doulisha/i18n';
 import type { MediaRef } from '@doulisha/storage/delivery';
 import {
   type Activity,
-  INTENT_ACTIVITIES,
-  INTENTS,
   type Level,
   LEVEL_FIELDS,
   LEVELS,
   MAX_MOODS,
   MOODS,
+  suitsTheme,
   type TemplateField,
+  themeChoices,
 } from '@doulisha/templates';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   AlertCircle,
   CalendarDays,
@@ -35,7 +35,7 @@ import { useRef, useState, type ReactNode } from 'react';
 
 import { HillsBackdrop } from '@/components/doulisha/decor';
 import { Field, NativeSelect } from '@/components/doulisha/form-field';
-import { PlaceSearch } from '@/components/doulisha/place-search';
+import { PlaceSearch, type PlaceHit } from '@/components/doulisha/place-search';
 import { CropDialog } from '@/components/doulisha/crop-dialog';
 import { MediaImage } from '@/components/doulisha/media-image';
 import { Button } from '@/components/ui/button';
@@ -343,6 +343,32 @@ function CoverUpload({
 export function PlaceStep({ form, patchForm }: StepProps) {
   const locale = useLocale() as Locale;
   const t = useTranslations('Wizard');
+  const trpc = useTRPC();
+  const queries = useQueryClient();
+  const [filling, setFilling] = useState<'no' | 'busy' | 'done' | 'failed'>('no');
+  /** The last place picked: a slow answer must not fill in the one before it. */
+  const latest = useRef<string | null>(null);
+
+  async function pick(place: PlaceHit) {
+    const { id, googleId } = place;
+    latest.current = id ?? googleId;
+    patchForm({ venueName: place.name, placeId: id, googlePlaceId: null, location: null });
+    setFilling('busy');
+    const found = await queries
+      .fetchQuery({
+        ...trpc.places.address.queryOptions(id ? { id } : { googleId: googleId! }),
+        staleTime: Infinity,
+      })
+      .catch(() => null);
+    if (latest.current !== (id ?? googleId)) return;
+    setFilling(found ? 'done' : 'failed');
+    patchForm({
+      // Its position is needed too, so both are saved together.
+      ...(googleId ? { googlePlaceId: googleId, location: found?.point ?? null } : {}),
+      ...(found ? { address: found.address, city: found.city } : {}),
+    });
+  }
+
   return (
     <div className="space-y-5">
       <StepHeading step="place" />
@@ -368,20 +394,22 @@ export function PlaceStep({ form, patchForm }: StepProps) {
           />
         </Field>
       </div>
-      <Field id="venue" label={t('venueName')} hint={form.placeId ? undefined : t('venueHint')}>
+      <Field
+        id="venue"
+        label={t('venueName')}
+        hint={form.placeId || form.googlePlaceId ? undefined : t('venueHint')}
+      >
         <PlaceSearch
           id="venue"
           value={form.venueName}
-          picked={form.placeId !== null}
-          onType={(venueName) => patchForm({ venueName, placeId: null })}
-          onPick={(place) =>
-            patchForm({
-              venueName: place.name,
-              placeId: place.id,
-              // A first idea of the town, which the organizer can make more precise.
-              ...(form.city.trim() ? {} : { city: place.governorate }),
-            })
-          }
+          venue
+          picked={form.placeId !== null || form.googlePlaceId !== null}
+          onType={(venueName) => {
+            latest.current = null;
+            setFilling('no');
+            patchForm({ venueName, placeId: null, googlePlaceId: null, location: null });
+          }}
+          onPick={(place) => void pick(place)}
           className={inputClass}
         />
       </Field>
@@ -393,6 +421,7 @@ export function PlaceStep({ form, patchForm }: StepProps) {
             onChange={(e) => patchForm({ address: e.target.value })}
             maxLength={300}
             className={inputClass}
+            data-testid="wizard-address"
           />
         </Field>
         <Field id="city" label={t('city')}>
@@ -412,6 +441,9 @@ export function PlaceStep({ form, patchForm }: StepProps) {
           </datalist>
         </Field>
       </div>
+      <p role="status" className="text-sm text-muted-foreground" data-testid="address-filled">
+        {filling === 'no' ? null : t(`addressFill.${filling}`)}
+      </p>
       <SwitchRow
         id="hide-location"
         label={t('hideLocation')}
@@ -442,11 +474,21 @@ export function PlaceStep({ form, patchForm }: StepProps) {
 }
 
 /** Step 3: who can see it, for whom, and the template's own fields. */
-export function DetailsStep({ form, patchForm, fields }: StepProps & { fields: TemplateField[] }) {
+export function DetailsStep({
+  form,
+  patchForm,
+  fields,
+  theme,
+}: StepProps & {
+  fields: TemplateField[];
+  /** Slug of the event's category: it decides the activities offered. */
+  theme: string;
+}) {
   const t = useTranslations('Wizard');
   const tExplore = useTranslations('Explore');
   const tPlanner = useTranslations('Planner');
   const locale = useLocale() as Locale;
+  const misfit = form.activity !== '' && !suitsTheme(theme, form.activity);
   const setDetail = (key: string, value: unknown) =>
     patchForm({ details: { ...form.details, [key]: value } });
 
@@ -492,7 +534,12 @@ export function DetailsStep({ form, patchForm, fields }: StepProps & { fields: T
       </fieldset>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field id="activity" label={t('activity')} hint={t('activityHint')}>
+        <Field
+          id="activity"
+          label={t('activity')}
+          hint={t('activityHint')}
+          error={misfit ? t('activityMisfit') : undefined}
+        >
           <NativeSelect
             id="activity"
             value={form.activity}
@@ -500,9 +547,15 @@ export function DetailsStep({ form, patchForm, fields }: StepProps & { fields: T
             data-testid="wizard-activity"
           >
             <option value="">{t('chooseActivity')}</option>
-            {INTENTS.map((intent) => (
+            {/* Chosen before activities followed the theme: shown, not offered. */}
+            {misfit && form.activity ? (
+              <option value={form.activity} disabled>
+                {tPlanner(`activities.${form.activity}`)}
+              </option>
+            ) : null}
+            {themeChoices(theme).map(({ intent, activities }) => (
               <optgroup key={intent} label={tPlanner(`intents.${intent}`)}>
-                {INTENT_ACTIVITIES[intent].map((a: Activity) => (
+                {activities.map((a) => (
                   <option key={a} value={a}>
                     {tPlanner(`activities.${a}`)}
                   </option>

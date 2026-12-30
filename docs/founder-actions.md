@@ -52,6 +52,19 @@ having e.places_taken <> coalesce(sum(b.places) filter (where b.status in ('held
 2. On GitHub, Settings → Secrets and variables → Actions: add the secret `PLACES_DATABASE_URL` (the production connection string with this role and password) and the variable `PLACES_IMPORT` with the value `on`.
 3. Actions → Refresh the places catalog → Run workflow, once. It then runs every Monday.
 
+## For Google Maps
+
+Everything works without it, with our own catalog. With it, places have photos, ratings, reviews and street addresses.
+
+1. In the Google Cloud console, create a project and turn billing on. Set a budget alert.
+2. Enable **Maps JavaScript API**, **Places API (New)** and **Geocoding API**, and nothing else.
+3. Create a first key for the **server**: API restrictions = Places API (New) and Geocoding API. In Vercel, `GOOGLE_MAPS_SERVER_KEY`, marked sensitive.
+4. Create a second key for **browsers**: API restriction = Maps JavaScript API; website restrictions = your site's address and `http://localhost:3000/*`. In Vercel, `NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY`.
+5. In Map management, create a map ID (JavaScript, vector): `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID`.
+6. Choose the most to spend per day: `GOOGLE_MAPS_DAILY_BUDGET_USD` (5 by default), then redeploy.
+7. Try the Where step of the Planner and the place of a new event. No real call to Google has been made before this.
+8. Have two points confirmed: keeping the address Google gives for an event's venue, and the new sentence of the privacy page.
+
 ## For WhatsApp alerts
 
 | #   | Action                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Unblocks       |

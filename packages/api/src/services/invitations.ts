@@ -16,6 +16,7 @@ import type { ServiceDeps } from '../deps';
 import { makeSlug } from '../domain/slug';
 import { AppError } from '../errors';
 import type { Actor } from '../permissions';
+import { placeAddress } from './discovery';
 import { loadManagedEvent } from './event-editor';
 import { attachableMedia } from './media';
 import { loadMediaRefs, pickMedia } from './media-refs';
@@ -74,14 +75,18 @@ export async function setEventPlan(
  */
 export async function createQuickPrivateEvent(
   db: Executor,
-  deps: Pick<ServiceDeps, 'storage'>,
+  deps: Pick<ServiceDeps, 'storage' | 'google'>,
   actor: Actor,
   input: z.infer<typeof quickPrivateEventSchema>,
   locale: Locale,
 ) {
   if (input.startsAt <= new Date()) throw new AppError('BAD_REQUEST', 'errors.dateInPast');
   const coverMediaId = await attachableMedia(db, actor, input.coverMediaId, 'cover');
-  const location = input.placeId ? await placeLocation(db, input.placeId) : null;
+  const google =
+    !input.placeId && input.googlePlaceId
+      ? await placeAddress(db, deps, locale, { googleId: input.googlePlaceId })
+      : null;
+  const location = input.placeId ? await placeLocation(db, input.placeId) : (google?.point ?? null);
   const steps = await planSteps(db, locale, input.stops);
   const [template] = await db
     .select()
@@ -104,8 +109,10 @@ export async function createQuickPrivateEvent(
       coverMediaId: coverMediaId ?? null,
       startsAt: input.startsAt,
       venueName: input.venueName ?? null,
-      city: input.city ?? null,
+      address: google?.address ?? null,
+      city: input.city ?? google?.city ?? null,
       placeId: input.placeId ?? null,
+      googlePlaceId: google ? input.googlePlaceId : null,
       location,
       locationHiddenUntilBooking: input.locationHiddenUntilBooking,
       registrationType: 'free_rsvp',

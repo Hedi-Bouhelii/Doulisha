@@ -20,6 +20,8 @@ const form: EventForm = {
   endsAt: '',
   venueName: '',
   placeId: null,
+  googlePlaceId: null,
+  location: null,
   address: '',
   city: ' Zaghouan ',
   locationHiddenUntilBooking: false,

@@ -4,12 +4,21 @@
  * the trips that match it. Budget is read from the event's price, never asked.
  */
 export const INTENT_ACTIVITIES = {
-  sport: ['running', 'workout', 'cycling', 'ball_sports', 'swimming', 'climbing', 'water_sports'],
+  sport: [
+    'running',
+    'workout',
+    'cycling',
+    'ball_sports',
+    'swimming',
+    'climbing',
+    'water_sports',
+    'bowling',
+  ],
   nature: ['hiking', 'beach', 'forest_walk', 'camping', 'waterfall', 'viewpoint'],
-  food: ['cooking_class', 'food_tour', 'brunch', 'picnic'],
+  food: ['restaurant', 'cooking_class', 'food_tour', 'brunch', 'picnic'],
   culture: ['museum', 'medina_walk', 'heritage_site', 'workshop'],
   relax: ['wellness', 'quiet_beach', 'guest_house'],
-  night: ['concert', 'party', 'show'],
+  night: ['concert', 'party', 'show', 'cinema'],
   kids: ['park', 'animals', 'kids_activity'],
 } as const;
 

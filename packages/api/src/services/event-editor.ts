@@ -5,6 +5,7 @@ import {
   buildDetailsSchema,
   levelFromDetails,
   localizeBrief,
+  suitsTheme,
   templateActivity,
   type TemplateDefinitionData,
 } from '@doulisha/templates';
@@ -140,7 +141,11 @@ export async function getEditableEvent(db: Executor, actor: Actor | null, eventI
   const [template, [category], tickets, points, steps, questions] = await Promise.all([
     loadTemplate(db, event.templateId),
     db
-      .select({ name: schema.categories.name, accent: schema.categories.accent })
+      .select({
+        name: schema.categories.name,
+        accent: schema.categories.accent,
+        slug: schema.categories.slug,
+      })
       .from(schema.categories)
       .where(eq(schema.categories.id, event.categoryId)),
     db
@@ -179,7 +184,7 @@ export async function getEditableEvent(db: Executor, actor: Actor | null, eventI
     questions,
     /** The MED cover (ADR 0026); `event.coverUrl` is for older covers. */
     coverMedia: pickMedia(await loadMediaRefs(db, [event.coverMediaId]), event.coverMediaId),
-    problems: publishProblems({ ...event, tickets }, template.definition),
+    problems: publishProblems({ ...event, tickets, theme: category!.slug }, template.definition),
     /** The person has not accepted the organizer agreement yet (F-09). */
     needsAgreement: actor ? await needsAgreement(db, actor) : false,
   };
@@ -194,6 +199,39 @@ function validateDetails(definition: TemplateDefinitionData, details: Record<str
     });
   }
   return parsed.data;
+}
+
+/** The slug of an event's category, which says what its activity can be (EVT-08). */
+async function themeOf(db: Executor, categoryId: string): Promise<string> {
+  const [category] = await db
+    .select({ slug: schema.categories.slug })
+    .from(schema.categories)
+    .where(eq(schema.categories.id, categoryId));
+  return category?.slug ?? '';
+}
+
+/**
+ * EVT-02: an event is at a place of the catalog, at one of Google Maps, or at
+ * neither. Our catalog says where its places are; the position of Google's
+ * comes with the patch. Letting go of a place forgets its position.
+ */
+async function pickedPlace(
+  db: Executor,
+  event: Pick<typeof schema.events.$inferSelect, 'placeId' | 'googlePlaceId'>,
+  patch: EventPatch,
+) {
+  if (patch.placeId && patch.placeId !== event.placeId) {
+    return { location: await placeLocation(db, patch.placeId), googlePlaceId: null };
+  }
+  if (patch.googlePlaceId && patch.googlePlaceId !== event.googlePlaceId) {
+    return { location: patch.location ?? null, placeId: null };
+  }
+  const left = (field: 'placeId' | 'googlePlaceId') =>
+    patch[field] === undefined ? event[field] : patch[field];
+  const had = event.placeId ?? event.googlePlaceId;
+  return had && !left('placeId') && !left('googlePlaceId')
+    ? { location: patch.location ?? null }
+    : {};
 }
 
 /** EVT-02 to EVT-05: auto-saves wizard fields (a partial update). */
@@ -217,13 +255,13 @@ export async function updateEvent(
     const template = await loadTemplate(db, event.templateId);
     details = validateDetails(template.definition, { ...event.details, ...patch.details });
   }
-  // The catalog says where its places are; letting go of one forgets its position (EVT-02).
-  const location =
-    patch.placeId && patch.placeId !== event.placeId
-      ? { location: await placeLocation(db, patch.placeId) }
-      : patch.placeId === null && event.placeId
-        ? { location: patch.location ?? null }
-        : {};
+  if (patch.activity && patch.activity !== event.activity) {
+    const theme = await themeOf(db, event.categoryId);
+    if (!suitsTheme(theme, patch.activity)) {
+      throw new AppError('BAD_REQUEST', 'errors.activityTheme');
+    }
+  }
+  const place = await pickedPlace(db, event, patch);
   // A hike's difficulty or a class's level says it: the organizer is not asked twice (EVT-08).
   const level = levelFromDetails(details);
   const { details: _ignored, coverMediaId: newCover, ...rest } = patch;
@@ -240,7 +278,7 @@ export async function updateEvent(
     .update(schema.events)
     .set({
       ...rest,
-      ...location,
+      ...place,
       ...cover,
       details,
       ...(level ? { level } : {}),
@@ -415,7 +453,11 @@ export async function publishEvent(
 
   const template = await loadTemplate(db, event.templateId);
   const details = buildDetailsSchema(template.definition).safeParse(event.details);
-  const problems = publishProblems({ ...event, tickets: data.tickets }, template.definition, now);
+  const problems = publishProblems(
+    { ...event, tickets: data.tickets, theme: data.category.slug },
+    template.definition,
+    now,
+  );
   if (!details.success && problems.length === 0) problems.push('details.invalid');
   if (problems.length > 0) return { slug: event.slug, problems };
 

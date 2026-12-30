@@ -16,6 +16,9 @@ export const ticketKindSchema = z.enum([
   'group',
 ]);
 
+/** The id Google Maps gives a place: letters, digits, `-` and `_`. */
+export const googlePlaceIdSchema = z.string().regex(/^[\w-]{10,300}$/);
+
 export const geoPointSchema = z.object({
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
@@ -63,6 +66,8 @@ export const eventPatchSchema = z.object({
   location: geoPointSchema.nullish(),
   /** A place of the catalog; its position is read on the server. */
   placeId: z.uuid().nullish(),
+  /** A place of Google Maps, whose position comes in `location`. */
+  googlePlaceId: googlePlaceIdSchema.nullish(),
   locationHiddenUntilBooking: z.boolean().optional(),
   whatsappGroupUrl: whatsappGroupSchema.nullish(),
   minAge: z.number().int().min(0).max(99).nullish(),
@@ -179,6 +184,8 @@ export const quickPrivateEventSchema = z.object({
   locationHiddenUntilBooking: z.boolean().default(false),
   /** The place of the catalog where it happens, which gives the exact position. */
   placeId: z.uuid().nullish(),
+  /** Or the one of Google Maps, whose position is read on the server. */
+  googlePlaceId: googlePlaceIdSchema.nullish(),
   stops: planStopsSchema.default([]),
 });
 

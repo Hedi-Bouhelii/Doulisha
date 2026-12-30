@@ -3,10 +3,12 @@ import { sql } from 'drizzle-orm';
 import {
   bigint,
   boolean,
+  date,
   index,
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -52,6 +54,21 @@ export const places = pgTable(
     index().on(t.category, t.kind),
     index().on(t.governorate),
   ],
+);
+
+/**
+ * Calls to the Google Maps web services, per day in Tunisia: they are billed,
+ * so a daily budget stops them. Counts only: no visitor, no search.
+ */
+export const googleCalls = pgTable(
+  'google_calls',
+  {
+    day: date().notNull(),
+    /** `search`, `details`, `photo`, `suggest` or `geocode`. */
+    kind: text().notNull(),
+    count: integer().notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.kind] })],
 );
 
 /** PLC-01: one row per import, to see when the catalog was last refreshed and what changed. */

@@ -10,7 +10,7 @@ import {
   removeStaff,
   staffInvitation,
 } from '../services/staff';
-import { protectedProcedure, publicProcedure, router } from '../trpc';
+import { organizerProcedure, protectedProcedure, publicProcedure, router } from '../trpc';
 
 const eventId = z.object({ eventId: z.uuid() });
 const token = z.object({ token: z.string().min(10).max(40) });
@@ -25,16 +25,16 @@ export const staffRouter = router({
   /** Trips where the member helps. */
   mine: protectedProcedure.query(({ ctx }) => helpingAt(ctx.db, ctx.actor)),
 
-  list: protectedProcedure
+  list: organizerProcedure
     .input(eventId)
     .query(({ ctx, input }) => listStaff(ctx.db, ctx.actor, input.eventId)),
 
   /** Makes a link for one person. */
-  invite: protectedProcedure
+  invite: organizerProcedure
     .input(staffInviteSchema)
     .mutation(({ ctx, input }) => inviteStaff(ctx.db, ctx.actor, input)),
 
-  remove: protectedProcedure
+  remove: organizerProcedure
     .input(z.object({ staffId: z.uuid() }))
     .mutation(({ ctx, input }) => removeStaff(ctx.db, ctx.actor, input.staffId)),
 

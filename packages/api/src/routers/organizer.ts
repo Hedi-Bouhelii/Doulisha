@@ -37,7 +37,7 @@ import {
 import { listBroadcasts, sendBroadcast } from '../services/broadcasts';
 import { announceChange } from '../services/changes';
 import { cancelEvent, decideRefund } from '../services/refunds';
-import { protectedProcedure, router } from '../trpc';
+import { organizerProcedure, protectedProcedure, router } from '../trpc';
 import { schema } from '@doulisha/db';
 import { eq } from 'drizzle-orm';
 
@@ -46,7 +46,7 @@ const eventId = z.object({ eventId: z.uuid() });
 /** Organizer tools (ACC-03, ORG-01, PRT-01 to PRT-05, TKT-05, PAY-04). */
 export const organizerRouter = router({
   /** The member's organizer profiles. */
-  profiles: protectedProcedure.query(({ ctx }) => listOwnProfiles(ctx.db, ctx.actor)),
+  profiles: organizerProcedure.query(({ ctx }) => listOwnProfiles(ctx.db, ctx.actor)),
 
   /** Creates an organizer profile and grants the organizer role. */
   createProfile: protectedProcedure
@@ -54,20 +54,20 @@ export const organizerRouter = router({
     .mutation(({ ctx, input }) => createProfile(ctx.db, ctx.deps, ctx.actor, input)),
 
   /** Updates one of the member's organizer profiles. */
-  updateProfile: protectedProcedure
+  updateProfile: organizerProcedure
     .input(organizerProfileInputSchema.extend({ id: z.uuid() }))
     .mutation(({ ctx, input }) => updateProfile(ctx.db, ctx.deps, ctx.actor, input.id, input)),
 
   /** The member's organizer profile with its photos (null if none). */
-  myProfile: protectedProcedure.query(({ ctx }) => getOwnProfileDetail(ctx.db, ctx.actor)),
+  myProfile: organizerProcedure.query(({ ctx }) => getOwnProfileDetail(ctx.db, ctx.actor)),
 
   /** ACC-03: asks for the verified badge. */
-  requestVerification: protectedProcedure
+  requestVerification: organizerProcedure
     .input(z.object({ profileId: z.uuid() }))
     .mutation(({ ctx, input }) => requestVerification(ctx.db, ctx.actor, input.profileId)),
 
   /** Adds an uploaded photo of a past event to the profile (at most 12). */
-  addPhoto: protectedProcedure
+  addPhoto: organizerProcedure
     .input(
       z.object({
         profileId: z.uuid(),
@@ -77,49 +77,49 @@ export const organizerRouter = router({
     )
     .mutation(({ ctx, input }) => addPhoto(ctx.db, ctx.deps, ctx.actor, input)),
 
-  removePhoto: protectedProcedure
+  removePhoto: organizerProcedure
     .input(z.object({ photoId: z.uuid() }))
     .mutation(({ ctx, input }) => removePhoto(ctx.db, ctx.actor, input.photoId)),
 
   /** ORG-01: upcoming events, fill rate, revenue, pending payments, booking sources. */
-  dashboard: protectedProcedure.query(({ ctx }) => organizerDashboard(ctx.db, ctx.actor)),
+  dashboard: organizerProcedure.query(({ ctx }) => organizerDashboard(ctx.db, ctx.actor)),
 
   /** PRT-01: attendees with payment status, answers, notes, proofs and refund requests. */
-  attendees: protectedProcedure
+  attendees: organizerProcedure
     .input(eventId)
     .query(({ ctx, input }) => listAttendees(ctx.db, ctx.actor, input.eventId)),
 
   /** SHR-04: bookings per source for one event. */
-  sources: protectedProcedure
+  sources: organizerProcedure
     .input(eventId)
     .query(({ ctx, input }) => eventSources(ctx.db, ctx.actor, input.eventId)),
 
   /** PRT-02: adds someone who booked by phone or WhatsApp. */
-  addAttendee: protectedProcedure
+  addAttendee: organizerProcedure
     .input(manualAttendeeSchema)
     .mutation(({ ctx, input }) => addManualAttendee(ctx.db, ctx.deps, ctx.actor, input)),
 
   /** Private note on an attendee. */
-  setNote: protectedProcedure
+  setNote: organizerProcedure
     .input(z.object({ attendeeId: z.uuid(), notes: z.string().trim().max(500).nullable() }))
     .mutation(({ ctx, input }) =>
       setAttendeeNote(ctx.db, ctx.actor, input.attendeeId, input.notes),
     ),
 
   /** PRT-03 payments inbox: receipts to verify, reservations awaiting payment, confirmed. */
-  payments: protectedProcedure
+  payments: organizerProcedure
     .input(z.object({ eventId: z.uuid().optional() }))
     .query(({ ctx, input }) => paymentsInbox(ctx.db, ctx.deps, ctx.actor, input.eventId)),
 
   /** Receipts waiting for review on all the member's events (badge). */
-  receiptsToVerify: protectedProcedure.query(({ ctx }) => receiptsToVerify(ctx.db, ctx.actor)),
+  receiptsToVerify: organizerProcedure.query(({ ctx }) => receiptsToVerify(ctx.db, ctx.actor)),
 
   /**
    * PRT-03: the organizer confirms a payment received without a receipt
    * (cash, or a D17 or transfer they checked). Refused while a receipt awaits
    * review: that receipt must be approved or rejected instead.
    */
-  markPaid: protectedProcedure
+  markPaid: organizerProcedure
     .input(
       z.object({
         orderId: z.uuid(),
@@ -143,7 +143,7 @@ export const organizerRouter = router({
     }),
 
   /** PRT-03: approves a receipt (payment recorded, QR codes issued) or rejects it with a reason. */
-  reviewProof: protectedProcedure
+  reviewProof: organizerProcedure
     .input(
       z.discriminatedUnion('approve', [
         z.object({
@@ -176,7 +176,7 @@ export const organizerRouter = router({
     }),
 
   /** Gives a buyer one more day to pay a reservation. */
-  extendReservation: protectedProcedure
+  extendReservation: organizerProcedure
     .input(z.object({ orderId: z.uuid() }))
     .mutation(async ({ ctx, input }) => {
       await loadManagedOrder(ctx.db, ctx.actor, input.orderId);
@@ -184,7 +184,7 @@ export const organizerRouter = router({
     }),
 
   /** Cancels an unpaid reservation; the places go back to the waitlist. */
-  cancelReservation: protectedProcedure
+  cancelReservation: organizerProcedure
     .input(z.object({ orderId: z.uuid() }))
     .mutation(async ({ ctx, input }) => {
       await loadManagedOrder(ctx.db, ctx.actor, input.orderId);
@@ -192,7 +192,7 @@ export const organizerRouter = router({
     }),
 
   /** PAY-04: approves or rejects a refund request. */
-  decideRefund: protectedProcedure
+  decideRefund: organizerProcedure
     .input(z.object({ eventId: z.uuid(), refundId: z.uuid(), approve: z.boolean() }))
     .mutation(async ({ ctx, input }) => {
       await loadManagedEvent(ctx.db, ctx.actor, input.eventId);
@@ -203,6 +203,7 @@ export const organizerRouter = router({
   /**
    * TKT-05: checks a ticket in by its code (from the QR). With money still
    * due, answers `payment_due`; `collect: true` records the cash and checks in.
+   * Open to members: the service lets the organizer and the trip's helpers in.
    */
   checkIn: protectedProcedure
     .input(
@@ -215,38 +216,38 @@ export const organizerRouter = router({
     ),
 
   /** Cancels the whole event and refunds everyone in full. */
-  cancelEvent: protectedProcedure.input(eventId).mutation(async ({ ctx, input }) => {
+  cancelEvent: organizerProcedure.input(eventId).mutation(async ({ ctx, input }) => {
     await loadManagedEvent(ctx.db, ctx.actor, input.eventId);
     return cancelEvent(ctx.db, ctx.deps, ctx.actor.userId, input.eventId);
   }),
 
   /** COM-02: writes to everyone who has a place. Returns the people it could not reach. */
-  broadcast: protectedProcedure
+  broadcast: organizerProcedure
     .input(broadcastSchema)
     .mutation(({ ctx, input }) => sendBroadcast(ctx.db, ctx.deps, ctx.actor, input)),
 
-  broadcasts: protectedProcedure
+  broadcasts: organizerProcedure
     .input(eventId)
     .query(({ ctx, input }) => listBroadcasts(ctx.db, ctx.actor, input.eventId)),
 
   /** PRT-06: people who came before, one line each. */
-  pastPeople: protectedProcedure.query(({ ctx }) => pastPeople(ctx.db, ctx.actor)),
+  pastPeople: organizerProcedure.query(({ ctx }) => pastPeople(ctx.db, ctx.actor)),
 
   /** Trips to come that they can be invited to. */
-  invitableTrips: protectedProcedure.query(({ ctx }) => invitableTrips(ctx.db, ctx.actor)),
+  invitableTrips: organizerProcedure.query(({ ctx }) => invitableTrips(ctx.db, ctx.actor)),
 
   /** Who an invitation to this trip would reach. */
-  inviteAudience: protectedProcedure
+  inviteAudience: organizerProcedure
     .input(eventId)
     .query(({ ctx, input }) => inviteAudience(ctx.db, ctx.deps, ctx.actor, input.eventId)),
 
   /** Invites past participants who agreed to be contacted. */
-  inviteToTrip: protectedProcedure
+  inviteToTrip: organizerProcedure
     .input(tripInviteSchema)
     .mutation(({ ctx, input }) => inviteToTrip(ctx.db, ctx.deps, ctx.actor, input)),
 
   /** Tells participants about a new date or place (F-05). Does nothing when they already know. */
-  announceChange: protectedProcedure
+  announceChange: organizerProcedure
     .input(eventId)
     .mutation(({ ctx, input }) => announceChange(ctx.db, ctx.deps, ctx.actor, input.eventId)),
 });

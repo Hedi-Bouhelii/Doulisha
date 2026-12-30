@@ -7,7 +7,9 @@ import { Link } from '@/i18n/navigation';
 import { placePath } from '@/lib/place-path';
 import type { RouterOutputs } from '@/trpc/types';
 
+import { GoogleSource } from './google-source';
 import { PlaceIcon } from './planner-icons';
+import { RatingLine } from './rating';
 
 type Stop = RouterOutputs['planner']['plan']['stops'][number];
 
@@ -29,6 +31,55 @@ export function PlanStops({ stops }: { stops: Stop[] }) {
         </li>
       ))}
     </>
+  );
+}
+
+type GooglePlace = NonNullable<RouterOutputs['planner']['results']['chosen']>;
+
+/** A place of Google Maps, read again each time it shows. */
+export function GooglePlaceLine({ place }: { place: GooglePlace }) {
+  const t = useTranslations('Places');
+  return (
+    <div className="flex items-start gap-3">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+        <PlaceIcon kind="" className="size-5" />
+      </span>
+      <div className="min-w-0 flex-1 space-y-1">
+        <p className="pe-7 leading-snug font-semibold">
+          <bdi>{place.name}</bdi>
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {[place.kindText, place.address].filter(Boolean).join(' · ')}
+        </p>
+        {place.rating !== null ? (
+          <RatingLine rating={{ average: place.rating, count: place.ratings }} />
+        ) : null}
+        <Directions
+          href={`https://www.google.com/maps/dir/?${new URLSearchParams({
+            api: '1',
+            destination: place.name ?? `${place.point.lat},${place.point.lng}`,
+            destination_place_id: place.ref.slice('google:'.length),
+          })}`}
+        >
+          {t('directions')}
+        </Directions>
+        <GoogleSource />
+      </div>
+    </div>
+  );
+}
+
+function Directions({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="-mb-2 flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+    >
+      <Navigation className="size-4" aria-hidden="true" />
+      {children}
+    </a>
   );
 }
 
@@ -55,15 +106,11 @@ export function PlaceLine({ place, children }: { place: Omit<Stop, 'km'>; childr
           {place.name ? `${kind} · ${place.governorate}` : place.governorate}
         </p>
         {children}
-        <a
+        <Directions
           href={`https://www.google.com/maps/dir/?api=1&destination=${place.point.lat},${place.point.lng}`}
-          target="_blank"
-          rel="noreferrer"
-          className="-mb-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline"
         >
-          <Navigation className="size-4" aria-hidden="true" />
           {t('directions')}
-        </a>
+        </Directions>
       </div>
     </div>
   );

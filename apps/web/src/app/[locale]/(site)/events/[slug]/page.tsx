@@ -49,6 +49,7 @@ import { externalImageUrl } from '@/lib/media';
 import { sharePreview, shareText } from '@/lib/share-metadata';
 import { absoluteUrl, jsonLdScript } from '@/lib/site';
 import { cn } from '@/lib/utils';
+import { isOrganizer } from '@/lib/roles';
 import { getSession } from '@/server/auth';
 import { api } from '@/trpc/server';
 import { resolveLocale } from '@/i18n/locale';
@@ -148,6 +149,8 @@ export default async function EventPage({
   const session = await getSession();
   const signedIn = Boolean(session && !session.user.isAnonymous);
   const caller = await api();
+  // The host of a private invitation manages it from `/host`.
+  const managesHere = event.canManage && isOrganizer((await caller.me.get())?.roles);
   const [favorite, reviews] = await Promise.all([
     signedIn && caller.favorites.has({ kind: 'trip', id: event.id }),
     caller.reviews.forEvent({ eventId: event.id }),
@@ -227,7 +230,7 @@ export default async function EventPage({
                 className="bg-card/90 shadow-xs backdrop-blur-sm hover:bg-card"
               />
             ) : null}
-            {event.canManage ? (
+            {managesHere ? (
               <Button
                 asChild
                 variant="secondary"

@@ -3,7 +3,7 @@ import 'server-only';
 import { createHmac } from 'node:crypto';
 
 import { createModel } from '@doulisha/ai';
-import type { ServiceDeps } from '@doulisha/api';
+import { createGoogleMaps, type ServiceDeps } from '@doulisha/api';
 import { withTransaction } from '@doulisha/db';
 import { after } from 'next/server';
 import { createMockProvider, manualProvider } from '@doulisha/payments';
@@ -17,6 +17,7 @@ import {
 import { getServerEnv, onlinePaymentsEnabled } from '@/env';
 
 import { createTracker } from './analytics';
+import { googlePhotoUrl } from './google-photos';
 import { getSenders, sendBuyerNotice, sendFollowNews, sendTripInvite } from './messages';
 import { unsubscribeQuery } from './unsubscribe';
 import { whatsappDeps } from './whatsapp';
@@ -25,7 +26,9 @@ import { whatsappDeps } from './whatsapp';
  * Secrets for the mock gateway and local uploads, derived from the auth secret
  * so local setup needs no extra variables. Real providers get their own keys.
  */
-export function derivedSecret(purpose: 'mock-payments' | 'uploads' | 'media' | 'unsubscribe') {
+export function derivedSecret(
+  purpose: 'mock-payments' | 'uploads' | 'media' | 'unsubscribe' | 'google-photos',
+) {
   return createHmac('sha256', getServerEnv().BETTER_AUTH_SECRET).update(purpose).digest('hex');
 }
 
@@ -56,6 +59,13 @@ export function getServiceDeps(): ServiceDeps {
     track: createTracker(env),
     whatsapp: whatsappDeps(env),
     ai: aiOptions(env),
+    google: env.GOOGLE_MAPS_SERVER_KEY
+      ? createGoogleMaps({
+          apiKey: env.GOOGLE_MAPS_SERVER_KEY,
+          dailyBudgetUsd: env.GOOGLE_MAPS_DAILY_BUDGET_USD,
+          photoUrl: (name) => googlePhotoUrl(name, derivedSecret('google-photos')),
+        })
+      : undefined,
   };
   // While nothing can deliver, changes wait and no message passes for sent.
   if (delivers.sms || delivers.email) {

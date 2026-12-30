@@ -71,7 +71,11 @@ export function QuickInviteForm({
   suggestedStart: string;
   /** From the Planner (J10): the first place is where it happens. */
   initial?:
-    | { title: string; place: { id: string; name: string; city: string }; stops: PlanStop[] }
+    | {
+        title: string;
+        place: { id: string | null; googleId: string | null; name: string; city: string };
+        stops: PlanStop[];
+      }
     | undefined;
 }) {
   const t = useTranslations('Host');
@@ -115,7 +119,9 @@ export function QuickInviteForm({
         coverMediaId,
         locationHiddenUntilBooking: hideAddress,
         // Another name typed over it is another place.
-        placeId: initial && venueName.trim() === initial.place.name ? initial.place.id : null,
+        ...(initial && venueName.trim() === initial.place.name
+          ? { placeId: initial.place.id, googlePlaceId: initial.place.googleId }
+          : {}),
         stops: stopsToSave(stops, start),
       });
       setCreated({ url: absoluteUrl(`/${locale}/invite/${token}`), title });

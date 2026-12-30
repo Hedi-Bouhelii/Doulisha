@@ -4,6 +4,15 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Changed: places on a map, events that fill themselves in, organizer access (D12, 2026-12-30)
+
+- **Planner.** The questions share the screen with a picture that follows the choices, the dates and the trips that match. The Where step shows the places of the chosen activity as a list and on a map that light each other up; the position is asked for on arrival and fills the town in. "How far?" is gone.
+- **Places suit the activity.** Eight activities showed the places of their whole theme (parks for a brunch), and the import never read restaurants, cafés, cinemas, pools, theatres or gyms. Both fixed; `restaurant`, `cinema` and `bowling` are new activities.
+- **Google Maps** (places, photos, ratings, reviews, addresses, map) behind two keys and a daily budget; our catalog answers without them (ADR 0033).
+- **Creating an event.** Picking a place fills the address and the town in, still editable. Only activities of the event's category are offered, and the server refuses others.
+- **Organizer space.** Only members with the organizer role see it, open it or call its API; others are led to `/organizers`. Helpers find the trips they help with in "My tickets".
+- Migration `0029_places_discovery_roles.sql`, additive. Run the places import after it.
+
 ### Fixed: money on the organizer dashboard (2026-12-30)
 
 - "Collected" and "Payments pending" always showed 0, for each trip and in total, since the dashboard exists: the query compared orders with themselves. Payments, tickets and the page of each trip were right. Fixed, with a test.

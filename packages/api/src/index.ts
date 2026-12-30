@@ -4,6 +4,8 @@
  */
 export { createContext, type Context } from './context';
 export type { BuyerNotice, FollowNews, ServiceDeps, TrackedEvent, TripInvite } from './deps';
+export { createGoogleMaps, type GoogleMaps } from './google-maps';
+export { askGoogle } from './services/google-calls';
 export { publishProblems, type PublishProblem } from './domain/publish';
 export { quoteOrder } from './domain/pricing';
 export {

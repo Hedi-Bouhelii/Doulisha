@@ -10,9 +10,10 @@ import { cn } from '@/lib/utils';
 import { useTRPC } from '@/trpc/client';
 import type { RouterOutputs } from '@/trpc/types';
 
+import { GoogleSource } from './google-source';
 import { OsmAttribution } from './osm-attribution';
 
-export type PlaceHit = RouterOutputs['places']['search'][number];
+export type PlaceHit = RouterOutputs['places']['suggest']['places'][number];
 
 const DELAY = 250;
 
@@ -27,14 +28,17 @@ export function PlaceSearch({
   picked,
   onType,
   onPick,
+  venue = false,
   className,
 }: {
   id: string;
   value: string;
-  /** The text is a place of the catalog. */
+  /** The text is a place we know: of the catalog, or of Google Maps. */
   picked: boolean;
   onType: (text: string) => void;
   onPick: (place: PlaceHit) => void;
+  /** Where an event happens: Google Maps is searched too, when it is set up. */
+  venue?: boolean;
   className?: string;
 }) {
   const t = useTranslations('Places');
@@ -47,15 +51,31 @@ export function PlaceSearch({
     return () => clearTimeout(timer);
   }, [value]);
 
-  const search = useQuery({
+  const asking = open && !picked && query.length >= 2;
+  const own = useQuery({
     ...trpc.places.search.queryOptions({ query }),
-    enabled: open && !picked && query.length >= 2,
+    enabled: asking && !venue,
     placeholderData: (previous) => previous,
   });
-  const hits = open && !picked && query.length >= 2 ? (search.data ?? []) : [];
+  const venues = useQuery({
+    ...trpc.places.suggest.queryOptions({ query }),
+    enabled: asking && venue,
+    placeholderData: (previous) => previous,
+  });
+  const found: PlaceHit[] = venue
+    ? (venues.data?.places ?? [])
+    : (own.data ?? []).map(({ governorate, ...place }) => ({
+        ...place,
+        googleId: null,
+        detail: governorate,
+      }));
+  const hits = asking ? found : [];
+  const keyOf = (place: PlaceHit) => place.id ?? place.googleId;
+  const [source, setSource] = useState<'google' | 'catalog'>('catalog');
 
   function pick(place: PlaceHit) {
     onPick(place);
+    setSource(place.googleId ? 'google' : 'catalog');
     setOpen(false);
     setActive(-1);
   }
@@ -68,7 +88,7 @@ export function PlaceSearch({
         aria-expanded={hits.length > 0}
         aria-controls={`${id}-list`}
         aria-autocomplete="list"
-        aria-activedescendant={hits[active] ? `${id}-${hits[active].id}` : undefined}
+        aria-activedescendant={hits[active] ? `${id}-${keyOf(hits[active])}` : undefined}
         autoComplete="off"
         value={value}
         maxLength={120}
@@ -99,8 +119,8 @@ export function PlaceSearch({
           <ul id={`${id}-list`} role="listbox" aria-label={t('suggestions')}>
             {hits.map((place, i) => (
               <li
-                key={place.id}
-                id={`${id}-${place.id}`}
+                key={keyOf(place)}
+                id={`${id}-${keyOf(place)}`}
                 role="option"
                 aria-selected={i === active}
                 // Before the field loses focus, which closes the list.
@@ -116,13 +136,19 @@ export function PlaceSearch({
                 <span className="min-w-0">
                   <bdi className="block truncate text-sm font-medium">{place.name}</bdi>
                   <span className="block text-xs text-muted-foreground">
-                    {t(`kinds.${place.kind as 'beach'}`)} · {place.governorate}
+                    {[place.kind && t(`kinds.${place.kind as 'beach'}`), place.detail]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </span>
                 </span>
               </li>
             ))}
           </ul>
-          <OsmAttribution className="border-t border-border/60 px-4 py-2" />
+          {hits[0]?.googleId ? (
+            <GoogleSource className="border-t border-border/60 px-4 py-2" />
+          ) : (
+            <OsmAttribution className="border-t border-border/60 px-4 py-2" />
+          )}
         </div>
       ) : null}
       {picked ? (
@@ -131,7 +157,7 @@ export function PlaceSearch({
             <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
             {t('picked')}
           </p>
-          <OsmAttribution />
+          {source === 'google' ? <GoogleSource /> : <OsmAttribution />}
         </div>
       ) : null}
     </div>

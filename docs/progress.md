@@ -4,7 +4,7 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · park
 
 ## Where things stand (2026-12-30)
 
-Work is paused at the founder's request, to review and release what is on `develop`.
+The founder tested `develop` and asked for the changes of D12, done below. The rest is paused until they say so.
 
 - **Done, on `develop`:** all of phase 1, and phase 2 up to P2-16. The live site gets it when the founder merges `develop` into `main`.
 - **Parked:** P2-17, half written on the local branch `feat/P2-17-confirm-gpx-weekly`. It has never been tested and must not be merged as it is.
@@ -63,6 +63,7 @@ Design in [tech-spec/phase-2.md](tech-spec/phase-2.md).
 | P2-14 | TRS-02: reviews by people who were there                                       | done   |
 | P2-15 | SOC-01: followers hear about new trips                                         | done   |
 | P2-16 | PRT-06: past attendees and re-invite; staff who check in                       | done   |
+| P2-20 | D12: Google Maps, split Planner, places by activity, autofill, organizer role  | done   |
 | P2-17 | EVT-04, EVT-06, EVT-07: minimum to confirm, GPX, weekly classes                | parked |
 | P2-18 | ORG-04: plans and trial, paid offline, off until prices are set                | todo   |
 | P2-19 | STU-03, STU-04: photo library, backgrounds                                     | todo   |
@@ -240,6 +241,14 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - An order is one booking, whatever its number of tickets; only confirmed ones count. "Booked on Doulisha" is the share participants made themselves, against bookings the organizer added.
 - Not measured yet: organizers ready to pay (ask them), and the Planner's figures (phase 2). Numbers are too small for charts; the table is enough.
 - Tests: `kpis.test.ts`, `admin.int.test.ts`, `admin.spec.ts`.
+
+### P2-20 Founder's test feedback (D12, done 2026-12-30)
+
+- Causes: activities without kinds of their own fell back to their theme; the import skipped most indoor places; the wizard ignored the category; picking a place only set the region; the organizer space only checked that someone was signed in.
+- One table for activity → places and category → activities, used by the Planner, the wizard and the server.
+- Not verified: real calls to Google, which need the founder's keys. Without them the catalog and MapLibre answer.
+- Activities without a fitting free photo show their icon: a picture of something else would mislead.
+- Tests: `activity-places.test.ts`, `google-maps.test.ts`, `discovery.int.test.ts`, `discovery.spec.ts`.
 
 ### P2-16 Helpers at the door, past participants (PRT-06, done 2026-12-30)
 

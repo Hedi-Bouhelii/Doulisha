@@ -1,7 +1,9 @@
 import { isPlannerMove, PLANNER_STEP_NAMES, readPlannerAnswers } from '@doulisha/templates';
+import { geoPointSchema } from '@doulisha/validators';
 import { z } from 'zod';
 
 import { readSentence } from '../services/ai';
+import { discoverPlaces } from '../services/discovery';
 import { readVisit, track } from '../services/analytics';
 import { countPlannerMoves, recordSearch } from '../services/planner-report';
 import {
@@ -10,6 +12,7 @@ import {
   getPlan,
   listPlans,
   loadQuestionBank,
+  plannerOutlook,
   plannerResults,
   savePlan,
   sharePlan,
@@ -37,13 +40,11 @@ export const plannerRouter = router({
     .input(
       z.object({
         answers,
-        position: z
-          .object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) })
-          .optional(),
+        position: geoPointSchema.optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const results = await plannerResults(ctx.db, ctx.locale, {
+      const results = await plannerResults(ctx.db, ctx.deps, ctx.locale, {
         answers: input.answers,
         position: input.position,
       });
@@ -55,6 +56,24 @@ export const plannerRouter = router({
       else await record();
       return results;
     }),
+
+  /**
+   * The Where step: places that suit the activity around `answers.near`, to
+   * explore before choosing. A mutation for the same reason as `results`.
+   */
+  discover: publicProcedure
+    .input(z.object({ answers, position: geoPointSchema.optional() }))
+    .mutation(({ ctx, input }) =>
+      discoverPlaces(ctx.db, ctx.deps, ctx.locale, {
+        answers: input.answers,
+        position: input.position,
+      }),
+    ),
+
+  /** What is on for these answers, beside the questions: how many trips each day, and the next ones. */
+  outlook: publicProcedure
+    .input(z.object({ answers }))
+    .query(({ ctx, input }) => plannerOutlook(ctx.db, ctx.locale, input.answers)),
 
   /** REC-07: counts what happened, in fixed words. Nothing about the visitor is kept here. */
   count: publicProcedure
@@ -79,8 +98,8 @@ export const plannerRouter = router({
 
   /** The place or trip of "plan around this", for its name; null when it is gone. */
   anchor: publicProcedure
-    .input(z.object({ area: z.string().max(60) }))
-    .query(({ ctx, input }) => findAnchor(ctx.db, ctx.locale, input.area)),
+    .input(z.object({ area: z.string().max(320) }))
+    .query(({ ctx, input }) => findAnchor(ctx.db, ctx.deps, ctx.locale, input.area)),
 
   /** REC-02 with an AI key: a sentence the browser did not understand. Null without one. */
   readSentence: publicProcedure
@@ -93,16 +112,17 @@ export const plannerRouter = router({
       z.object({
         answers,
         placeIds: z.array(z.uuid()).max(10),
+        googlePlaceId: z.string().max(300).nullish(),
         eventId: z.uuid().nullish(),
         share: z.boolean().default(false),
       }),
     )
-    .mutation(({ ctx, input }) => savePlan(ctx.db, ctx.actor, input, ctx.locale)),
+    .mutation(({ ctx, input }) => savePlan(ctx.db, ctx.deps, ctx.actor, input, ctx.locale)),
 
   /** A plan by its link: its owner's, or a shared one. */
   plan: publicProcedure
     .input(planId)
-    .query(({ ctx, input }) => getPlan(ctx.db, ctx.locale, ctx.actor, input.id)),
+    .query(({ ctx, input }) => getPlan(ctx.db, ctx.deps, ctx.locale, ctx.actor, input.id)),
 
   plans: protectedProcedure.query(({ ctx }) => listPlans(ctx.db, ctx.actor)),
 
@@ -117,5 +137,5 @@ export const plannerRouter = router({
   /** "I would like this trip": kept for the report to organizers. */
   wantTrip: protectedProcedure
     .input(z.object({ answers }))
-    .mutation(({ ctx, input }) => wantTrip(ctx.db, ctx.actor, input.answers, ctx.locale)),
+    .mutation(({ ctx, input }) => wantTrip(ctx.db, ctx.deps, ctx.actor, input.answers, ctx.locale)),
 });

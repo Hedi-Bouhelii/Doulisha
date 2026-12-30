@@ -77,6 +77,20 @@ const schema = z
     AI_API_KEY: optional,
     /** US dollars per feature and per day. */
     AI_DAILY_BUDGET_USD: z.preprocess((v) => v || undefined, z.coerce.number().min(0).default(1)),
+    /**
+     * Google Maps (ADR 0033): the two keys together turn it on, else our own
+     * catalog and map answer. The server key (Places API New, Geocoding API) is
+     * secret; the browser key (Maps JavaScript API) is public by nature and must
+     * be restricted to our sites in the Google console.
+     */
+    GOOGLE_MAPS_SERVER_KEY: optional,
+    NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY: optional,
+    NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID: optional,
+    /** US dollars per day; past it, the catalog answers until the next day. */
+    GOOGLE_MAPS_DAILY_BUDGET_USD: z.preprocess(
+      (v) => v || undefined,
+      z.coerce.number().min(0).default(5),
+    ),
     /** Style of the maps (ADR 0031). Defaults to OpenFreeMap. */
     NEXT_PUBLIC_MAP_STYLE_URL: optional.pipe(z.url().optional()),
     /** Public contact of the legal pages (F-08), e.g. support@ the final domain. */
@@ -115,6 +129,25 @@ const schema = z
         code: 'custom',
         path: ['AI_PROVIDER'],
         message: 'The AI needs AI_PROVIDER, AI_MODEL and AI_API_KEY together.',
+      });
+    }
+    // Places of Google may only be drawn on its own map: one key without the other is no use.
+    if (Boolean(env.GOOGLE_MAPS_SERVER_KEY) !== Boolean(env.NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['GOOGLE_MAPS_SERVER_KEY'],
+        message:
+          'Google Maps needs GOOGLE_MAPS_SERVER_KEY and NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY together.',
+      });
+    }
+    if (
+      env.GOOGLE_MAPS_SERVER_KEY &&
+      env.GOOGLE_MAPS_SERVER_KEY === env.NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['GOOGLE_MAPS_SERVER_KEY'],
+        message: 'The server key must not be the one browsers receive.',
       });
     }
     return {

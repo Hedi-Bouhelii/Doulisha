@@ -87,6 +87,8 @@ export const placeCategory = pgEnum('place_category', [
   'stays',
   'culture',
   'wellness',
+  'food',
+  'entertainment',
 ]);
 export const placeStatus = pgEnum('place_status', ['imported', 'verified', 'claimed', 'hidden']);
 export const reportStatus = pgEnum('report_status', ['open', 'reviewing', 'actioned', 'dismissed']);

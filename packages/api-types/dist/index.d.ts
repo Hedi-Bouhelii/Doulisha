@@ -3023,7 +3023,7 @@ declare const feedbackKind: drizzle_orm_pg_core.PgEnum<["problem", "suggestion"]
 declare const feedbackStatus: drizzle_orm_pg_core.PgEnum<["open", "done"]>;
 /** PLC-01: places catalog, imported from OpenStreetMap. */
 declare const osmType: drizzle_orm_pg_core.PgEnum<["node", "way", "relation"]>;
-declare const placeCategory: drizzle_orm_pg_core.PgEnum<["nature", "camping", "parks", "sport", "stays", "culture", "wellness"]>;
+declare const placeCategory: drizzle_orm_pg_core.PgEnum<["nature", "camping", "parks", "sport", "stays", "culture", "wellness", "food", "entertainment"]>;
 declare const placeStatus: drizzle_orm_pg_core.PgEnum<["imported", "verified", "claimed", "hidden"]>;
 declare const reportStatus: drizzle_orm_pg_core.PgEnum<["open", "reviewing", "actioned", "dismissed"]>;
 /** The four event models (6.1). */
@@ -3060,6 +3060,31 @@ declare const payoutStatus: drizzle_orm_pg_core.PgEnum<["pending", "paid", "fail
 declare const subscriptionPlan: drizzle_orm_pg_core.PgEnum<["free", "starter", "per_event", "pro", "provider_pro", "club"]>;
 declare const subscriptionStatus: drizzle_orm_pg_core.PgEnum<["trialing", "active", "past_due", "cancelled", "expired"]>;
 declare const discountKind: drizzle_orm_pg_core.PgEnum<["percent", "amount"]>;
+
+/**
+ * EVT-08: what the Planner needs to recommend a trip. The activities are the
+ * sub-options of the Planner's question bank (cahier 3.4), so an answer finds
+ * the trips that match it. Budget is read from the event's price, never asked.
+ */
+declare const INTENT_ACTIVITIES: {
+    readonly sport: readonly ["running", "workout", "cycling", "ball_sports", "swimming", "climbing", "water_sports", "bowling"];
+    readonly nature: readonly ["hiking", "beach", "forest_walk", "camping", "waterfall", "viewpoint"];
+    readonly food: readonly ["restaurant", "cooking_class", "food_tour", "brunch", "picnic"];
+    readonly culture: readonly ["museum", "medina_walk", "heritage_site", "workshop"];
+    readonly relax: readonly ["wellness", "quiet_beach", "guest_house"];
+    readonly night: readonly ["concert", "party", "show", "cinema"];
+    readonly kids: readonly ["park", "animals", "kids_activity"];
+};
+type Intent = keyof typeof INTENT_ACTIVITIES;
+declare const LEVELS: readonly ["easy", "moderate", "challenging"];
+type Level = (typeof LEVELS)[number];
+
+type PlannerIntent = Intent | 'surprise';
+/** Answers a question can set. */
+declare const ANSWER_FIELDS: readonly ["activity", "when", "who", "level", "budget", "area"];
+type AnswerField = (typeof ANSWER_FIELDS)[number];
+/** `google` is a place of Google Maps, by its place id: the one thing of theirs we may keep. */
+type AnchorKind = 'place' | 'trip' | 'google';
 
 /** Languages supported by Doulisha (specification section 8). */
 declare const locales: readonly ["ar", "fr", "en"];
@@ -3142,29 +3167,6 @@ interface TemplateDefinitionData {
     };
     defaultVisibility: 'public' | 'unlisted' | 'private';
 }
-
-/**
- * EVT-08: what the Planner needs to recommend a trip. The activities are the
- * sub-options of the Planner's question bank (cahier 3.4), so an answer finds
- * the trips that match it. Budget is read from the event's price, never asked.
- */
-declare const INTENT_ACTIVITIES: {
-    readonly sport: readonly ["running", "workout", "cycling", "ball_sports", "swimming", "climbing", "water_sports"];
-    readonly nature: readonly ["hiking", "beach", "forest_walk", "camping", "waterfall", "viewpoint"];
-    readonly food: readonly ["cooking_class", "food_tour", "brunch", "picnic"];
-    readonly culture: readonly ["museum", "medina_walk", "heritage_site", "workshop"];
-    readonly relax: readonly ["wellness", "quiet_beach", "guest_house"];
-    readonly night: readonly ["concert", "party", "show"];
-    readonly kids: readonly ["park", "animals", "kids_activity"];
-};
-type Intent = keyof typeof INTENT_ACTIVITIES;
-declare const LEVELS: readonly ["easy", "moderate", "challenging"];
-type Level = (typeof LEVELS)[number];
-
-type PlannerIntent = Intent | 'surprise';
-/** Answers a question can set. */
-declare const ANSWER_FIELDS: readonly ["activity", "when", "who", "level", "budget", "area"];
-type AnswerField = (typeof ANSWER_FIELDS)[number];
 
 /**
  * REC-03: one question of the Planner. Admins change its words, its order,
@@ -4211,6 +4213,23 @@ declare const events: drizzle_orm_pg_core.PgTableWithColumns<{
             identity: undefined;
             generated: undefined;
         }, {}, {}>;
+        googlePlaceId: drizzle_orm_pg_core.PgColumn<{
+            name: "googlePlaceId";
+            tableName: "events";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
         locationHiddenUntilBooking: drizzle_orm_pg_core.PgColumn<{
             name: "locationHiddenUntilBooking";
             tableName: "events";
@@ -4293,7 +4312,7 @@ declare const events: drizzle_orm_pg_core.PgTableWithColumns<{
             tableName: "events";
             dataType: "string";
             columnType: "PgText";
-            data: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity";
+            data: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "bowling" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "restaurant" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "cinema" | "park" | "animals" | "kids_activity";
             driverParam: string;
             notNull: false;
             hasDefault: false;
@@ -4305,7 +4324,7 @@ declare const events: drizzle_orm_pg_core.PgTableWithColumns<{
             identity: undefined;
             generated: undefined;
         }, {}, {
-            $type: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity";
+            $type: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "bowling" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "restaurant" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "cinema" | "park" | "animals" | "kids_activity";
         }>;
         level: drizzle_orm_pg_core.PgColumn<{
             name: "level";
@@ -9055,14 +9074,14 @@ declare const places: drizzle_orm_pg_core.PgTableWithColumns<{
             tableName: "places";
             dataType: "string";
             columnType: "PgEnumColumn";
-            data: "nature" | "camping" | "parks" | "sport" | "stays" | "culture" | "wellness";
+            data: "nature" | "camping" | "parks" | "sport" | "stays" | "culture" | "wellness" | "food" | "entertainment";
             driverParam: string;
             notNull: true;
             hasDefault: false;
             isPrimaryKey: false;
             isAutoincrement: false;
             hasRuntimeDefault: false;
-            enumValues: ["nature", "camping", "parks", "sport", "stays", "culture", "wellness"];
+            enumValues: ["nature", "camping", "parks", "sport", "stays", "culture", "wellness", "food", "entertainment"];
             baseColumn: never;
             identity: undefined;
             generated: undefined;
@@ -9250,6 +9269,68 @@ declare const places: drizzle_orm_pg_core.PgTableWithColumns<{
             driverParam: string;
             notNull: false;
             hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+    };
+    dialect: "pg";
+}>;
+/**
+ * Calls to the Google Maps web services, per day in Tunisia: they are billed,
+ * so a daily budget stops them. Counts only: no visitor, no search.
+ */
+declare const googleCalls: drizzle_orm_pg_core.PgTableWithColumns<{
+    name: "google_calls";
+    schema: undefined;
+    columns: {
+        day: drizzle_orm_pg_core.PgColumn<{
+            name: "day";
+            tableName: "google_calls";
+            dataType: "string";
+            columnType: "PgDateString";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        kind: drizzle_orm_pg_core.PgColumn<{
+            name: "kind";
+            tableName: "google_calls";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        count: drizzle_orm_pg_core.PgColumn<{
+            name: "count";
+            tableName: "google_calls";
+            dataType: "number";
+            columnType: "PgInteger";
+            data: number;
+            driverParam: string | number;
+            notNull: true;
+            hasDefault: true;
             isPrimaryKey: false;
             isAutoincrement: false;
             hasRuntimeDefault: false;
@@ -9854,12 +9935,13 @@ declare const plans: drizzle_orm_pg_core.PgTableWithColumns<{
                 refine: ("family" | "closer" | "easier" | "cheaper" | "scenic" | "indoor")[];
                 skipped: ("activity" | "level" | "when" | "who" | "budget" | "area")[];
                 intent?: "nature" | "sport" | "culture" | "food" | "relax" | "night" | "kids" | "surprise" | undefined;
-                activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity" | undefined;
+                activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "bowling" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "restaurant" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "cinema" | "park" | "animals" | "kids_activity" | undefined;
                 when?: string | undefined;
                 who?: "kids" | "couple" | "friends" | "solo" | "family" | undefined;
                 level?: "easy" | "moderate" | "challenging" | undefined;
                 budget?: "free" | "under30" | "under100" | undefined;
                 area?: string | undefined;
+                near?: string | undefined;
                 radiusKm?: number | undefined;
             };
             driverParam: unknown;
@@ -9877,12 +9959,13 @@ declare const plans: drizzle_orm_pg_core.PgTableWithColumns<{
                 refine: ("family" | "closer" | "easier" | "cheaper" | "scenic" | "indoor")[];
                 skipped: ("activity" | "level" | "when" | "who" | "budget" | "area")[];
                 intent?: "nature" | "sport" | "culture" | "food" | "relax" | "night" | "kids" | "surprise" | undefined;
-                activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity" | undefined;
+                activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "bowling" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "restaurant" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "cinema" | "park" | "animals" | "kids_activity" | undefined;
                 when?: string | undefined;
                 who?: "kids" | "couple" | "friends" | "solo" | "family" | undefined;
                 level?: "easy" | "moderate" | "challenging" | undefined;
                 budget?: "free" | "under30" | "under100" | undefined;
                 area?: string | undefined;
+                near?: string | undefined;
                 radiusKm?: number | undefined;
             };
         }>;
@@ -9929,6 +10012,23 @@ declare const plans: drizzle_orm_pg_core.PgTableWithColumns<{
             }, {}, {}, drizzle_orm.ColumnBuilderExtraConfig>;
             size: undefined;
         }>;
+        googlePlaceId: drizzle_orm_pg_core.PgColumn<{
+            name: "googlePlaceId";
+            tableName: "plans";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
         eventId: drizzle_orm_pg_core.PgColumn<{
             name: "eventId";
             tableName: "plans";
@@ -10051,12 +10151,13 @@ declare const demandAlerts: drizzle_orm_pg_core.PgTableWithColumns<{
                 refine: ("family" | "closer" | "easier" | "cheaper" | "scenic" | "indoor")[];
                 skipped: ("activity" | "level" | "when" | "who" | "budget" | "area")[];
                 intent?: "nature" | "sport" | "culture" | "food" | "relax" | "night" | "kids" | "surprise" | undefined;
-                activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity" | undefined;
+                activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "bowling" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "restaurant" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "cinema" | "park" | "animals" | "kids_activity" | undefined;
                 when?: string | undefined;
                 who?: "kids" | "couple" | "friends" | "solo" | "family" | undefined;
                 level?: "easy" | "moderate" | "challenging" | undefined;
                 budget?: "free" | "under30" | "under100" | undefined;
                 area?: string | undefined;
+                near?: string | undefined;
                 radiusKm?: number | undefined;
             };
             driverParam: unknown;
@@ -10074,12 +10175,13 @@ declare const demandAlerts: drizzle_orm_pg_core.PgTableWithColumns<{
                 refine: ("family" | "closer" | "easier" | "cheaper" | "scenic" | "indoor")[];
                 skipped: ("activity" | "level" | "when" | "who" | "budget" | "area")[];
                 intent?: "nature" | "sport" | "culture" | "food" | "relax" | "night" | "kids" | "surprise" | undefined;
-                activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity" | undefined;
+                activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "bowling" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "restaurant" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "cinema" | "park" | "animals" | "kids_activity" | undefined;
                 when?: string | undefined;
                 who?: "kids" | "couple" | "friends" | "solo" | "family" | undefined;
                 level?: "easy" | "moderate" | "challenging" | undefined;
                 budget?: "free" | "under30" | "under100" | undefined;
                 area?: string | undefined;
+                near?: string | undefined;
                 radiusKm?: number | undefined;
             };
         }>;
@@ -12338,6 +12440,7 @@ declare const schema_follows: typeof follows;
 declare const schema_friendshipStatus: typeof friendshipStatus;
 declare const schema_friendships: typeof friendships;
 declare const schema_geographyPoint: typeof geographyPoint;
+declare const schema_googleCalls: typeof googleCalls;
 declare const schema_id: typeof id;
 declare const schema_invitationChannel: typeof invitationChannel;
 declare const schema_invitations: typeof invitations;
@@ -12437,7 +12540,7 @@ declare const schema_whatsappInbound: typeof whatsappInbound;
 declare const schema_whatsappLinks: typeof whatsappLinks;
 declare const schema_whatsappMessages: typeof whatsappMessages;
 declare namespace schema {
-  export { schema_accounts as accounts, schema_aiCalls as aiCalls, schema_attendees as attendees, schema_attendeesRelations as attendeesRelations, schema_authTokens as authTokens, schema_blocks as blocks, schema_bookingQuestions as bookingQuestions, schema_bookingStatus as bookingStatus, schema_bookings as bookings, schema_bookingsRelations as bookingsRelations, schema_broadcasts as broadcasts, schema_cancellationPolicy as cancellationPolicy, schema_categories as categories, schema_categoriesRelations as categoriesRelations, schema_checklists as checklists, schema_comments as comments, schema_conversationKind as conversationKind, schema_conversationReads as conversationReads, schema_conversations as conversations, schema_createdAt as createdAt, schema_deletedAt as deletedAt, schema_demandAlerts as demandAlerts, schema_discountKind as discountKind, schema_eventModel as eventModel, schema_eventStaff as eventStaff, schema_eventStatus as eventStatus, schema_eventVisibility as eventVisibility, schema_events as events, schema_eventsRelations as eventsRelations, schema_favorites as favorites, schema_feedback as feedback, schema_feedbackKind as feedbackKind, schema_feedbackStatus as feedbackStatus, schema_followNotices as followNotices, schema_followTarget as followTarget, schema_follows as follows, schema_friendshipStatus as friendshipStatus, schema_friendships as friendships, schema_geographyPoint as geographyPoint, schema_id as id, schema_invitationChannel as invitationChannel, schema_invitations as invitations, schema_invitationsRelations as invitationsRelations, schema_inviteAudience as inviteAudience, schema_invoices as invoices, schema_itinerarySteps as itinerarySteps, schema_ledgerDirection as ledgerDirection, schema_ledgerEntries as ledgerEntries, schema_legalStatus as legalStatus, schema_locale as locale, schema_media as media, schema_mediaKind as mediaKind, schema_mediaProvider as mediaProvider, schema_mediaPurpose as mediaPurpose, schema_meetingPoints as meetingPoints, schema_meetingPointsRelations as meetingPointsRelations, schema_messages as messages, schema_notificationChannel as notificationChannel, schema_notificationLog as notificationLog, schema_notificationPreferences as notificationPreferences, schema_occurrences as occurrences, schema_orderKind as orderKind, schema_orderSource as orderSource, schema_orderStatus as orderStatus, schema_orders as orders, schema_ordersRelations as ordersRelations, schema_organizerAgreements as organizerAgreements, schema_organizerContacts as organizerContacts, schema_organizerPhotos as organizerPhotos, schema_organizerPhotosRelations as organizerPhotosRelations, schema_organizerProfiles as organizerProfiles, schema_organizerProfilesRelations as organizerProfilesRelations, schema_osmType as osmType, schema_parseEwkbPoint as parseEwkbPoint, schema_paymentMethod as paymentMethod, schema_paymentProofs as paymentProofs, schema_paymentProvider as paymentProvider, schema_paymentStatus as paymentStatus, schema_payments as payments, schema_paymentsRelations as paymentsRelations, schema_payoutStatus as payoutStatus, schema_payouts as payouts, schema_placeCategory as placeCategory, schema_placeDetails as placeDetails, schema_placeImports as placeImports, schema_placeStatus as placeStatus, schema_places as places, schema_plannerQuestions as plannerQuestions, schema_plannerSearches as plannerSearches, schema_plannerSteps as plannerSteps, schema_plans as plans, schema_posts as posts, schema_profileSensitive as profileSensitive, schema_profileVisibility as profileVisibility, schema_profiles as profiles, schema_profilesRelations as profilesRelations, schema_promoCodes as promoCodes, schema_providerProfiles as providerProfiles, schema_providerType as providerType, schema_questionType as questionType, schema_reactionKind as reactionKind, schema_reactionTarget as reactionTarget, schema_reactions as reactions, schema_refundStatus as refundStatus, schema_refunds as refunds, schema_registrationType as registrationType, schema_reportStatus as reportStatus, schema_reportTarget as reportTarget, schema_reports as reports, schema_reviewStatus as reviewStatus, schema_reviews as reviews, schema_rsvpStatus as rsvpStatus, schema_rsvps as rsvps, schema_rsvpsRelations as rsvpsRelations, schema_sessions as sessions, schema_storageBucket as storageBucket, schema_subscriptionPlan as subscriptionPlan, schema_subscriptionStatus as subscriptionStatus, schema_subscriptions as subscriptions, schema_templates as templates, schema_templatesRelations as templatesRelations, schema_ticketKind as ticketKind, schema_ticketTypes as ticketTypes, schema_ticketTypesRelations as ticketTypesRelations, schema_timestamps as timestamps, schema_tripInvites as tripInvites, schema_updatedAt as updatedAt, schema_userRole as userRole, schema_userRoles as userRoles, schema_userRolesRelations as userRolesRelations, schema_users as users, schema_usersRelations as usersRelations, schema_verificationDocument as verificationDocument, schema_verifications as verifications, schema_whatsappInbound as whatsappInbound, schema_whatsappLinks as whatsappLinks, schema_whatsappMessages as whatsappMessages };
+  export { schema_accounts as accounts, schema_aiCalls as aiCalls, schema_attendees as attendees, schema_attendeesRelations as attendeesRelations, schema_authTokens as authTokens, schema_blocks as blocks, schema_bookingQuestions as bookingQuestions, schema_bookingStatus as bookingStatus, schema_bookings as bookings, schema_bookingsRelations as bookingsRelations, schema_broadcasts as broadcasts, schema_cancellationPolicy as cancellationPolicy, schema_categories as categories, schema_categoriesRelations as categoriesRelations, schema_checklists as checklists, schema_comments as comments, schema_conversationKind as conversationKind, schema_conversationReads as conversationReads, schema_conversations as conversations, schema_createdAt as createdAt, schema_deletedAt as deletedAt, schema_demandAlerts as demandAlerts, schema_discountKind as discountKind, schema_eventModel as eventModel, schema_eventStaff as eventStaff, schema_eventStatus as eventStatus, schema_eventVisibility as eventVisibility, schema_events as events, schema_eventsRelations as eventsRelations, schema_favorites as favorites, schema_feedback as feedback, schema_feedbackKind as feedbackKind, schema_feedbackStatus as feedbackStatus, schema_followNotices as followNotices, schema_followTarget as followTarget, schema_follows as follows, schema_friendshipStatus as friendshipStatus, schema_friendships as friendships, schema_geographyPoint as geographyPoint, schema_googleCalls as googleCalls, schema_id as id, schema_invitationChannel as invitationChannel, schema_invitations as invitations, schema_invitationsRelations as invitationsRelations, schema_inviteAudience as inviteAudience, schema_invoices as invoices, schema_itinerarySteps as itinerarySteps, schema_ledgerDirection as ledgerDirection, schema_ledgerEntries as ledgerEntries, schema_legalStatus as legalStatus, schema_locale as locale, schema_media as media, schema_mediaKind as mediaKind, schema_mediaProvider as mediaProvider, schema_mediaPurpose as mediaPurpose, schema_meetingPoints as meetingPoints, schema_meetingPointsRelations as meetingPointsRelations, schema_messages as messages, schema_notificationChannel as notificationChannel, schema_notificationLog as notificationLog, schema_notificationPreferences as notificationPreferences, schema_occurrences as occurrences, schema_orderKind as orderKind, schema_orderSource as orderSource, schema_orderStatus as orderStatus, schema_orders as orders, schema_ordersRelations as ordersRelations, schema_organizerAgreements as organizerAgreements, schema_organizerContacts as organizerContacts, schema_organizerPhotos as organizerPhotos, schema_organizerPhotosRelations as organizerPhotosRelations, schema_organizerProfiles as organizerProfiles, schema_organizerProfilesRelations as organizerProfilesRelations, schema_osmType as osmType, schema_parseEwkbPoint as parseEwkbPoint, schema_paymentMethod as paymentMethod, schema_paymentProofs as paymentProofs, schema_paymentProvider as paymentProvider, schema_paymentStatus as paymentStatus, schema_payments as payments, schema_paymentsRelations as paymentsRelations, schema_payoutStatus as payoutStatus, schema_payouts as payouts, schema_placeCategory as placeCategory, schema_placeDetails as placeDetails, schema_placeImports as placeImports, schema_placeStatus as placeStatus, schema_places as places, schema_plannerQuestions as plannerQuestions, schema_plannerSearches as plannerSearches, schema_plannerSteps as plannerSteps, schema_plans as plans, schema_posts as posts, schema_profileSensitive as profileSensitive, schema_profileVisibility as profileVisibility, schema_profiles as profiles, schema_profilesRelations as profilesRelations, schema_promoCodes as promoCodes, schema_providerProfiles as providerProfiles, schema_providerType as providerType, schema_questionType as questionType, schema_reactionKind as reactionKind, schema_reactionTarget as reactionTarget, schema_reactions as reactions, schema_refundStatus as refundStatus, schema_refunds as refunds, schema_registrationType as registrationType, schema_reportStatus as reportStatus, schema_reportTarget as reportTarget, schema_reports as reports, schema_reviewStatus as reviewStatus, schema_reviews as reviews, schema_rsvpStatus as rsvpStatus, schema_rsvps as rsvps, schema_rsvpsRelations as rsvpsRelations, schema_sessions as sessions, schema_storageBucket as storageBucket, schema_subscriptionPlan as subscriptionPlan, schema_subscriptionStatus as subscriptionStatus, schema_subscriptions as subscriptions, schema_templates as templates, schema_templatesRelations as templatesRelations, schema_ticketKind as ticketKind, schema_ticketTypes as ticketTypes, schema_ticketTypesRelations as ticketTypesRelations, schema_timestamps as timestamps, schema_tripInvites as tripInvites, schema_updatedAt as updatedAt, schema_userRole as userRole, schema_userRoles as userRoles, schema_userRolesRelations as userRolesRelations, schema_users as users, schema_usersRelations as usersRelations, schema_verificationDocument as verificationDocument, schema_verifications as verifications, schema_whatsappInbound as whatsappInbound, schema_whatsappLinks as whatsappLinks, schema_whatsappMessages as whatsappMessages };
   export type { schema_AnnouncedEvent as AnnouncedEvent, schema_GeoPoint as GeoPoint, LocalizedText$1 as LocalizedText, schema_MediaCropData as MediaCropData, schema_Utm as Utm };
 }
 
@@ -13924,6 +14027,87 @@ interface MediaStorage {
     }): string | null;
 }
 
+/**
+ * The Google Maps web services, called from our server with its own key:
+ * Places API (New) and Geocoding API. Their terms, which every use follows:
+ * only place ids are stored; names, photos, ratings and reviews are read again
+ * each time; what comes from here is never drawn on another map.
+ */
+interface GoogleMaps {
+    search: (input: GoogleSearch) => Promise<GooglePlace[]>;
+    /** Null when Google no longer knows it. */
+    details: (id: string, locale: Locale) => Promise<GooglePlace | null>;
+    reviews: (id: string, locale: Locale) => Promise<GoogleReviews | null>;
+    suggest: (text: string, locale: Locale) => Promise<GoogleSuggestion[]>;
+    /** The postal address of one of its places. */
+    addressOf: (id: string, locale: Locale) => Promise<GoogleAddress | null>;
+    /** The town at a position. */
+    townAt: (point: Point$1, locale: Locale) => Promise<string | null>;
+    /** A short-lived address of the picture itself, without our key. */
+    photo: (name: string, width: number) => Promise<string | null>;
+    /** Where our pages load a photo from: an address of ours. */
+    photoUrl: (name: string) => string;
+    /** Dollars a day before our own catalog takes over. */
+    dailyBudgetUsd: number;
+}
+interface Point$1 {
+    lat: number;
+    lng: number;
+}
+interface GoogleSearch {
+    /** Categories of Table A; empty to search by text only. */
+    types: readonly string[];
+    query: string;
+    /** Null for the whole country. */
+    center: Point$1 | null;
+    radiusKm: number;
+    locale: Locale;
+    limit: number;
+}
+interface GooglePhoto {
+    name: string;
+    authors: {
+        name: string;
+        url: string | null;
+    }[];
+}
+interface GooglePlace {
+    id: string;
+    name: string;
+    /** "Tunisian restaurant", in the reader's language. */
+    kind: string | null;
+    types: string[];
+    address: string | null;
+    point: Point$1;
+    rating: number | null;
+    ratings: number;
+    phone: string | null;
+    website: string | null;
+    mapsUrl: string | null;
+    photo: GooglePhoto | null;
+}
+interface GoogleReviews {
+    mapsUrl: string | null;
+    reviews: {
+        author: string;
+        authorUrl: string | null;
+        authorPhoto: string | null;
+        rating: number;
+        text: string;
+        when: string;
+    }[];
+}
+interface GoogleSuggestion {
+    id: string;
+    name: string;
+    detail: string;
+}
+interface GoogleAddress {
+    address: string;
+    city: string | null;
+    point: Point$1;
+}
+
 /** WAP-03: what an organizer can ask. All of them only read. */
 declare const QUESTION_TOOLS: readonly ["summary", "unpaid", "pickup"];
 type QuestionTool = (typeof QUESTION_TOOLS)[number];
@@ -14042,6 +14226,8 @@ interface ServiceDeps {
     } | undefined;
     /** AI-01: absent without a key; every feature then does without it (D3). */
     ai?: AiOptions | undefined;
+    /** Places, addresses and towns from Google Maps. Absent without a key: our catalog answers. */
+    google?: GoogleMaps | undefined;
     /** Channels that really reach people. Absent: both. */
     channels?: {
         sms: boolean;
@@ -14477,6 +14663,57 @@ type Reason = {
 /** What had to be relaxed to find something, said on the page. */
 type Widened = 'distance' | 'dates' | 'activity';
 
+/** A place to look at before choosing, from Google Maps or from our own catalog. */
+interface DiscoveredPlace {
+    /** What the answers keep: `google:…` or `place:…`. */
+    ref: string;
+    /** Null when OpenStreetMap has no name: show its kind. */
+    name: string | null;
+    /** A kind of our catalog, translated by the site; null for Google. */
+    kind: string | null;
+    /** What Google calls it, already in the reader's language. */
+    kindText: string | null;
+    address: string | null;
+    point: Point;
+    km: number | null;
+    /** Reviews of Google Maps; null when unknown. */
+    rating: number | null;
+    ratings: number;
+    phone: string | null;
+    website: string | null;
+    mapsUrl: string | null;
+    photo: {
+        from: 'google';
+        url: string;
+        authors: {
+            name: string;
+            url: string | null;
+        }[];
+    } | {
+        from: 'team';
+        media: MediaRef;
+        credit: string | null;
+    } | null;
+    /** There are things to see around it: we can propose a plan that starts there. */
+    readyPlan: boolean;
+}
+interface Discovery {
+    /** Decides the map and the credits: Google's places may only be drawn on theirs. */
+    source: 'google' | 'catalog';
+    center: Point | null;
+    places: DiscoveredPlace[];
+    /** Nothing of this kind close by: these are the closest. */
+    widened: boolean;
+}
+interface PlaceSuggestion {
+    /** One of the two is set. */
+    id: string | null;
+    googleId: string | null;
+    name: string;
+    kind: string | null;
+    detail: string;
+}
+
 /** Data an event card needs (DSC-03 cards, template "Trending events"). */
 interface EventCardDto {
     id: string;
@@ -14539,6 +14776,8 @@ interface PlannerResults {
         reasons: Reason[];
     })[];
     placesWidened: Widened | null;
+    /** The place chosen on the map, when Google Maps knows it and our catalog does not. */
+    chosen: Omit<DiscoveredPlace, 'readyPlan'> | null;
     /** One combination to start from: the first choice, then things close to it. */
     plan: {
         trip: {
@@ -14550,12 +14789,14 @@ interface PlannerResults {
     } | null;
 }
 interface Anchor {
-    kind: 'place' | 'trip';
+    kind: AnchorKind;
     id: string;
     /** Null for a place without a name: show its kind. */
     name: string | null;
     placeKind: string | null;
     point: Point;
+    /** For a place of Google Maps, all that its card shows. */
+    place?: Omit<DiscoveredPlace, 'readyPlan'>;
 }
 
 interface NoSupply {
@@ -16562,6 +16803,23 @@ declare const explorableTables: {
                 identity: undefined;
                 generated: undefined;
             }, {}, {}>;
+            googlePlaceId: drizzle_orm_pg_core.PgColumn<{
+                name: "googlePlaceId";
+                tableName: "events";
+                dataType: "string";
+                columnType: "PgText";
+                data: string;
+                driverParam: string;
+                notNull: false;
+                hasDefault: false;
+                isPrimaryKey: false;
+                isAutoincrement: false;
+                hasRuntimeDefault: false;
+                enumValues: [string, ...string[]];
+                baseColumn: never;
+                identity: undefined;
+                generated: undefined;
+            }, {}, {}>;
             locationHiddenUntilBooking: drizzle_orm_pg_core.PgColumn<{
                 name: "locationHiddenUntilBooking";
                 tableName: "events";
@@ -16644,7 +16902,7 @@ declare const explorableTables: {
                 tableName: "events";
                 dataType: "string";
                 columnType: "PgText";
-                data: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity";
+                data: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "bowling" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "restaurant" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "cinema" | "park" | "animals" | "kids_activity";
                 driverParam: string;
                 notNull: false;
                 hasDefault: false;
@@ -16656,7 +16914,7 @@ declare const explorableTables: {
                 identity: undefined;
                 generated: undefined;
             }, {}, {
-                $type: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity";
+                $type: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "bowling" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "restaurant" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "cinema" | "park" | "animals" | "kids_activity";
             }>;
             level: drizzle_orm_pg_core.PgColumn<{
                 name: "level";
@@ -19368,10 +19626,11 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                     city: string | null;
                     location: GeoPoint | null;
                     placeId: string | null;
+                    googlePlaceId: string | null;
                     locationHiddenUntilBooking: boolean;
                     minAge: number | null;
                     audience: string[];
-                    activity: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity" | null;
+                    activity: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "bowling" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "restaurant" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "cinema" | "park" | "animals" | "kids_activity" | null;
                     level: "easy" | "moderate" | "challenging" | null;
                     moods: ("calm" | "adventure" | "festive" | "social" | "romantic" | "discovery")[];
                     capacity: number | null;
@@ -19401,6 +19660,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 category: {
                     name: LocalizedText$1;
                     accent: string;
+                    slug: string;
                 };
                 tickets: {
                     createdAt: Date;
@@ -19487,11 +19747,12 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                         lng: number;
                     } | null | undefined;
                     placeId?: string | null | undefined;
+                    googlePlaceId?: string | null | undefined;
                     locationHiddenUntilBooking?: boolean | undefined;
                     whatsappGroupUrl?: string | null | undefined;
                     minAge?: number | null | undefined;
                     audience?: ("kids" | "couple" | "friends" | "solo" | "family")[] | undefined;
-                    activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity" | null | undefined;
+                    activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "bowling" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "restaurant" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "cinema" | "park" | "animals" | "kids_activity" | null | undefined;
                     level?: "easy" | "moderate" | "challenging" | null | undefined;
                     moods?: ("calm" | "adventure" | "festive" | "social" | "romantic" | "discovery")[] | undefined;
                     capacity?: number | null | undefined;
@@ -20484,6 +20745,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 coverMediaId?: string | null | undefined;
                 locationHiddenUntilBooking?: boolean | undefined;
                 placeId?: string | null | undefined;
+                googlePlaceId?: string | null | undefined;
                 stops?: {
                     title: string;
                     placeId?: string | null | undefined;
@@ -20950,6 +21212,35 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
             output: PlannerResults;
             meta: object;
         }>;
+        discover: _trpc_server.TRPCMutationProcedure<{
+            input: {
+                answers: Record<string, unknown>;
+                position?: {
+                    lat: number;
+                    lng: number;
+                } | undefined;
+            };
+            output: Discovery;
+            meta: object;
+        }>;
+        outlook: _trpc_server.TRPCQueryProcedure<{
+            input: {
+                answers: Record<string, unknown>;
+            };
+            output: {
+                today: number;
+                tomorrow: number;
+                weekend: number;
+                trips: number;
+                next: {
+                    id: string;
+                    title: string;
+                    startsAt: Date;
+                    city: string | null;
+                }[];
+            };
+            meta: object;
+        }>;
         count: _trpc_server.TRPCMutationProcedure<{
             input: {
                 moves: {
@@ -20975,12 +21266,13 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 refine: ("family" | "closer" | "easier" | "cheaper" | "scenic" | "indoor")[];
                 skipped: ("activity" | "level" | "when" | "who" | "budget" | "area")[];
                 intent?: "nature" | "sport" | "culture" | "food" | "relax" | "night" | "kids" | "surprise" | undefined;
-                activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity" | undefined;
+                activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "bowling" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "restaurant" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "cinema" | "park" | "animals" | "kids_activity" | undefined;
                 when?: string | undefined;
                 who?: "kids" | "couple" | "friends" | "solo" | "family" | undefined;
                 level?: "easy" | "moderate" | "challenging" | undefined;
                 budget?: "free" | "under30" | "under100" | undefined;
                 area?: string | undefined;
+                near?: string | undefined;
                 radiusKm?: number | undefined;
             } | null;
             meta: object;
@@ -20989,6 +21281,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
             input: {
                 answers: Record<string, unknown>;
                 placeIds: string[];
+                googlePlaceId?: string | null | undefined;
                 eventId?: string | null | undefined;
                 share?: boolean | undefined;
             };
@@ -21009,12 +21302,13 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                     refine: ("family" | "closer" | "easier" | "cheaper" | "scenic" | "indoor")[];
                     skipped: ("activity" | "level" | "when" | "who" | "budget" | "area")[];
                     intent?: "nature" | "sport" | "culture" | "food" | "relax" | "night" | "kids" | "surprise" | undefined;
-                    activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity" | undefined;
+                    activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "bowling" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "restaurant" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "cinema" | "park" | "animals" | "kids_activity" | undefined;
                     when?: string | undefined;
                     who?: "kids" | "couple" | "friends" | "solo" | "family" | undefined;
                     level?: "easy" | "moderate" | "challenging" | undefined;
                     budget?: "free" | "under30" | "under100" | undefined;
                     area?: string | undefined;
+                    near?: string | undefined;
                     radiusKm?: number | undefined;
                 };
                 trip: {
@@ -21022,6 +21316,8 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                     state: "cancelled" | "open" | "past";
                     point: GeoPoint | null;
                 } | null;
+                start: Omit<DiscoveredPlace, "readyPlan"> | null;
+                googlePlaceId: string | null;
                 stops: PlanStop[];
             };
             meta: object;
@@ -21034,12 +21330,13 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                     refine: ("family" | "closer" | "easier" | "cheaper" | "scenic" | "indoor")[];
                     skipped: ("activity" | "level" | "when" | "who" | "budget" | "area")[];
                     intent?: "nature" | "sport" | "culture" | "food" | "relax" | "night" | "kids" | "surprise" | undefined;
-                    activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity" | undefined;
+                    activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "bowling" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "restaurant" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "cinema" | "park" | "animals" | "kids_activity" | undefined;
                     when?: string | undefined;
                     who?: "kids" | "couple" | "friends" | "solo" | "family" | undefined;
                     level?: "easy" | "moderate" | "challenging" | undefined;
                     budget?: "free" | "under30" | "under100" | undefined;
                     area?: string | undefined;
+                    near?: string | undefined;
                     radiusKm?: number | undefined;
                 };
                 shared: boolean;
@@ -21142,10 +21439,53 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
             output: {
                 id: string;
                 name: string;
-                category: "nature" | "camping" | "parks" | "sport" | "stays" | "culture" | "wellness";
+                category: "nature" | "camping" | "parks" | "sport" | "stays" | "culture" | "wellness" | "food" | "entertainment";
                 kind: string;
                 governorate: string;
             }[];
+            meta: object;
+        }>;
+        suggest: _trpc_server.TRPCQueryProcedure<{
+            input: {
+                query: string;
+            };
+            output: {
+                source: Discovery["source"];
+                places: PlaceSuggestion[];
+            };
+            meta: object;
+        }>;
+        address: _trpc_server.TRPCQueryProcedure<{
+            input: {
+                id: string;
+            } | {
+                googleId: string;
+            };
+            output: {
+                address: string;
+                city: string;
+                point: Point;
+            };
+            meta: object;
+        }>;
+        town: _trpc_server.TRPCMutationProcedure<{
+            input: {
+                position: {
+                    lat: number;
+                    lng: number;
+                };
+            };
+            output: {
+                city: string;
+                name: string;
+            } | null;
+            meta: object;
+        }>;
+        reviews: _trpc_server.TRPCQueryProcedure<{
+            input: {
+                googleId: string;
+            };
+            output: GoogleReviews | null;
             meta: object;
         }>;
         page: _trpc_server.TRPCQueryProcedure<{
@@ -21238,12 +21578,13 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                         refine: ("family" | "closer" | "easier" | "cheaper" | "scenic" | "indoor")[];
                         skipped: ("activity" | "level" | "when" | "who" | "budget" | "area")[];
                         intent?: "nature" | "sport" | "culture" | "food" | "relax" | "night" | "kids" | "surprise" | undefined;
-                        activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity" | undefined;
+                        activity?: "camping" | "wellness" | "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "bowling" | "hiking" | "beach" | "forest_walk" | "waterfall" | "viewpoint" | "restaurant" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "cinema" | "park" | "animals" | "kids_activity" | undefined;
                         when?: string | undefined;
                         who?: "kids" | "couple" | "friends" | "solo" | "family" | undefined;
                         level?: "easy" | "moderate" | "challenging" | undefined;
                         budget?: "free" | "under30" | "under100" | undefined;
                         area?: string | undefined;
+                        near?: string | undefined;
                         radiusKm?: number | undefined;
                     };
                 }[];

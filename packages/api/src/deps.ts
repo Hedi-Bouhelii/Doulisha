@@ -5,6 +5,7 @@ import type { PaymentProvider, PaymentProviderId } from '@doulisha/payments';
 import type { MediaStorage, StorageProvider } from '@doulisha/storage';
 import type { PlannerStepName } from '@doulisha/templates';
 
+import type { GoogleMaps } from './google-maps';
 import type { WhatsAppAnswer } from './services/whatsapp-questions';
 
 /**
@@ -52,6 +53,8 @@ export interface ServiceDeps {
     | undefined;
   /** AI-01: absent without a key; every feature then does without it (D3). */
   ai?: AiOptions | undefined;
+  /** Places, addresses and towns from Google Maps. Absent without a key: our catalog answers. */
+  google?: GoogleMaps | undefined;
   /** Channels that really reach people. Absent: both. */
   channels?: { sms: boolean; email: boolean };
   /** Runs long work (telling every participant) after the answer. Absent: it runs at once. */

@@ -8,8 +8,11 @@ import { Link } from '@/i18n/navigation';
 import { planHref } from './plan-href';
 
 /** Moves to other answers from code; `StepLink` does the same from a tap. */
-export function goTo(answers: PlannerAnswers, locale: string) {
-  window.history.pushState(null, '', `/${locale}${planHref(answers)}`);
+export function goTo(answers: PlannerAnswers, locale: string, { replace = false } = {}) {
+  const url = `/${locale}${planHref(answers)}`;
+  // Inside a step, "back" still leaves the step.
+  if (replace) return window.history.replaceState(null, '', url);
+  window.history.pushState(null, '', url);
   window.scrollTo(0, 0);
 }
 

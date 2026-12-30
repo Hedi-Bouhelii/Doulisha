@@ -7,13 +7,13 @@ import {
   FileSearch,
   Gauge,
   Hourglass,
-  ScanLine,
   Ticket,
   Wallet,
 } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
 import { EmptyState } from '@/components/doulisha/empty-state';
+import { HelpingTrips } from '@/components/doulisha/helping-trips';
 import { PageHeader, StatCard } from '@/components/doulisha/page';
 import { StatusBadge } from '@/components/doulisha/status-badge';
 import { Button } from '@/components/ui/button';
@@ -29,13 +29,11 @@ export default async function OrganizerDashboardPage({ params }: PageProps<'/[lo
   const locale = await resolveLocale(params);
   const t = await getTranslations('Organizer');
   const caller = await api();
-  const [dashboard, events, toVerify, helping] = await Promise.all([
+  const [dashboard, events, toVerify] = await Promise.all([
     caller.organizer.dashboard(),
     caller.editor.myEvents(),
     caller.organizer.receiptsToVerify(),
-    caller.staff.mine(),
   ]);
-  const tStaff = await getTranslations('Staff');
   const tPayments = await getTranslations('Payments');
   const revenue = new Map(dashboard.events.map((e) => [e.id, e]));
   const totalSources = dashboard.sources.reduce((sum, s) => sum + s.orders, 0);
@@ -76,37 +74,7 @@ export default async function OrganizerDashboardPage({ params }: PageProps<'/[lo
         </Link>
       ) : null}
 
-      {helping.length > 0 ? (
-        <section aria-labelledby="helping-title">
-          <h2 id="helping-title" className="mb-4 font-sans text-xl font-semibold tracking-tight">
-            {tStaff('helpingAt')}
-          </h2>
-          <ul className="space-y-3" data-testid="helping-at">
-            {helping.map((trip) => (
-              <li
-                key={trip.id}
-                className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-card p-4 shadow-card sm:flex-row sm:items-center"
-              >
-                <div className="min-w-0 flex-1">
-                  <p dir="auto" className="truncate font-semibold">
-                    {trip.title}
-                  </p>
-                  <p className="mt-0.5 truncate text-sm text-muted-foreground">
-                    {formatEventDateTime(trip.startsAt, locale)}
-                    {trip.city ? ` · ${cityName(trip.city, locale)}` : ''}
-                  </p>
-                </div>
-                <Button asChild>
-                  <Link href={`/organizer/events/${trip.id}/check-in`}>
-                    <ScanLine aria-hidden="true" />
-                    {t('checkIn')}
-                  </Link>
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+      <HelpingTrips />
 
       <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
         <StatCard

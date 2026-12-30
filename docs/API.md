@@ -9,7 +9,7 @@ The Doulisha API is **tRPC** (`packages/api`), served by the Next.js app at `/ap
 - **Locale:** clients send `x-doulisha-locale: ar | fr | en`; services return names in that language.
 - **Auth context:** `ctx.session` (Better Auth) and `ctx.actor` `{ userId, roles, isAnonymous }`.
 - **Mobile app:** signs in through Better Auth's Expo plugin (ADR 0023) and sends its session in the `Cookie` header of every call; the `doulisha://` origin is trusted. It gets the procedure types from `packages/api-types/dist/index.d.ts` (ADR 0024): after changing a procedure, run `pnpm --filter @doulisha/api-types build` and commit the file.
-- **Procedures:** `publicProcedure`, `protectedProcedure` (signed-in members; guests refused), `roleProcedure(...roles)` (admins pass every role check).
+- **Procedures:** `publicProcedure`, `protectedProcedure` (signed-in members; guests refused), `roleProcedure(...roles)` (admins pass every role check), `organizerProcedure` (members with the `organizer` role: everything of the organizer space).
 
 ## Error format
 
@@ -34,7 +34,7 @@ Services throw `AppError(code, messageKey, details?)`; the formatter returns:
 
 ## Routers and procedures
 
-Access: **public** (anyone, guests included), **member** (`protectedProcedure`: signed in, not a guest), **manager** (member who created the event, owns its organizer profile, or is an admin; checked in the service), **admin**.
+Access: **public** (anyone, guests included), **member** (`protectedProcedure`: signed in, not a guest), **manager** (organizer who created the event, owns its organizer profile, or is an admin; checked in the service), **admin**.
 
 ### Discovery
 

@@ -1,11 +1,11 @@
 import { CalendarPlus, UsersRound } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
+import { BecomeOrganizerButton } from '@/components/doulisha/become-organizer-button';
 import { EmptyState } from '@/components/doulisha/empty-state';
 import { resolveLocale } from '@/i18n/locale';
 import { api } from '@/trpc/server';
 
-import { BecomeOrganizerButton } from './become-organizer-button';
 import { ProfileTab } from './profile-tab';
 import { VerificationCard } from './verification-card';
 import { WhatsAppAlerts } from './whatsapp-alerts';
