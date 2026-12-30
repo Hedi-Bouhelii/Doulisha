@@ -32,6 +32,32 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | P1-24 | ACC-03, ADM-01: verification, moderation, featured trips                    | done   |
 | P1-25 | ADM-02: KPI page                                                            | done   |
 
+## Phase 2 backlog
+
+Design in [tech-spec/phase-2.md](tech-spec/phase-2.md).
+
+| Task  | What                                                                           | Status |
+| ----- | ------------------------------------------------------------------------------ | ------ |
+| P2-01 | REC-03: answers schema, question bank, choice of the next question             | todo   |
+| P2-02 | REC-04, REC-05: search, ranking, reasons, widening, refinements                | todo   |
+| P2-03 | REC-01: the flow at `/plan`, in the address bar, with location asked last (J8) | todo   |
+| P2-04 | REC-04: results on a map with cards                                            | todo   |
+| P2-05 | REC-06: join and "make it my trip", with the plan attached (J9, J10, INV-04)   | todo   |
+| P2-06 | REC-06: save, share and "plan something similar", preview image (J11)          | todo   |
+| P2-07 | REC-02: a typed sentence becomes answers, without AI                           | todo   |
+| P2-08 | AI-01: gateway, budget, log; used by REC-02 and the captions                   | todo   |
+| P2-09 | DSC-02: Planner first on the home page                                         | todo   |
+| P2-10 | REC-07: funnel, no-supply report, question bank editor                         | todo   |
+| P2-11 | DSC-04, PLC-02: place pages, enrichment, photos, reports                       | todo   |
+| P2-12 | DSC-06: favorites                                                              | todo   |
+| P2-13 | WAP-01, WAP-03, WAP-06: questions on WhatsApp, read only                       | todo   |
+| P2-14 | TRS-02: reviews by people who were there                                       | todo   |
+| P2-15 | SOC-01: followers hear about new trips                                         | todo   |
+| P2-16 | PRT-06: past attendees and re-invite; staff who check in                       | todo   |
+| P2-17 | EVT-04, EVT-06, EVT-07: minimum to confirm, GPX, weekly classes                | todo   |
+| P2-18 | ORG-04: plans and trial, paid offline, off until prices are set                | todo   |
+| P2-19 | STU-03, STU-04: photo library, backgrounds                                     | todo   |
+
 ## Task notes
 
 ### P1-03 Images: T1, T2, T7, T10 (done 2026-12-30)
