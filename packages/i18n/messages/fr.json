@@ -618,7 +618,8 @@
     "absent": "{count, plural, one {# absent} other {# absents}}",
     "byName": "Sans billet : par le nom",
     "nobodyFound": "Personne à ce nom.",
-    "checkInShort": "Entrée"
+    "checkInShort": "Entrée",
+    "offeredUntil": "Place proposée jusqu’au {date}"
   },
   "Wizard": {
     "newTitle": "Qu’organisez-vous ?",
@@ -1010,7 +1011,9 @@
     "event_cancelled_refundSubject": "{event} est annulé",
     "open": "Voir ma réservation",
     "broadcast": "Doulisha : message de l’organisateur de {event} : « {note} »",
-    "broadcastSubject": "Message pour {event}"
+    "broadcastSubject": "Message pour {event}",
+    "waitlist_offer": "Doulisha : une place se libère pour {event} ({reference}). {when}. Confirmez avant {deadline}, sinon elle ira à la personne suivante.",
+    "waitlist_offerSubject": "Une place pour vous : {event}"
   },
   "Account": {
     "title": "Mon compte",

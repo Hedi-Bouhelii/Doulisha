@@ -16,7 +16,7 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | P1-08 | J1: hide sign-in methods that cannot deliver a code                         | done   |
 | P1-09 | J4: message to all attendees, WhatsApp group link (COM-02)                  | done   |
 | P1-10 | J5: QR scanning on iPhone, check-in by name                                 | done   |
-| P1-11 | J6: tell people about waitlist offers                                       | todo   |
+| P1-11 | J6: tell people about waitlist offers                                       | done   |
 | P1-12 | J2, J3, J7: remaining journey fixes, Arabic run                             | todo   |
 | P1-13 | F-07: no repeated events, short sections hidden                             | todo   |
 | P1-14 | F-08: support address from configuration                                    | todo   |
@@ -66,7 +66,7 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - Plan: a Resend sender without a new dependency, one notice per booking step, one daily job (the free Vercel plan allows no more), and a "Tell participants" button for changes, because the editor saves while typing.
 - Tests: `messages.int.test.ts` (each message once, retry after a failure, hidden address, unreachable guests), `email.test.ts`, `announce.test.ts`, `jobs.test.ts`, and the browser journey `messages.spec.ts`.
 - Not tested against Resend itself: it needs the founder's account (founder action 3).
-- Waitlist offers are not announced yet (P1-11). Until SMS works, guests who gave only a phone number hear nothing about a cancellation either: fixed in P1-09.
+- Until SMS works, guests who gave only a phone number hear nothing about a cancellation either: fixed in P1-09.
 
 ### P1-07 Share previews (F-06, done 2026-12-30)
 
@@ -96,3 +96,9 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - The count of present and absent people follows other phones at the door every 20 seconds.
 - Found on the way: two phones scanning the same ticket at the same moment both let it in. Only the first does now.
 - Tests: `check-in.spec.ts` films a real QR code with a simulated camera, in a browser without its own reader; `messages.int.test.ts` scans one ticket three times at once. A real iPhone still has to be tried (founder action 5).
+
+### P1-11 Waitlist offers (J6, done 2026-12-30)
+
+- Plan: after anything that can free a place, tell the people now offered one; the message log of P1-06 keeps it to one message per offer, and the daily job retries failures.
+- The organizer's waitlist shows who has an offer and until when, with a WhatsApp button for people we cannot reach.
+- Tests: `messages.int.test.ts` (next person only, once, retry).

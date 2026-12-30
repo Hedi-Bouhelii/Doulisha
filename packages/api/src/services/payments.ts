@@ -19,6 +19,7 @@ import { allowedPayments, onlineEnabled } from './booking';
 import { loadOwnMedia } from './media-refs';
 import { notifyBuyer } from './notices';
 import { lockEventStock, movePlaces, offerFreedPlaces, orderBookings } from './stock';
+import { tellOffers } from './waitlist';
 
 /** Ledger key of the organizer (profile) or host who receives the money. */
 export function organizerKey(event: { organizerProfileId: string | null; creatorId: string }) {
@@ -541,7 +542,7 @@ export async function cancelReservation(
   orderId: string,
   now = new Date(),
 ) {
-  await deps.transaction(async (tx) => {
+  const eventId = await deps.transaction(async (tx) => {
     const [unlocked] = await tx
       .select({ eventId: schema.orders.eventId })
       .from(schema.orders)
@@ -579,8 +580,10 @@ export async function cancelReservation(
       .set({ status: 'cancelled' })
       .where(and(eq(schema.payments.orderId, order.id), eq(schema.payments.status, 'pending')));
     await offerFreedPlaces(tx, stock, now);
+    return stock.event.id;
   });
   await notifyBuyer(db, deps, orderId, { kind: 'reservation_cancelled' });
+  await tellOffers(db, deps, eventId, now);
 }
 
 /**

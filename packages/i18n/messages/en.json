@@ -618,7 +618,8 @@
     "absent": "{count, plural, one {# not here yet} other {# not here yet}}",
     "byName": "Without a ticket: by name",
     "nobodyFound": "Nobody with that name.",
-    "checkInShort": "Check in"
+    "checkInShort": "Check in",
+    "offeredUntil": "Place offered until {date}"
   },
   "Wizard": {
     "newTitle": "What are you organizing?",
@@ -1010,7 +1011,9 @@
     "event_cancelled_refundSubject": "{event} is cancelled",
     "open": "See my booking",
     "broadcast": "Doulisha: message from the organizer of {event}: “{note}”",
-    "broadcastSubject": "Message about {event}"
+    "broadcastSubject": "Message about {event}",
+    "waitlist_offer": "Doulisha: a place opened up for {event} ({reference}). {when}. Confirm before {deadline}, or it goes to the next person.",
+    "waitlist_offerSubject": "A place for you: {event}"
   },
   "Account": {
     "title": "My account",

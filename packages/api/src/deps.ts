@@ -57,6 +57,7 @@ export interface BuyerNotice {
     | 'booking_confirmed'
     | 'booking_reserved'
     | 'booking_waitlisted'
+    | 'waitlist_offer'
     | 'payment_confirmed'
     | 'receipt_rejected'
     | 'reservation_cancelled'
@@ -76,7 +77,7 @@ export interface BuyerNotice {
   place: string;
   /** Confirmed places, for the QR codes in the e-mail. */
   tickets: { fullName: string; ticketCode: string }[];
-  /** When an unpaid reservation lapses. */
+  /** When an unpaid reservation, or an offered place, lapses. */
   deadline?: Date | null;
   to: { phone: string | null; email: string | null };
   amountMillimes?: number;

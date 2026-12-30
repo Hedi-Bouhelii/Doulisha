@@ -9,6 +9,7 @@ import {
   FileSearch,
   Hourglass,
   Mail,
+  MessageCircle,
   Phone,
   Plus,
   Search,
@@ -69,6 +70,7 @@ export function ManagePanel({
 }) {
   const t = useTranslations('Organizer');
   const tPayments = useTranslations('Payments');
+  const locale = useLocale() as Locale;
   const [query, setQuery] = useState('');
 
   const booked = attendees.filter((a) => a.payment !== 'waitlisted');
@@ -169,12 +171,32 @@ export function ManagePanel({
                 <span className="ltr-nums flex size-9 shrink-0 items-center justify-center rounded-full bg-info-soft text-xs font-bold text-info">
                   {t('position', { position: a.waitlistPosition ?? 0 })}
                 </span>
-                <span className="min-w-0 flex-1 truncate font-medium" dir="auto">
-                  {a.fullName}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium" dir="auto">
+                    {a.fullName}
+                  </span>
+                  {a.offerExpiresAt ? (
+                    <span className="block text-xs text-warning" data-testid="offered-until">
+                      {t('offeredUntil', { date: formatEventDateTime(a.offerExpiresAt, locale) })}
+                    </span>
+                  ) : null}
                 </span>
-                <span className="ltr-nums text-muted-foreground" dir="ltr">
-                  {a.phone}
-                </span>
+                {a.offerExpiresAt && a.phone ? (
+                  <Button asChild variant="outline" size="sm" className="min-h-11">
+                    <a
+                      href={`https://wa.me/${a.phone.replace(/\D/g, '')}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <MessageCircle aria-hidden="true" />
+                      WhatsApp
+                    </a>
+                  </Button>
+                ) : (
+                  <span className="ltr-nums text-muted-foreground" dir="ltr">
+                    {a.phone}
+                  </span>
+                )}
               </li>
             ))}
           </ol>

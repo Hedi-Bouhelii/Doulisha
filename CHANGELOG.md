@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: waitlist offers are announced (PRT-04, 2026-12-30)
+
+- When a place frees up, the next person on the waitlist is told, with the deadline to confirm. The organizer sees who has an offer.
+
 ### Added: check-in on iPhone and by name (J5, 2026-12-30)
 
 - The QR scanner works in every browser with a camera, including Safari. People without their ticket are found by name or phone number, and the page shows who is still absent.

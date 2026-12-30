@@ -7,6 +7,7 @@ import type { ServiceDeps } from '../deps';
 import { sendChange } from './changes';
 import { notifyOnce, ordersOf } from './notices';
 import { lockEventStock, releaseExpired } from './stock';
+import { tellOffers } from './waitlist';
 
 const DAY = 24 * 3_600_000;
 const LISTED = ['published', 'full'] as const;
@@ -22,12 +23,13 @@ export function tomorrowInTunis(now: Date): { from: Date; to: Date } {
 
 /**
  * The daily job (F-05), run every morning by Vercel Cron: frees places of
- * lapsed reservations and offers, tells participants about changes their
+ * lapsed reservations and offers, tells the waitlist about places offered to it,
+ * tells participants about changes their
  * organizer did not announce, and reminds those who go tomorrow. Safe to run
  * again: nothing is sent twice, and one failure does not stop the rest.
  */
 export async function runDailyJob(db: Executor, deps: ServiceDeps, now = new Date()) {
-  const result = { released: 0, changes: 0, reminders: 0, failures: 0 };
+  const result = { released: 0, offers: 0, changes: 0, reminders: 0, failures: 0 };
   // Messages are sent here, not after the answer, so the result tells what happened.
   const inline: ServiceDeps = {
     ...deps,
@@ -59,6 +61,10 @@ export async function runDailyJob(db: Executor, deps: ServiceDeps, now = new Dat
       });
     });
   }
+
+  await attempt(async () => {
+    result.offers += await tellOffers(db, inline, undefined, now);
+  });
 
   const changed = await db
     .select({ id: schema.events.id })
