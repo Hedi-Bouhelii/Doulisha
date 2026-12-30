@@ -45,7 +45,6 @@
     "tonight": "Tonight",
     "weekend": "This weekend",
     "nearMe": "Near me",
-    "nothingTonight": "Nothing tonight yet. See what is on this weekend.",
     "organizeTitle": "Organize something",
     "organizeHint": "A hike, a workshop or a birthday: create it in a few minutes and share it on WhatsApp.",
     "organizePublic": "Create a public event",
@@ -56,7 +55,8 @@
     "trustPayments": "D17, transfer or pay at the door",
     "trustTickets": "Tickets with a QR code",
     "trendingEyebrow": "Don’t miss",
-    "organizeEyebrow": "For organizers and hosts"
+    "organizeEyebrow": "For organizers and hosts",
+    "noEventsHint": "Be the first to propose a trip, a workshop or an evening out."
   },
   "Explore": {
     "title": "Explore",

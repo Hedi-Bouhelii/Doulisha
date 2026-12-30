@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   Wallet,
 } from 'lucide-react';
+import type { EventCardDto } from '@doulisha/api';
 import { getTranslations } from 'next-intl/server';
 import Image from 'next/image';
 import { type ReactNode, Suspense } from 'react';
@@ -19,6 +20,8 @@ import { EventCard, EventCardSkeleton } from '@/components/doulisha/event-card';
 import { NearMeRail } from '@/components/doulisha/near-me';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
+import { homeSections } from '@/lib/home-sections';
+import { cn } from '@/lib/utils';
 import { api } from '@/trpc/server';
 import { resolveLocale } from '@/i18n/locale';
 
@@ -144,34 +147,15 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
         </div>
       </section>
 
-      <section aria-labelledby="trending" className="mx-auto w-full max-w-7xl px-4 pt-14 sm:px-6">
-        <div className="mb-5 flex items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold tracking-[0.14em] text-highlight uppercase">
-              {t('trendingEyebrow')}
-            </p>
-            <h2 id="trending" className="mt-1 text-2xl font-bold sm:text-3xl">
-              {t('trendingTitle')}
-            </h2>
+      <Suspense
+        fallback={
+          <div className="mx-auto w-full max-w-7xl px-4 pt-14 sm:px-6">
+            <EventGridSkeleton />
           </div>
-          <SeeAll href="/explore" />
-        </div>
-        <Suspense fallback={<EventGridSkeleton />}>
-          <TrendingEvents />
-        </Suspense>
-      </section>
-
-      <Rail id="tonight" title={t('tonight')} href="/explore?when=tonight">
-        <Suspense fallback={<EventGridSkeleton />}>
-          <WhenEvents when="tonight" empty={t('nothingTonight')} />
-        </Suspense>
-      </Rail>
-
-      <Rail id="weekend" title={t('weekend')} href="/explore?when=weekend">
-        <Suspense fallback={<EventGridSkeleton />}>
-          <WhenEvents when="weekend" />
-        </Suspense>
-      </Rail>
+        }
+      >
+        <EventSections />
+      </Suspense>
 
       <Rail id="near-me" title={t('nearMe')}>
         <NearMeRail />
@@ -212,11 +196,13 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
 
 function Rail({
   id,
+  eyebrow,
   title,
   href,
   children,
 }: {
   id: string;
+  eyebrow?: string;
   title: string;
   href?: string;
   children: ReactNode;
@@ -224,9 +210,16 @@ function Rail({
   return (
     <section aria-labelledby={id} className="mx-auto w-full max-w-7xl px-4 pt-14 sm:px-6">
       <div className="mb-5 flex items-end justify-between gap-4">
-        <h2 id={id} className="text-2xl font-bold sm:text-3xl">
-          {title}
-        </h2>
+        <div>
+          {eyebrow ? (
+            <p className="text-xs font-semibold tracking-[0.14em] text-highlight uppercase">
+              {eyebrow}
+            </p>
+          ) : null}
+          <h2 id={id} className={cn('text-2xl font-bold sm:text-3xl', eyebrow && 'mt-1')}>
+            {title}
+          </h2>
+        </div>
         {href ? <SeeAll href={href} /> : null}
       </div>
       {children}
@@ -250,36 +243,70 @@ async function SeeAll({ href }: { href: string }) {
   );
 }
 
-/** Tonight / this weekend rails (DSC-04), in Tunisia time. */
-async function WhenEvents({ when, empty }: { when: 'tonight' | 'weekend'; empty?: string }) {
+/** Trending, tonight and this weekend (DSC-04), in Tunisia time, without repeats (F-07). */
+async function EventSections() {
+  const t = await getTranslations('Home');
   const tStates = await getTranslations('States');
-  const events = await (await api()).events.upcoming({ limit: 4, when });
-  if (events.length === 0) {
+  const { events } = await api();
+  const [next, tonightEvents, weekendEvents] = await Promise.all([
+    events.upcoming({ limit: 24 }),
+    events.upcoming({ limit: 8, when: 'tonight' }),
+    events.upcoming({ limit: 12, when: 'weekend' }),
+  ]);
+  const { trending, tonight, weekend } = homeSections({
+    next,
+    tonight: tonightEvents,
+    weekend: weekendEvents,
+  });
+  if (next.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-border bg-card/60 px-5 py-6 text-sm text-muted-foreground">
-        {empty ?? tStates('emptyEventsHint')}
-      </p>
+      <div className="mx-auto w-full max-w-7xl px-4 pt-14 sm:px-6">
+        <EmptyState
+          title={tStates('emptyEventsTitle')}
+          hint={t('noEventsHint')}
+          action={
+            <Button asChild>
+              <Link href="/organizer/events/new">
+                <CalendarPlus aria-hidden="true" />
+                {t('organizePublic')}
+              </Link>
+            </Button>
+          }
+        />
+      </div>
     );
   }
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {events.map((event) => (
-        <EventCard key={event.id} event={event} />
-      ))}
-    </div>
+    <>
+      {trending.length > 0 ? (
+        <Rail
+          id="trending"
+          eyebrow={t('trendingEyebrow')}
+          title={t('trendingTitle')}
+          href="/explore"
+        >
+          <EventGrid events={trending} priority />
+        </Rail>
+      ) : null}
+      {tonight.length > 0 ? (
+        <Rail id="tonight" title={t('tonight')} href="/explore?when=tonight">
+          <EventGrid events={tonight} />
+        </Rail>
+      ) : null}
+      {weekend.length > 0 ? (
+        <Rail id="weekend" title={t('weekend')} href="/explore?when=weekend">
+          <EventGrid events={weekend} />
+        </Rail>
+      ) : null}
+    </>
   );
 }
 
-async function TrendingEvents() {
-  const t = await getTranslations('States');
-  const events = await (await api()).events.upcoming({ limit: 8 });
-  if (events.length === 0) {
-    return <EmptyState title={t('emptyEventsTitle')} hint={t('emptyEventsHint')} />;
-  }
+function EventGrid({ events, priority = false }: { events: EventCardDto[]; priority?: boolean }) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {events.map((event, i) => (
-        <EventCard key={event.id} event={event} priority={i < 2} />
+        <EventCard key={event.id} event={event} priority={priority && i < 2} />
       ))}
     </div>
   );

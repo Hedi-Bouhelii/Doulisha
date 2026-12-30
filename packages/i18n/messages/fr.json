@@ -45,7 +45,6 @@
     "tonight": "Ce soir",
     "weekend": "Ce week-end",
     "nearMe": "Près de moi",
-    "nothingTonight": "Rien ce soir pour l’instant. Voyez ce qui se passe ce week-end.",
     "organizeTitle": "Organisez quelque chose",
     "organizeHint": "Une randonnée, un atelier ou un anniversaire : créez-le en quelques minutes et partagez-le sur WhatsApp.",
     "organizePublic": "Créer un événement public",
@@ -56,7 +55,8 @@
     "trustPayments": "D17, virement ou sur place",
     "trustTickets": "Billet avec QR code",
     "trendingEyebrow": "À ne pas manquer",
-    "organizeEyebrow": "Pour les organisateurs et les hôtes"
+    "organizeEyebrow": "Pour les organisateurs et les hôtes",
+    "noEventsHint": "Soyez le premier à proposer une sortie, un atelier ou une soirée."
   },
   "Explore": {
     "title": "Explorer",

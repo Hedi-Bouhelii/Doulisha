@@ -18,7 +18,7 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | P1-10 | J5: QR scanning on iPhone, check-in by name                                 | done   |
 | P1-11 | J6: tell people about waitlist offers                                       | done   |
 | P1-12 | J2, J3, J7: remaining journey fixes, Arabic run                             | done   |
-| P1-13 | F-07: no repeated events, short sections hidden                             | todo   |
+| P1-13 | F-07: no repeated events, short sections hidden                             | done   |
 | P1-14 | F-08: support address from configuration                                    | todo   |
 | P1-15 | F-09: organizer terms and agreement at first publish                        | todo   |
 | P1-16 | F-10: feedback button (ORG-03)                                              | todo   |
@@ -108,3 +108,9 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - J3: a visitor without an account could book without any contact. A phone number or an e-mail is now required, on the screen and on the server. The e-mail field says that the ticket arrives there, where e-mail works.
 - J2: a place from the catalog, with coordinates, is P1-20. J7 had nothing left to fix.
 - The Arabic run of the main journey is `phase2.spec.ts` (ar), on desktop and mobile.
+
+### P1-13 Home sections (F-07, done 2026-12-30)
+
+- Plan: one function chooses the events of every section. "Tonight" and "This weekend" choose first, "Trending" shows the most booked of the rest; a section with fewer than 3 events is hidden, and its events move to "Trending".
+- With only one or two events in all, they stay visible. With none, the page invites to create one.
+- Tests: `home-sections.test.ts`.
