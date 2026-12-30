@@ -1,4 +1,4 @@
-import type { TemplateDefinitionData } from '@doulisha/templates';
+import { suitsTheme, type Activity, type TemplateDefinitionData } from '@doulisha/templates';
 
 /** What an event needs before it can be published; each key maps to a message. */
 export type PublishProblem =
@@ -25,7 +25,9 @@ export interface PublishCheckInput {
   capacity: number | null;
   minToConfirm: number | null;
   visibility: 'public' | 'unlisted' | 'private';
-  activity: string | null;
+  activity: Activity | null;
+  /** Slug of the category. */
+  theme: string;
   details: Record<string, unknown>;
   tickets: { priceMillimes: number; depositMillimes: number | null; isActive: boolean }[];
 }
@@ -55,7 +57,10 @@ export function publishProblems(
   }
 
   // Listed events are recommended by the Planner, which needs to know what they are (EVT-08).
-  if (event.visibility === 'public' && !event.activity) problems.push('activity');
+  const { activity } = event;
+  if (activity ? !suitsTheme(event.theme, activity) : event.visibility === 'public') {
+    problems.push('activity');
+  }
 
   for (const field of definition.fields) {
     const value = event.details[field.key];

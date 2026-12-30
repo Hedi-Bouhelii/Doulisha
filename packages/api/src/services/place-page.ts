@@ -28,7 +28,7 @@ export function webAddress(value: string | undefined): string | null {
 }
 
 /** Facts mappers wrote down, for a visitor to use. */
-function publicFacts(tags: Tags) {
+export function publicFacts(tags: Tags) {
   const phone = (tags.phone ?? tags['contact:phone'])?.split(';')[0]?.replace(/[^\d+]/g, '');
   return {
     /** In the notation of OpenStreetMap, e.g. "Tu-Su 09:00-17:00". */

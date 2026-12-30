@@ -14,12 +14,14 @@ for (const locale of ['ar', 'fr']) {
     await page.getByTestId('choice-weekend').click();
     await page.getByTestId('choice-easy').click();
     // The place is the fifth and last question.
-    await page.getByTestId('town-Tunis').click();
+    await page.getByTestId('where-town').selectOption('Tunis');
+    await page.getByTestId('where-around').click();
 
     await expect(page.getByTestId('planner-results')).toBeVisible();
     await expect(answered(page)).toHaveCount(5);
+    // The town that was looked at stays, so that "Back" shows the same list.
     await expect(page).toHaveURL(
-      `/${locale}/plan?do=nature&act=hiking&when=weekend&level=easy&area=Tunis`,
+      `/${locale}/plan?do=nature&act=hiking&when=weekend&level=easy&area=Tunis&near=Tunis`,
     );
     const places = page.getByTestId('planner-place');
     await expect(places.first()).toBeVisible();
@@ -94,7 +96,10 @@ test('the position is asked last, and never written in the address', async ({ pa
   const addresses: string[] = [];
   page.on('request', (request) => addresses.push(request.url()));
   await page.goto('/fr/plan?do=nature&act=hiking&when=weekend&level=easy');
-  await page.getByTestId('planner-locate').click();
+  // Read on arrival, and the town is filled in.
+  await expect(page.getByTestId('where-status')).toContainText('Zaghouan');
+  await expect(page.getByTestId('where-town')).toHaveValue('Zaghouan');
+  await page.getByTestId('where-around').click();
   await expect(page.getByTestId('planner-results')).toBeVisible();
   await expect(page).toHaveURL(/area=here/);
   // Already allowed: a reload finds it again without a tap.
@@ -105,10 +110,11 @@ test('the position is asked last, and never written in the address', async ({ pa
 
 test('without a position, a town does it', async ({ page }) => {
   await page.goto('/fr/plan?do=nature&act=hiking&when=weekend&level=easy');
-  await page.getByTestId('planner-locate').click();
-  await expect(page.getByText('Position indisponible. Choisissez une ville.')).toBeVisible();
-  await page.locator('#planner-town').selectOption({ label: 'Tataouine' });
-  await page.getByRole('button', { name: 'Voir les résultats' }).click();
+  await expect(page.getByTestId('where-status')).toContainText('Position indisponible');
+  // Places all over the country meanwhile.
+  await expect(page.getByTestId('where-place').first()).toBeVisible();
+  await page.getByTestId('where-town').selectOption({ label: 'Tataouine' });
+  await page.getByTestId('where-around').click();
   await expect(page.getByTestId('planner-results')).toBeVisible();
   // Something to do everywhere, trips or not (R4).
   await expect(page.getByTestId('planner-place').first()).toBeVisible();

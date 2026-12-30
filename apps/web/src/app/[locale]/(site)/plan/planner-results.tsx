@@ -2,6 +2,7 @@
 
 import { formatNumber, type Locale } from '@doulisha/i18n';
 import {
+  anchorOf,
   answersToQuery,
   askAgain,
   HERE,
@@ -18,8 +19,9 @@ import { EventCard, EventCardSkeleton } from '@/components/doulisha/event-card';
 import { locate } from '@/components/doulisha/near-me';
 import { OsmAttribution } from '@/components/doulisha/osm-attribution';
 import { SectionHeading } from '@/components/doulisha/page';
-import { PlaceLine, PlanStops } from '@/components/doulisha/plan-stops';
-import { ResultsMap, type MapPin } from '@/components/doulisha/results-map';
+import { GooglePlaceLine, PlaceLine, PlanStops } from '@/components/doulisha/plan-stops';
+import type { MapPin } from '@/components/doulisha/map-pins';
+import { ResultsMap } from '@/components/doulisha/results-map';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 import { myTripHref } from '@/lib/plan-stops';
@@ -31,7 +33,7 @@ import type { RouterOutputs } from '@/trpc/types';
 import { chipClass, StepLink } from './step-link';
 import type { PlanActions } from './use-plan-actions';
 import { usePlannerCount } from './use-planner-count';
-import { LocateButton, RadiusChips, type Position } from './where-step';
+import { LocateAgain, type Position } from './locate-button';
 
 type Results = RouterOutputs['planner']['results'];
 type Reason = Results['trips'][number]['reasons'][number];
@@ -109,6 +111,17 @@ export function PlannerResults({
         tone: 'place' as const,
         far: false,
       })),
+      ...(data.chosen
+        ? [
+            {
+              id: data.chosen.ref,
+              label: data.chosen.name ?? '',
+              point: data.chosen.point,
+              tone: 'place' as const,
+              far: false,
+            },
+          ]
+        : []),
     ];
     return cards.flatMap(({ point, ...card }, i) =>
       point ? [{ ...card, point, number: i + 1 }] : [],
@@ -132,7 +145,7 @@ export function PlannerResults({
     return (
       <div className="space-y-5 rounded-3xl border border-border/70 bg-card/70 p-5">
         <p>{t('locationAgain')}</p>
-        <LocateButton onPosition={onPosition} />
+        <LocateAgain onPosition={onPosition} />
         <Button asChild variant="outline">
           <StepLink to={askAgain(answers, 'area')}>{t('chooseCity')}</StepLink>
         </Button>
@@ -162,8 +175,9 @@ export function PlannerResults({
     );
   }
 
-  const { trips, tripsWidened, places, placesWidened, plan } = results.data;
-  const nothing = trips.length === 0 && places.length === 0;
+  const { trips, tripsWidened, places, placesWidened, chosen, plan } = results.data;
+  const googleId = chosen && (anchorOf(chosen.ref)?.id ?? null);
+  const nothing = trips.length === 0 && places.length === 0 && !chosen;
   return (
     <div
       className={cn(
@@ -176,7 +190,40 @@ export function PlannerResults({
       <Refinements answers={answers} />
 
       {pins.length > 0 ? (
-        <ResultsMap pins={pins} center={results.data.center} onSelect={showCard} />
+        <ResultsMap
+          pins={pins}
+          center={results.data.center}
+          selectedId={selected}
+          onSelect={showCard}
+          fromGoogle={chosen !== null}
+        />
+      ) : null}
+
+      {chosen ? (
+        <section aria-labelledby="planner-chosen">
+          <SectionHeading id="planner-chosen" title={t('chosen')} />
+          <div
+            id={`card-${chosen.ref}`}
+            tabIndex={-1}
+            className={cn(
+              'relative space-y-3 rounded-2xl border border-highlight/40 bg-card p-4 shadow-card outline-none',
+              selected === chosen.ref && 'ring-4 ring-highlight/40',
+            )}
+            data-testid="planner-chosen"
+          >
+            <PinNumber
+              number={trips.length + places.length + 1}
+              className="absolute end-3 top-3 bg-highlight"
+            />
+            <GooglePlaceLine place={chosen} />
+            <Button asChild>
+              <Link href={myTripHref(answers, [], googleId)} onClick={makingTrip}>
+                <PartyPopper aria-hidden="true" />
+                {t('makeMine')}
+              </Link>
+            </Button>
+          </div>
+        </section>
       ) : null}
 
       {trips.length > 0 ? (
@@ -287,6 +334,11 @@ export function PlannerResults({
                 </Link>
               </li>
             ) : null}
+            {chosen ? (
+              <li className="rounded-2xl border border-border/70 bg-card p-4">
+                <GooglePlaceLine place={chosen} />
+              </li>
+            ) : null}
             <PlanStops stops={plan.stops} />
           </ol>
           <div className="mt-4 flex flex-wrap gap-2">
@@ -300,6 +352,7 @@ export function PlannerResults({
                   href={myTripHref(
                     answers,
                     plan.stops.map(({ id }) => id),
+                    googleId,
                   )}
                   onClick={makingTrip}
                   data-testid="plan-make-mine"
@@ -320,6 +373,7 @@ export function PlannerResults({
                     do: 'save',
                     answers,
                     placeIds: plan.stops.map(({ id }) => id),
+                    googlePlaceId: googleId,
                     eventId: plan.trip?.id ?? null,
                     share: action === 'share',
                   })
@@ -392,7 +446,6 @@ function Refinements({ answers }: { answers: PlannerAnswers }) {
           {t('anotherDay')}
         </StepLink>
       </div>
-      {answers.area ? <RadiusChips answers={answers} label={t('radius')} /> : null}
     </section>
   );
 }

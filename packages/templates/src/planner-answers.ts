@@ -53,7 +53,14 @@ export const plannerAnswersSchema = z.object({
   level: z.enum(LEVELS).optional(),
   budget: z.enum(BUDGETS).optional(),
   /** A town, or `here`: the position itself is never part of the answers. */
-  area: z.string().trim().min(1).max(60).optional(),
+  area: z
+    .string()
+    .trim()
+    .min(1)
+    .refine((area) => area.length <= 60 || anchorOf(area) !== null)
+    .optional(),
+  /** The town, or `here`, being explored on the map: not an answer, only where the step was left. */
+  near: z.string().trim().min(1).max(60).optional(),
   radiusKm: z.coerce
     .number()
     .refine((km) => (RADII_KM as readonly number[]).includes(km))
@@ -65,12 +72,18 @@ export type PlannerAnswers = z.output<typeof plannerAnswersSchema>;
 
 export const HERE = 'here';
 
-/** "Plan around this" (DSC-03, DSC-04): an area can also be a place or a trip of ours. */
-export function anchorOf(area: string | undefined): { kind: 'place' | 'trip'; id: string } | null {
-  const found = /^(place|trip):([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/.exec(area ?? '');
-  return found ? { kind: found[1] as 'place', id: found[2]! } : null;
+/** `google` is a place of Google Maps, by its place id: the one thing of theirs we may keep. */
+export type AnchorKind = 'place' | 'trip' | 'google';
+export const GOOGLE_ID = /^[\w-]{10,300}$/;
+
+/** "Plan around this" (DSC-03, DSC-04): an area can also be a place, or a trip of ours. */
+export function anchorOf(area: string | undefined): { kind: AnchorKind; id: string } | null {
+  const [, kind, id = ''] = /^(place|trip|google):(.+)$/.exec(area ?? '') ?? [];
+  const known =
+    kind === 'google' ? GOOGLE_ID.test(id) : /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id);
+  return kind && known ? { kind: kind as AnchorKind, id } : null;
 }
-export const anchorArea = (kind: 'place' | 'trip', id: string) => `${kind}:${id}`;
+export const anchorArea = (kind: AnchorKind, id: string) => `${kind}:${id}`;
 
 /** Names in the address bar: short, and stable because links to them are shared. */
 const PARAMS = {
@@ -81,6 +94,7 @@ const PARAMS = {
   level: 'level',
   budget: 'budget',
   area: 'area',
+  near: 'near',
   radiusKm: 'km',
   refine: 'refine',
   skipped: 'skip',

@@ -16,6 +16,7 @@ const event: PublishCheckInput = {
   minToConfirm: null,
   visibility: 'public',
   activity: 'hiking',
+  theme: 'outdoor',
   details: {},
   tickets: [],
 };

@@ -204,6 +204,13 @@
       "when": 1798611033709,
       "tag": "0028_past_people",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1798634994535,
+      "tag": "0029_places_discovery_roles",
+      "breakpoints": true
     }
   ]
 }

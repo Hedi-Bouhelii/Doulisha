@@ -49,7 +49,7 @@ test('an organizer gets help at the door', async ({ page, browser }, info) => {
   // The trip itself stays with the organizer.
   await helper.goto(`/fr/organizer/events/${eventId}`);
   await expect(helper.getByTestId('open-check-in')).toHaveCount(0);
-  await helper.goto('/fr/organizer');
+  await helper.goto('/fr/tickets');
   await expect(helper.getByTestId('helping-at')).toContainText(`E2E aide ${suffix}`);
 
   await page.reload();

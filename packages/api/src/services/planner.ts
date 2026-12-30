@@ -2,13 +2,16 @@ import type { Executor } from '@doulisha/db';
 import { schema } from '@doulisha/db';
 import { cityPosition, nearestCity, type Locale } from '@doulisha/i18n';
 import {
+  anchorArea,
   anchorOf,
+  GOOGLE_ID,
   HERE,
   placeKinds,
   plannerQuestionSchema,
   questionBank,
   readPlannerAnswers,
   wantedActivities,
+  type AnchorKind,
   type PlannerAnswers,
   type PlannerQuestion,
 } from '@doulisha/templates';
@@ -21,15 +24,20 @@ import {
   INDOOR_KINDS,
   PLAN_KINDS,
   PLAN_RADIUS_KM,
+  planKindsAfter,
+  plannerRange,
   planStops,
   type PlaceFacts,
   type Point,
   type Reason,
   type Widened,
 } from '../domain/planner-rank';
+import type { ServiceDeps } from '../deps';
 import type { Actor } from '../permissions';
 import { AppError } from '../errors';
+import { fromGoogle, type DiscoveredPlace } from './discovery';
 import { getTripCard, listPlannerTrips, type EventCardDto } from './events';
+import { askGoogle } from './google-calls';
 import { invitationToken } from './invitations';
 import { placesByIds, proposablePlace, toPlannerPlace, type PlannerPlace } from './places';
 
@@ -68,6 +76,8 @@ export interface PlannerResults {
   tripsWidened: Widened | null;
   places: (PlannerPlace & { reasons: Reason[] })[];
   placesWidened: Widened | null;
+  /** The place chosen on the map, when Google Maps knows it and our catalog does not. */
+  chosen: Omit<DiscoveredPlace, 'readyPlan'> | null;
   /** One combination to start from: the first choice, then things close to it. */
   plan: {
     trip: { id: string; title: string; slug: string } | null;
@@ -77,7 +87,7 @@ export interface PlannerResults {
 
 type PlaceRow = typeof schema.places.$inferSelect;
 
-async function readPlaces(
+export async function readPlaces(
   db: Executor,
   kinds: string[],
   near: Point | null,
@@ -110,12 +120,12 @@ async function readPlaces(
  * To about a kilometre: a failed query is logged with its values, and an exact
  * position must not be. Distances are then measured from the exact one.
  */
-const roughly = ({ lat, lng }: Point): Point => ({
+export const roughly = ({ lat, lng }: Point): Point => ({
   lat: Math.round(lat * 100) / 100,
   lng: Math.round(lng * 100) / 100,
 });
 
-const placeFacts = (row: PlaceRow): PlaceFacts => ({
+export const placeFacts = (row: PlaceRow): PlaceFacts => ({
   id: row.id,
   name: row.name,
   kind: row.kind,
@@ -130,12 +140,13 @@ const placeFacts = (row: PlaceRow): PlaceFacts => ({
  */
 export async function plannerResults(
   db: Executor,
+  deps: Pick<ServiceDeps, 'google'>,
   locale: Locale,
   input: { answers: PlannerAnswers; position?: Point | undefined },
   now = new Date(),
 ): Promise<PlannerResults> {
   const { answers } = input;
-  const anchor = await findAnchor(db, locale, answers.area);
+  const anchor = await findAnchor(db, deps, locale, answers.area);
   const center =
     answers.area === HERE
       ? (input.position ?? null)
@@ -183,6 +194,7 @@ export async function plannerResults(
       reasons,
     })),
     placesWidened: around.widened,
+    chosen: anchor?.place ?? null,
     plan,
   };
 
@@ -201,7 +213,11 @@ export async function plannerResults(
       limit: PLACE_CANDIDATES,
     });
     const byId = new Map(nearby.map((row) => [row.id, row]));
-    const next = planStops(first, nearby.map(placeFacts)).map((stop) => byId.get(stop.id)!);
+    // The same place may be in our catalog too: it is not a stop after itself.
+    const others = nearby.filter(
+      (row) => anchor?.kind !== 'google' || distanceKm(first.point, row.location) > SAME_PLACE_KM,
+    );
+    const next = planStops(first, others.map(placeFacts)).map((stop) => byId.get(stop.id)!);
     if (next.length === 0) return null;
     // The plan opens with what the visitor started from, else with the trip.
     const card =
@@ -211,7 +227,7 @@ export async function plannerResults(
           ? undefined
           : trip && cards.get(trip.item.id);
     const stops = next.map((row) => toPlannerPlace(row, locale));
-    if (!card) {
+    if (!card && anchor?.kind !== 'google') {
       const own = rows.get(first.id);
       const [opening] = own
         ? [toPlannerPlace(own, locale)]
@@ -220,9 +236,76 @@ export async function plannerResults(
     }
     return {
       trip: card ? { id: card.id, title: card.title, slug: card.slug } : null,
-      stops: withDistances(stops, card ? first.point : null),
+      stops: withDistances(stops, card || anchor?.kind === 'google' ? first.point : null),
     };
   }
+}
+
+/** Beside the questions: the trips that fit so far, by day. Only real, open ones. */
+export async function plannerOutlook(
+  db: Executor,
+  locale: Locale,
+  answers: PlannerAnswers,
+  now = new Date(),
+) {
+  const rows = await listPlannerTrips(db, locale, { activities: wantedActivities(answers) }, now);
+  const open = rows.filter(({ facts }) => facts.startsAt > now && facts.placesLeft !== 0);
+  const during = (when: PlannerAnswers['when']) => {
+    const { from, to } = plannerRange(when, now);
+    return open.filter(({ facts }) => facts.startsAt >= from && facts.startsAt < to);
+  };
+  const next = answers.when ? during(answers.when) : open;
+  return {
+    today: during('today').length,
+    tomorrow: during('tomorrow').length,
+    weekend: during('weekend').length,
+    /** For the day already chosen, else for any. */
+    trips: next.length,
+    next: next.slice(0, 2).map(({ card }) => ({
+      id: card.id,
+      title: card.title,
+      startsAt: card.startsAt,
+      city: card.city,
+    })),
+  };
+}
+
+/** Two positions this close are one place, described by two sources. */
+const SAME_PLACE_KM = 0.15;
+
+/**
+ * Which of these places a plan can start from: something else to see, eat at
+ * or look at nearby, as `planStops` would choose it. One query for a list.
+ */
+export async function withReadyPlan(
+  db: Executor,
+  places: { ref: string; kind: string | null; point: Point }[],
+): Promise<Set<string>> {
+  if (places.length === 0) return new Set();
+  const p = schema.places;
+  const starts = sql.join(
+    places.map(({ kind, point }, i) => {
+      const kinds = planKindsAfter(kind);
+      const list = sql.join(
+        kinds.map((each) => sql`${each}`),
+        sql`, `,
+      );
+      return sql`(${i}::int, ST_SetSRID(ST_MakePoint(${point.lng}::float8, ${point.lat}::float8), 4326)::geography, array[${list}]::text[])`;
+    }),
+    sql`, `,
+  );
+  const rows = await db
+    .select({ i: sql<number>`v.i` })
+    .from(sql`(values ${starts}) as v(i, here, kinds)`)
+    .where(
+      sql`exists (
+        select 1 from ${p}
+        where ${proposablePlace()} and ${p.name} is not null and ${p.kind} = any(v.kinds)
+          and ST_DWithin(${p.location}, v.here, ${PLAN_RADIUS_KM * 1000})
+          and not ST_DWithin(${p.location}, v.here, ${SAME_PLACE_KM * 1000})
+      )`,
+    );
+  return new Set(rows.map(({ i }) => places[Number(i)]!.ref));
 }
 
 function withDistances(places: PlannerPlace[], start: Point | null): PlanStop[] {
@@ -241,33 +324,45 @@ function withDistances(places: PlannerPlace[], start: Point | null): PlanStop[] 
  */
 async function keptAnswers(
   db: Executor,
+  deps: Pick<ServiceDeps, 'google'>,
   locale: Locale,
   answers: PlannerAnswers,
 ): Promise<PlannerAnswers> {
-  const anchor = anchorOf(answers.area);
-  if (answers.area !== HERE && !anchor) return answers;
-  const { area: _area, radiusKm, ...rest } = answers;
-  const point = anchor && (await findAnchor(db, locale, answers.area))?.point;
+  const { near: _near, ...own } = answers;
+  const anchor = anchorOf(own.area);
+  if (own.area !== HERE && !anchor) return own;
+  const { area: _area, radiusKm, ...rest } = own;
+  const point = anchor && (await findAnchor(db, deps, locale, answers.area))?.point;
   return point ? { ...rest, area: nearestCity(point), radiusKm } : rest;
 }
 
 export interface Anchor {
-  kind: 'place' | 'trip';
+  kind: AnchorKind;
   id: string;
   /** Null for a place without a name: show its kind. */
   name: string | null;
   placeKind: string | null;
   point: Point;
+  /** For a place of Google Maps, all that its card shows. */
+  place?: Omit<DiscoveredPlace, 'readyPlan'>;
 }
 
 /** What "plan around this" points at, when anyone may see it. */
 export async function findAnchor(
   db: Executor,
+  deps: Pick<ServiceDeps, 'google'>,
   locale: Locale,
   area: string | undefined,
 ): Promise<Anchor | null> {
   const anchor = anchorOf(area);
   if (!anchor) return null;
+  if (anchor.kind === 'google') {
+    const place = await askGoogle(db, deps.google, 'details', async (maps) => {
+      const found = await maps.details(anchor.id, locale);
+      return found && fromGoogle(maps, found, null);
+    });
+    return place && { ...anchor, name: place.name, placeKind: null, point: place.point, place };
+  }
   if (anchor.kind === 'place') {
     const [place] = await placesByIds(db, locale, [anchor.id]);
     return place
@@ -285,10 +380,12 @@ const MAX_PLANS = 100;
 /** REC-06: saves a plan of the results; shared at once when asked. */
 export async function savePlan(
   db: Executor,
+  deps: Pick<ServiceDeps, 'google'>,
   actor: Actor,
   input: {
     answers: PlannerAnswers;
     placeIds: string[];
+    googlePlaceId?: string | null | undefined;
     eventId?: string | null | undefined;
     share: boolean;
   },
@@ -299,15 +396,18 @@ export async function savePlan(
     input.eventId ? getTripCard(db, locale, input.eventId) : null,
     db.$count(schema.plans, eq(schema.plans.userId, actor.userId)),
   ]);
-  if (places.length === 0 && !trip) throw new AppError('BAD_REQUEST', 'errors.notFound');
+  const googlePlaceId = GOOGLE_ID.test(input.googlePlaceId ?? '') ? input.googlePlaceId! : null;
+  if (places.length === 0 && !trip && !googlePlaceId)
+    throw new AppError('BAD_REQUEST', 'errors.notFound');
   if (saved >= MAX_PLANS) throw new AppError('TOO_MANY_REQUESTS', 'errors.tooManyPlans');
   const [plan] = await db
     .insert(schema.plans)
     .values({
       publicId: invitationToken(),
       userId: actor.userId,
-      answers: await keptAnswers(db, locale, input.answers),
+      answers: await keptAnswers(db, deps, locale, input.answers),
       placeIds: places.map((place) => place.id),
+      googlePlaceId,
       eventId: trip?.event.id ?? null,
       sharedAt: input.share ? new Date() : null,
     })
@@ -316,13 +416,22 @@ export async function savePlan(
 }
 
 /** A plan by its link, read from today's data. Only its owner opens it until it is shared. */
-export async function getPlan(db: Executor, locale: Locale, actor: Actor | null, id: string) {
+export async function getPlan(
+  db: Executor,
+  deps: Pick<ServiceDeps, 'google'>,
+  locale: Locale,
+  actor: Actor | null,
+  id: string,
+) {
   const [plan] = await db.select().from(schema.plans).where(eq(schema.plans.publicId, id));
   const isOwner = plan !== undefined && plan.userId === actor?.userId;
   if (!plan || (!isOwner && !plan.sharedAt)) throw new AppError('NOT_FOUND', 'errors.notFound');
-  const [places, trip] = await Promise.all([
+  const [places, trip, start] = await Promise.all([
     placesByIds(db, locale, plan.placeIds),
     plan.eventId ? getTripCard(db, locale, plan.eventId) : null,
+    plan.googlePlaceId
+      ? findAnchor(db, deps, locale, anchorArea('google', plan.googlePlaceId))
+      : null,
   ]);
   return {
     id: plan.publicId,
@@ -331,7 +440,10 @@ export async function getPlan(db: Executor, locale: Locale, actor: Actor | null,
     // Read again: an answer the code no longer knows is left out.
     answers: readPlannerAnswers({ ...plan.answers }),
     trip,
-    stops: withDistances(places, trip?.point ?? null),
+    /** Read from Google Maps again; null when it does not answer. */
+    start: start?.place ?? null,
+    googlePlaceId: plan.googlePlaceId,
+    stops: withDistances(places, trip?.point ?? start?.point ?? null),
   };
 }
 
@@ -371,6 +483,7 @@ export async function deletePlan(db: Executor, actor: Actor, id: string) {
 /** REC-06: "I would like this trip", once per member and search. */
 export async function wantTrip(
   db: Executor,
+  deps: Pick<ServiceDeps, 'google'>,
   actor: Actor,
   answers: PlannerAnswers,
   locale: Locale,
@@ -380,7 +493,7 @@ export async function wantTrip(
     .insert(schema.demandAlerts)
     .values({
       userId: actor.userId,
-      answers: await keptAnswers(db, locale, { ...answers, refine: [], skipped: [] }),
+      answers: await keptAnswers(db, deps, locale, { ...answers, refine: [], skipped: [] }),
     })
     .onConflictDoNothing();
 }

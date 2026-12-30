@@ -1,6 +1,7 @@
-import { readPlannerAnswers } from '@doulisha/templates';
+import { anchorArea, GOOGLE_ID, readPlannerAnswers } from '@doulisha/templates';
 import { getTranslations } from 'next-intl/server';
 
+import { GoogleSource } from '@/components/doulisha/google-source';
 import { OsmAttribution } from '@/components/doulisha/osm-attribution';
 import { BackLink, PageHeader } from '@/components/doulisha/page';
 import { resolveLocale } from '@/i18n/locale';
@@ -24,7 +25,7 @@ export default async function NewPrivateEventPage({
   const sp = await searchParams;
   const text = (key: string) => (typeof sp[key] === 'string' ? sp[key] : '');
   const query = new URLSearchParams(
-    ['places', 'act', 'when'].flatMap((key) => (text(key) ? [[key, text(key)]] : [])),
+    ['places', 'gplace', 'act', 'when'].flatMap((key) => (text(key) ? [[key, text(key)]] : [])),
   ).toString();
   await requireMember(locale, query ? `/host/new?${query}` : '/host/new');
 
@@ -34,13 +35,20 @@ export default async function NewPrivateEventPage({
     .filter((id) => UUID.test(id))
     .slice(0, 10);
   const [t, tKinds] = await Promise.all([getTranslations('Host'), getTranslations('Places.kinds')]);
-  const found = ids.length > 0 ? await (await api()).places.byIds({ ids }) : [];
+  const caller = await api();
+  const googleId = GOOGLE_ID.test(text('gplace')) ? text('gplace') : null;
+  const [found, google] = await Promise.all([
+    ids.length > 0 ? caller.places.byIds({ ids }) : [],
+    // Null when Google does not answer: the host types the place.
+    googleId ? caller.planner.anchor({ area: anchorArea('google', googleId) }) : null,
+  ]);
   const places = found.map((place) => ({
     ...place,
     name: place.name ?? tKinds(place.kind as 'beach'),
   }));
   const [first] = places;
-  const evening = answers.intent === 'night' || !first;
+  const name = google?.name ?? first?.name;
+  const evening = answers.intent === 'night' || !name;
 
   return (
     <div>
@@ -48,17 +56,28 @@ export default async function NewPrivateEventPage({
       <PageHeader title={t('newTitle')} description={t('newHint')} />
       <QuickInviteForm
         // Without a plan, tomorrow evening.
-        suggestedStart={suggestedStart(answers.when ?? (first ? undefined : 'tomorrow'), {
+        suggestedStart={suggestedStart(answers.when ?? (name ? undefined : 'tomorrow'), {
           evening,
         })}
         initial={
-          first && {
-            title: first.name.slice(0, 120),
-            place: { id: first.id, name: first.name, city: first.governorate },
-            stops: places.map(({ id, name }) => ({ key: id, title: name, placeId: id, time: '' })),
-          }
+          name
+            ? {
+                title: name.slice(0, 120),
+                place: google
+                  ? // Its town and address are read with its position when the trip is created.
+                    { id: null, googleId, name, city: '' }
+                  : { id: first!.id, googleId: null, name, city: first!.governorate },
+                stops: places.map(({ id, name }) => ({
+                  key: id,
+                  title: name,
+                  placeId: id,
+                  time: '',
+                })),
+              }
+            : undefined
         }
       />
+      {google ? <GoogleSource className="mt-4" /> : null}
       {first ? <OsmAttribution className="mt-4" /> : null}
     </div>
   );

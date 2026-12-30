@@ -244,25 +244,26 @@ describe('planning around a place', () => {
 
   it('starts from the place, and a saved plan keeps only its town', async () => {
     const area = anchorArea('place', place);
-    expect(await findAnchor(db, 'fr', area)).toMatchObject({ kind: 'place', point: SEA });
-    const found = await plannerResults(db, 'fr', { answers: { ...answers, area } });
+    expect(await findAnchor(db, {}, 'fr', area)).toMatchObject({ kind: 'place', point: SEA });
+    const found = await plannerResults(db, {}, 'fr', { answers: { ...answers, area } });
     expect(found.center).toEqual(SEA);
     expect(found.places[0]?.id).toBe(museum);
     expect(found.plan?.stops.map(({ id }) => id)).toEqual([place, museum]);
 
     const { id } = await savePlan(
       db,
+      {},
       member,
       { answers: { ...answers, area }, placeIds: [museum], share: false },
       'fr',
     );
-    expect((await getPlan(db, 'fr', member, id)).answers.area).toBe('Bizerte');
+    expect((await getPlan(db, {}, 'fr', member, id)).answers.area).toBe('Bizerte');
   });
 
   it('uses the town of a trip whose address is given after booking', async () => {
-    const anchor = await findAnchor(db, 'fr', anchorArea('trip', hiddenTrip));
+    const anchor = await findAnchor(db, {}, 'fr', anchorArea('trip', hiddenTrip));
     expect(anchor?.point.lat).toBeLessThan(37.5);
-    expect(await findAnchor(db, 'fr', anchorArea('trip', place))).toBeNull();
+    expect(await findAnchor(db, {}, 'fr', anchorArea('trip', place))).toBeNull();
   });
 
   it('never finds a hidden address by asking closer and closer', async () => {
@@ -287,7 +288,7 @@ describe('a report about a place', () => {
 
     await answerReports(deps, admin, { ...target, remove: true });
     await expect(getPlacePage(db, 'fr', place)).rejects.toThrow('errors.notFound');
-    expect(await findAnchor(db, 'fr', anchorArea('place', place))).toBeNull();
+    expect(await findAnchor(db, {}, 'fr', anchorArea('place', place))).toBeNull();
     await expect(createReport(db, admin, { ...target, reason: 'closed' })).rejects.toThrow(
       'errors.notFound',
     );

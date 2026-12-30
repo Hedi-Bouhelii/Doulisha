@@ -70,3 +70,9 @@ export function roleProcedure(...roles: UserRole[]) {
     return next();
   });
 }
+
+/**
+ * The organizer space (ACC-05). Being signed in is not enough: the role comes
+ * with an organizer profile. Services still check who owns each event.
+ */
+export const organizerProcedure = roleProcedure('organizer');

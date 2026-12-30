@@ -176,7 +176,7 @@ describe('Planner results', () => {
         refine: next() < 0.3 ? [pick(REFINEMENTS)] : [],
       });
       const start = performance.now();
-      const results = await plannerResults(db, locale, { answers });
+      const results = await plannerResults(db, {}, locale, { answers });
       times.push(performance.now() - start);
       await expectGrounded(results, locale);
     }
@@ -187,7 +187,7 @@ describe('Planner results', () => {
     if (catalog === 0) return test.skip();
     for (const intent of PLANNER_INTENTS) {
       const answers = readPlannerAnswers({ intent, area: 'Ben Gardane', radiusKm: 3 });
-      const { places } = await plannerResults(db, 'fr', { answers });
+      const { places } = await plannerResults(db, {}, 'fr', { answers });
       expect(places.length, intent).toBeGreaterThan(0);
     }
   });
@@ -201,7 +201,7 @@ describe('Planner results', () => {
       radiusKm: 3,
       refine: ['closer', 'easier', 'cheaper'],
     });
-    const results = await plannerResults(db, 'fr', { answers });
+    const results = await plannerResults(db, {}, 'fr', { answers });
     const mine = results.trips.find((t) => t.event.id === hidden.id);
     expect(mine).toBeDefined();
     expect(mine!.point).not.toEqual(HIDDEN);
@@ -212,7 +212,7 @@ describe('Planner results', () => {
   it('uses the position only when the visitor chose it', async () => {
     const position = { lat: 36.8, lng: 10.18 };
     const at = (area?: string) =>
-      plannerResults(db, 'fr', {
+      plannerResults(db, {}, 'fr', {
         answers: readPlannerAnswers({ intent: 'nature', area }),
         position,
       });
@@ -233,25 +233,25 @@ describe('saved plans (REC-06, R7)', () => {
   const answers = readPlannerAnswers({ activity: 'hiking', area: 'here', radiusKm: 15 });
   const owner = (): Actor => ({ userId, roles: ['participant'], isAnonymous: false });
   const save = (share: boolean) =>
-    savePlan(db, owner(), { answers, placeIds: [], eventId: hidden.id, share }, 'fr');
+    savePlan(db, {}, owner(), { answers, placeIds: [], eventId: hidden.id, share }, 'fr');
 
   it('open for their owner only, until they are shared, and never say where the owner was', async () => {
     const { id } = await save(false);
-    await expect(getPlan(db, 'fr', null, id)).rejects.toThrow('errors.notFound');
-    const mine = await getPlan(db, 'fr', owner(), id);
+    await expect(getPlan(db, {}, 'fr', null, id)).rejects.toThrow('errors.notFound');
+    const mine = await getPlan(db, {}, 'fr', owner(), id);
     expect(mine).toMatchObject({ isOwner: true, shared: false, trip: { state: 'open' } });
     expect(mine.answers).toMatchObject({ intent: 'nature', activity: 'hiking' });
     expect(mine.answers.area).toBeUndefined();
 
     await sharePlan(db, owner(), id);
-    const read = await getPlan(db, 'ar', null, id);
+    const read = await getPlan(db, {}, 'ar', null, id);
     expect(read).toMatchObject({ isOwner: false, shared: true });
     // The hidden address of the trip stays hidden here too.
     expect(JSON.stringify(read)).not.toContain(String(HIDDEN.lat));
     expect((await listPlans(db, owner())).map((plan) => plan.id)).toContain(id);
 
     await deletePlan(db, owner(), id);
-    await expect(getPlan(db, 'fr', owner(), id)).rejects.toThrow('errors.notFound');
+    await expect(getPlan(db, {}, 'fr', owner(), id)).rejects.toThrow('errors.notFound');
   });
 
   it('follow the trip: cancelled is said, taken off the site disappears', async () => {
@@ -259,9 +259,9 @@ describe('saved plans (REC-06, R7)', () => {
     const set = (values: Partial<typeof schema.events.$inferInsert>) =>
       db.update(schema.events).set(values).where(eq(schema.events.id, hidden.id));
     await set({ status: 'cancelled' });
-    expect((await getPlan(db, 'fr', null, id)).trip?.state).toBe('cancelled');
+    expect((await getPlan(db, {}, 'fr', null, id)).trip?.state).toBe('cancelled');
     await set({ status: 'published', hiddenAt: new Date() });
-    expect((await getPlan(db, 'fr', null, id)).trip).toBeNull();
+    expect((await getPlan(db, {}, 'fr', null, id)).trip).toBeNull();
     await set({ hiddenAt: null });
   });
 
@@ -270,12 +270,12 @@ describe('saved plans (REC-06, R7)', () => {
     const other: Actor = { ...owner(), userId: '00000000-0000-7000-8000-000000000000' };
     await expect(sharePlan(db, other, id)).rejects.toThrow('errors.notFound');
     await deletePlan(db, other, id);
-    expect((await getPlan(db, 'fr', owner(), id)).shared).toBe(false);
+    expect((await getPlan(db, {}, 'fr', owner(), id)).shared).toBe(false);
   });
 
   it('keep a wish once per member, without the position', async () => {
-    await wantTrip(db, owner(), answers, 'fr');
-    await wantTrip(db, owner(), { ...answers, refine: ['closer'] }, 'fr');
+    await wantTrip(db, {}, owner(), answers, 'fr');
+    await wantTrip(db, {}, owner(), { ...answers, refine: ['closer'] }, 'fr');
     const rows = await db
       .select()
       .from(schema.demandAlerts)

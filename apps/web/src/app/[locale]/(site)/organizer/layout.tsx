@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { redirect } from '@/i18n/navigation';
 import { resolveLocale } from '@/i18n/locale';
+import { isOrganizer } from '@/lib/roles';
 import { getSession } from '@/server/auth';
 import { api } from '@/trpc/server';
 
@@ -13,8 +14,10 @@ import { OrganizerNav } from './organizer-nav';
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
- * Organizer space (ORG-01, EVT, PRT). Members only; guests and visitors are
- * sent to sign in. Every procedure checks ownership again on the server.
+ * Organizer space (ORG-01, EVT, PRT). Organizers only: visitors are sent to
+ * sign in, other members to the page that explains how to become one. The API
+ * refuses them too, and checks who owns each event.
+ * The check-in page is in `(door)`: helpers are members without the role.
  */
 export default async function OrganizerLayout({
   children,
@@ -25,10 +28,12 @@ export default async function OrganizerLayout({
   if (!session || session.user.isAnonymous) {
     redirect({ href: '/sign-in?next=/organizer', locale });
   }
+  const caller = await api();
+  if (!isOrganizer((await caller.me.get())?.roles)) redirect({ href: '/organizers', locale });
   const t = await getTranslations('Organizer');
   const tPayments = await getTranslations('Payments');
   const tPast = await getTranslations('PastPeople');
-  const toVerify = await (await api()).organizer.receiptsToVerify();
+  const toVerify = await caller.organizer.receiptsToVerify();
   return (
     <div className="flex flex-1 flex-col">
       {/* Organizer space band (founder mockup): label and tabs under the main header. */}

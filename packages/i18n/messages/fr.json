@@ -297,7 +297,9 @@
     "cannotRestore": "Ce contenu a été supprimé par son auteur.",
     "tooManyPlans": "Vous avez déjà 100 plans. Supprimez-en un pour en enregistrer un autre.",
     "cannotReview": "Seuls les participants présents peuvent donner un avis, une fois la sortie terminée.",
-    "tooManyStaff": "Vous avez déjà 10 liens pour cette sortie. Retirez-en un d’abord."
+    "tooManyStaff": "Vous avez déjà 10 liens pour cette sortie. Retirez-en un d’abord.",
+    "placeAddress": "L’adresse de ce lieu est introuvable.",
+    "activityTheme": "Cette activité ne correspond pas au type de votre événement."
   },
   "Dev": {
     "outboxTitle": "Boîte d’envoi (développement)",
@@ -783,7 +785,13 @@
     "level": "Niveau (facultatif)",
     "noLevel": "Non précisé",
     "moods": "Ambiance (facultatif, {max} au plus)",
-    "venueHint": "Cherchez un lieu connu (plage, site, hôtel…) ou écrivez le vôtre."
+    "venueHint": "Cherchez un lieu connu (plage, site, hôtel…) ou écrivez le vôtre.",
+    "addressFill": {
+      "busy": "Remplissage de l’adresse…",
+      "done": "Adresse et ville remplies d’après ce lieu. Vous pouvez les modifier.",
+      "failed": "Adresse introuvable. Écrivez-la ci-dessous."
+    },
+    "activityMisfit": "Cette activité ne correspond pas au type de votre événement. Choisissez-en une autre."
   },
   "Host": {
     "newTitle": "Invitez vos amis",
@@ -1290,7 +1298,10 @@
       "show": "Spectacle",
       "park": "Parc",
       "animals": "Animaux",
-      "kids_activity": "Activité pour enfants"
+      "kids_activity": "Activité pour enfants",
+      "restaurant": "Restaurant",
+      "cinema": "Cinéma",
+      "bowling": "Bowling"
     },
     "levels": {
       "easy": "Facile",
@@ -1345,16 +1356,8 @@
       "locationDenied": "Position indisponible. Choisissez une ville.",
       "locationPrivacy": "Votre position sert à cette recherche et n’est pas enregistrée.",
       "locationAgain": "Partagez votre position pour voir ce qui est autour de vous, ou choisissez une ville.",
-      "city": "Une autre ville",
       "chooseCity": "Choisir une ville",
-      "seeResults": "Voir les résultats",
       "anywhere": "Partout en Tunisie",
-      "radius": "Jusqu’où ?",
-      "radii": {
-        "3": "À pied (3 km)",
-        "15": "15 km",
-        "50": "50 km"
-      },
       "resultsTitle": "Voici pour vous",
       "searching": "Nous cherchons…",
       "refineTitle": "Affiner",
@@ -1404,7 +1407,8 @@
       "around": "Autour de {name}",
       "aroundPlace": "Autour de ce lieu",
       "planAroundTrip": "Que faire autour de cette sortie ?",
-      "anchorGone": "Ce point de départ n’est plus disponible : voici ce qu’il y a dans toute la Tunisie."
+      "anchorGone": "Ce point de départ n’est plus disponible : voici ce qu’il y a dans toute la Tunisie.",
+      "chosen": "Le lieu que vous avez choisi"
     },
     "map": {
       "label": "Carte des résultats",
@@ -1441,6 +1445,64 @@
       "wantHint": "Aucune sortie ne correspond exactement. Dites-nous que celle-ci vous plairait : nous le ferons savoir aux organisateurs.",
       "wanted": "Merci, c’est noté. Les alertes arriveront plus tard.",
       "message": "Regarde ce plan sur Doulisha : {title}"
+    },
+    "where": {
+      "town": "Ville",
+      "country": "Toute la Tunisie",
+      "locating": "Recherche de votre position…",
+      "detected": "Vous êtes près de {town}. Vous pouvez choisir une autre ville.",
+      "denied": "Position indisponible. Choisissez une ville pour voir ce qu’il y a autour.",
+      "abroad": "Vous semblez être hors de Tunisie. Choisissez une ville pour voir ce qu’il y a autour.",
+      "privacy": "Votre position sert à cette recherche et n’est pas enregistrée.",
+      "searching": "Recherche des lieux…",
+      "found": "{what} : {count, plural, one {# lieu} other {# lieux}}",
+      "widened": "Rien de plus proche : voici ce qu’il y a plus loin.",
+      "none": "Aucun lieu trouvé : {what}",
+      "noneHint": "Essayez une autre ville, ou cherchez dans toute la Tunisie.",
+      "noneAnywhereHint": "Nous ne connaissons pas encore de lieu de ce type. Continuez pour voir les sorties à rejoindre.",
+      "lookEverywhere": "Chercher dans toute la Tunisie",
+      "around": "Tout ce qu’il y a autour de {town}",
+      "me": "moi",
+      "km": "à {km} km",
+      "readyPlan": "Plan prêt",
+      "noPlan": "Pas de plan prêt",
+      "website": "Site web",
+      "choose": "Choisir ce lieu",
+      "chooseNamed": "Choisir ce lieu : {name}",
+      "photoBy": "Photo :",
+      "reviews": {
+        "read": "Lire les avis",
+        "loading": "Chargement des avis…",
+        "none": "Aucun avis à afficher.",
+        "order": "Avis les plus pertinents d’abord",
+        "all": "Tous les avis sur Google Maps"
+      }
+    },
+    "visual": {
+      "label": "À propos de votre choix",
+      "welcome": "Votre prochaine sortie",
+      "welcomeHint": "Choisissez ce qui vous tente : images, dates et lieux suivent vos réponses.",
+      "trips": "{count, plural, =0 {Aucune sortie à rejoindre pour l’instant} one {# sortie à rejoindre} other {# sorties à rejoindre}}",
+      "who": {
+        "ask": "Les personnes avec vous changent ce qui convient le mieux.",
+        "solo": "En solo : des sorties où rejoindre un groupe.",
+        "couple": "À deux : des lieux calmes et de belles vues.",
+        "friends": "Entre amis : des choses à faire ensemble.",
+        "family": "En famille : il y en a pour tous les âges.",
+        "kids": "Avec des enfants : peu de distance et de la place pour jouer."
+      },
+      "level": {
+        "ask": "Choisissez l’effort qui vous plaît.",
+        "easy": "Facile : pour tous, sans entraînement.",
+        "moderate": "Modéré : quelques heures d’effort, de bonnes chaussures.",
+        "challenging": "Difficile : long ou raide, pour les personnes entraînées."
+      },
+      "budget": {
+        "ask": "Le maximum que chacun veut payer.",
+        "free": "Gratuit : sorties sans billet et lieux ouverts.",
+        "under30": "Jusqu’à 30 DT par personne.",
+        "under100": "Jusqu’à 100 DT par personne."
+      }
     }
   },
   "Places": {
@@ -1473,7 +1535,25 @@
       "archaeological_site": "Site archéologique",
       "historic_site": "Site historique",
       "attraction": "À voir",
-      "public_bath": "Hammam"
+      "public_bath": "Hammam",
+      "gallery": "Galerie d’art",
+      "aquarium": "Aquarium",
+      "theme_park": "Parc d’attractions",
+      "track": "Piste de course",
+      "gym": "Salle de sport",
+      "swimming_pool": "Piscine",
+      "marina": "Port de plaisance",
+      "climbing": "Site d’escalade",
+      "bowling": "Bowling",
+      "water_park": "Parc aquatique",
+      "cinema": "Cinéma",
+      "theatre": "Théâtre",
+      "nightclub": "Boîte de nuit",
+      "arts_centre": "Centre culturel",
+      "restaurant": "Restaurant",
+      "cafe": "Café",
+      "market": "Marché",
+      "spa": "Spa"
     },
     "page": {
       "practical": "Infos pratiques",

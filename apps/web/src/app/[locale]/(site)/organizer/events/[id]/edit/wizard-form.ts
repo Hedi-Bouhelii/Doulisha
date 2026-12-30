@@ -32,6 +32,9 @@ export interface EventForm {
   venueName: string;
   /** Catalog place behind `venueName`, if any (EVT-02). */
   placeId: string | null;
+  /** Or the place of Google Maps, with the position Google gave for it. */
+  googlePlaceId: string | null;
+  location: { lat: number; lng: number } | null;
   address: string;
   city: string;
   locationHiddenUntilBooking: boolean;
@@ -104,6 +107,8 @@ export function toForm(event: EventRow, coverMedia: MediaRef | null = null): Eve
     endsAt: event.endsAt ? toTunisInput(event.endsAt) : '',
     venueName: text(event.venueName),
     placeId: event.placeId,
+    googlePlaceId: event.googlePlaceId,
+    location: event.location,
     address: text(event.address),
     city: text(event.city),
     locationHiddenUntilBooking: event.locationHiddenUntilBooking,
@@ -154,6 +159,9 @@ export function toPatch(form: EventForm): EventPatch {
     endsAt: fromTunisInput(form.endsAt),
     venueName: optionalText(form.venueName),
     placeId: form.placeId,
+    googlePlaceId: form.googlePlaceId,
+    // The server knows where the places of our catalog are.
+    ...(form.googlePlaceId ? { location: form.location } : {}),
     address: optionalText(form.address),
     city: optionalText(form.city),
     locationHiddenUntilBooking: form.locationHiddenUntilBooking,

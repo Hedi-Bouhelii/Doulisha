@@ -31,6 +31,7 @@ const ACTIVITY_WORDS: Words<Activity> = [
     '(cours|atelier) de cuisine|cooking (class|workshop|course)(es)?|ورشه طبخ|(دروس?|ورشه) (طبخ|الطبخ|طياب)',
   ],
   ['food_tour', 'street ?food|food tour|balade gourmande|جوله اكل'],
+  ['restaurant', 'restaurants?|restos?|مطعم|مطاعم|ريستو'],
   ['brunch', 'brunch|petit dejeuner|breakfast|فطور( الصباح)?|ftour|برانش'],
   ['picnic', 'pique ?niques?|picnics?|بيكنيك|نزهه'],
   ['camping', 'camping|camper|bivouac|camp|تخييم|كامبينغ|نخيمو?|خيمه|kamping'],
@@ -52,7 +53,9 @@ const ACTIVITY_WORDS: Words<Activity> = [
   ['workshop', 'ateliers?|workshops?|poterie|pottery|ورشه|ورشات'],
   ['concert', 'concerts?|musique|live music|حفله|حفل موسيقي|كونسار|موسيقي'],
   ['party', 'soirees?|fetes?|party|clubbing|danser|dance|سهريه|حفل|chta7'],
-  ['show', 'spectacles?|theatre|theater|stand ?up|comedie|cinema|مسرح|مسرحيه|عرض|سينما'],
+  ['cinema', 'cinemas?|cine|films?|movies?|سينما|فيلم|filme?'],
+  ['show', 'spectacles?|theatre|theater|stand ?up|comedie|مسرح|مسرحيه|عرض'],
+  ['bowling', 'bowling|بولينغ|بولينج'],
   ['animals', 'zoo|animaux|animals|حيوانات|بلفيدير'],
   ['waterfall', 'cascades?|waterfalls?|شلالا?ت?|chalel'],
   [
@@ -79,10 +82,7 @@ const INTENT_WORDS: Words<PlannerIntent> = [
   ['surprise', 'surpre\\p{L}+|surprise|n.?importe quoi|anything|whatever|فاجيني|اي حاجه|ay ?7aja'],
   ['sport', 'sports?|sportif|sportive|bouger|رياضه|سبور|riadha'],
   ['nature', 'nature|plein air|outdoors?|الطبيعه|طبيعه|tabi3a'],
-  [
-    'food',
-    'manger|gastronomie|restaurant|resto|food|eat|eating|ماكله|ناكل\\p{L}*|اكل|nekl\\p{L}*|makla',
-  ],
+  ['food', 'manger|gastronomie|food|eat|eating|ماكله|ناكل\\p{L}*|اكل|nekl\\p{L}*|makla'],
   ['culture', 'culture|culturel(le)?|cultural|histoire|history|ثقافه|ثقافيه|تاريخ'],
   [
     'relax',

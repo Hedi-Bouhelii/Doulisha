@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 
 import { BackLink } from '@/components/doulisha/page';
 import { resolveLocale } from '@/i18n/locale';
+import { redirect } from '@/i18n/navigation';
+import { getSession } from '@/server/auth';
 import { api } from '@/trpc/server';
 
 import { Scanner } from './scanner';
@@ -12,8 +14,12 @@ import { Scanner } from './scanner';
 export default async function CheckInPage({
   params,
 }: PageProps<'/[locale]/organizer/events/[id]/check-in'>) {
-  await resolveLocale(params);
+  const locale = await resolveLocale(params);
   const { id } = await params;
+  const session = await getSession();
+  if (!session || session.user.isAnonymous) {
+    redirect({ href: `/sign-in?next=/organizer/events/${id}/check-in`, locale });
+  }
   const caller = await api();
   const door = await caller.staff.door({ eventId: id }).catch((error: unknown) => {
     if (
@@ -25,13 +31,14 @@ export default async function CheckInPage({
     throw error;
   });
   const t = await getTranslations('Organizer');
+  const tTickets = await getTranslations('Tickets');
 
   return (
     <div className="mx-auto max-w-xl">
       {door.manages ? (
         <BackLink href={`/organizer/events/${id}`}>{door.event.title}</BackLink>
       ) : (
-        <BackLink href="/organizer">{t('dashboard')}</BackLink>
+        <BackLink href="/tickets">{tTickets('title')}</BackLink>
       )}
       <h1 className="mb-6 font-display text-2xl leading-tight font-bold tracking-tight text-balance sm:text-3xl">
         {t('checkInTitle', { title: door.event.title })}

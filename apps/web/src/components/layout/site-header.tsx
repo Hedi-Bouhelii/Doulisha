@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 import { Logo, LogoMark } from '@/components/brand/logo';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
+import { isOrganizer } from '@/lib/roles';
 import { getSession } from '@/server/auth';
 import { api } from '@/trpc/server';
 
@@ -25,7 +26,12 @@ export async function SiteHeader() {
   const me = session ? await (await api()).me.get() : null;
   const user =
     me && !me.isAnonymous
-      ? { name: me.name, image: me.image, isAdmin: me.roles.includes('admin') }
+      ? {
+          name: me.name,
+          image: me.image,
+          isAdmin: me.roles.includes('admin'),
+          isOrganizer: isOrganizer(me.roles),
+        }
       : null;
 
   // Unread chat messages (ADR 0021), for members and for guests in a private event's chat.
@@ -46,7 +52,7 @@ export async function SiteHeader() {
         { href: '/plan/mine', label: t('plans') },
         { href: '/favorites', label: t('favorites') },
         { href: '/account', label: t('account') },
-        { href: '/organizer', label: t('organizer') },
+        ...(user.isOrganizer ? [{ href: '/organizer', label: t('organizer') }] : []),
         { href: '/host', label: t('host') },
         ...(user.isAdmin ? [{ href: '/admin', label: t('admin') }] : []),
       ]

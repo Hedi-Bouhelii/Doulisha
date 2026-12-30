@@ -282,7 +282,11 @@ export function Wizard({
           {step === 0 ? <BasicsStep {...stepProps} profiles={profiles} /> : null}
           {step === 1 ? <PlaceStep {...stepProps} /> : null}
           {step === 2 ? (
-            <DetailsStep {...stepProps} fields={initial.template.definition.fields} />
+            <DetailsStep
+              {...stepProps}
+              fields={initial.template.definition.fields}
+              theme={initial.category.slug}
+            />
           ) : null}
           {step === 3 ? (
             <TicketsStep

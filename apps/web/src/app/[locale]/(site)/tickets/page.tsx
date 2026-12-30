@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { EmptyState } from '@/components/doulisha/empty-state';
+import { HelpingTrips } from '@/components/doulisha/helping-trips';
 import { PageHeader } from '@/components/doulisha/page';
 import { toneOf } from '@/components/doulisha/status-badge';
 import { Badge } from '@/components/ui/badge';
@@ -80,6 +81,7 @@ export default async function TicketsPage({
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
       <PageHeader title={t('title')} />
+      {session.user.isAnonymous ? null : <HelpingTrips />}
       <nav
         aria-label={t('title')}
         className="mt-6 flex gap-1 rounded-full border border-border/60 bg-muted p-1"

@@ -10,7 +10,7 @@ import { EventCard } from '@/components/doulisha/event-card';
 import { FavoriteButton } from '@/components/doulisha/favorite-button';
 import { OsmAttribution } from '@/components/doulisha/osm-attribution';
 import { BackLink, Container, PageHeader } from '@/components/doulisha/page';
-import { PlanStops } from '@/components/doulisha/plan-stops';
+import { GooglePlaceLine, PlanStops } from '@/components/doulisha/plan-stops';
 import { Button } from '@/components/ui/button';
 import { resolveLocale } from '@/i18n/locale';
 import { Link } from '@/i18n/navigation';
@@ -76,7 +76,7 @@ export default async function PlanByLinkPage({ params }: PageProps<'/[locale]/pl
   const signedIn = Boolean(session && !session.user.isAnonymous);
   const favorite =
     signedIn && !plan.isOwner && (await (await api()).favorites.has({ kind: 'plan', id: plan.id }));
-  const { trip, stops } = plan;
+  const { trip, start, stops } = plan;
   // The same wish, for the reader's own day and place.
   const { intent, activity, who, level, budget } = plan.answers;
   const similar: PlannerAnswers = { intent, activity, who, level, budget, refine: [], skipped: [] };
@@ -111,8 +111,13 @@ export default async function PlanByLinkPage({ params }: PageProps<'/[locale]/pl
             <EventCard event={trip.event} />
           </div>
         ) : null}
-        {stops.length > 0 ? (
+        {stops.length > 0 || start ? (
           <ol className="space-y-3" data-testid="plan-stops">
+            {start ? (
+              <li className="rounded-2xl border border-border/70 bg-card p-4">
+                <GooglePlaceLine place={start} />
+              </li>
+            ) : null}
             <PlanStops stops={stops} />
           </ol>
         ) : trip ? null : (
@@ -127,12 +132,13 @@ export default async function PlanByLinkPage({ params }: PageProps<'/[locale]/pl
       </section>
 
       <div className="flex flex-wrap gap-2">
-        {stops.length > 0 ? (
+        {stops.length > 0 || plan.googlePlaceId ? (
           <Button asChild size="lg" className="w-full sm:w-auto">
             <Link
               href={myTripHref(
                 plan.answers,
                 stops.map((stop) => stop.id),
+                plan.googlePlaceId,
               )}
             >
               <PartyPopper aria-hidden="true" />

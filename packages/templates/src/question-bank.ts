@@ -5,6 +5,7 @@ import { INTENT_ACTIVITIES, INTENTS, LEVELS, type Activity, type Intent } from '
 import {
   ANSWER_FIELDS,
   BUDGETS,
+  anchorOf,
   PLANNER_INTENTS,
   readPlannerAnswers,
   WHO,
@@ -176,6 +177,8 @@ type StepField = 'intent' | AnswerField;
 /** Asks one question again and keeps every other answer (R6). */
 export function askAgain(answers: PlannerAnswers, field: StepField): PlannerAnswers {
   const next = { ...answers, skipped: answers.skipped.filter((skipped) => skipped !== field) };
+  // The map opens again where it was.
+  if (field === 'area' && next.area && !anchorOf(next.area)) next.near = next.area;
   delete next[field];
   // An activity alone would bring its intent back.
   if (field === 'intent') delete next.activity;
@@ -205,63 +208,6 @@ export function stepBack(answers: PlannerAnswers, bank: PlannerQuestion[]): Plan
   const questions = questionsFor(answers.intent!, bank);
   const before = step.kind === 'results' ? questions.length : step.index - 1;
   return askAgain(answers, questions[before - 1]?.field ?? 'intent');
-}
-
-/** Kinds of the places catalog (PLC-01) that suit an activity; none when only an event can. */
-export const ACTIVITY_PLACES: Record<Activity, readonly string[]> = {
-  running: ['park', 'forest', 'nature_reserve'],
-  workout: ['fitness_station', 'park', 'sports_centre'],
-  cycling: ['forest', 'nature_reserve', 'hiking_route'],
-  ball_sports: ['pitch', 'sports_centre'],
-  swimming: ['beach'],
-  climbing: ['peak'],
-  water_sports: ['beach'],
-  hiking: ['hiking_route', 'peak', 'forest', 'nature_reserve'],
-  beach: ['beach'],
-  forest_walk: ['forest', 'nature_reserve'],
-  camping: ['camp_site'],
-  waterfall: ['waterfall', 'spring'],
-  viewpoint: ['viewpoint', 'peak'],
-  cooking_class: [],
-  food_tour: [],
-  brunch: [],
-  picnic: ['picnic_site', 'park', 'forest'],
-  museum: ['museum'],
-  medina_walk: ['historic_site', 'attraction'],
-  heritage_site: ['archaeological_site', 'historic_site'],
-  workshop: [],
-  wellness: ['public_bath'],
-  quiet_beach: ['beach'],
-  guest_house: ['guest_house', 'chalet'],
-  concert: [],
-  party: [],
-  show: [],
-  park: ['park', 'playground'],
-  animals: ['zoo'],
-  kids_activity: ['playground', 'museum'],
-};
-
-/** Where to go when an evening has no event: a view, a sight. */
-const NIGHT_PLACES = ['viewpoint', 'attraction'];
-const SURPRISE_PLACES = [
-  'beach',
-  'viewpoint',
-  'museum',
-  'archaeological_site',
-  'waterfall',
-  'park',
-];
-
-/**
- * Kinds of places for these answers. An activity without places falls back on
- * its intent's, so there is always something to show (R4).
- */
-export function placeKinds({ intent, activity }: PlannerAnswers): string[] {
-  const own = activity ? ACTIVITY_PLACES[activity] : [];
-  if (own.length > 0) return [...own];
-  if (!intent || intent === 'surprise') return SURPRISE_PLACES;
-  const kinds = INTENT_ACTIVITIES[intent].flatMap((a) => [...ACTIVITY_PLACES[a]]);
-  return kinds.length > 0 ? [...new Set(kinds)] : NIGHT_PLACES;
 }
 
 /** Activities of these answers, to find events; empty means any. */

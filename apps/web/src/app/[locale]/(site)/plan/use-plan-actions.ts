@@ -17,6 +17,7 @@ type Action =
       do: 'save';
       answers: PlannerAnswers;
       placeIds: string[];
+      googlePlaceId: string | null;
       eventId: string | null;
       share: boolean;
     }

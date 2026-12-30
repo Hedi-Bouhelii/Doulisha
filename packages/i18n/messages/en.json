@@ -297,7 +297,9 @@
     "cannotRestore": "This content was deleted by its author.",
     "tooManyPlans": "You already have 100 plans. Delete one to save another.",
     "cannotReview": "Only people who were there can leave a review, once the trip is over.",
-    "tooManyStaff": "You already have 10 links for this trip. Remove one first."
+    "tooManyStaff": "You already have 10 links for this trip. Remove one first.",
+    "placeAddress": "The address of this place was not found.",
+    "activityTheme": "This activity does not match the type of your event."
   },
   "Dev": {
     "outboxTitle": "Dev outbox",
@@ -783,7 +785,13 @@
     "level": "Level (optional)",
     "noLevel": "Not specified",
     "moods": "Mood (optional, up to {max})",
-    "venueHint": "Search for a known place (beach, site, hotel…) or write your own."
+    "venueHint": "Search for a known place (beach, site, hotel…) or write your own.",
+    "addressFill": {
+      "busy": "Filling in the address…",
+      "done": "Address and city filled in from this place. You can change them.",
+      "failed": "We could not find the address. Type it below."
+    },
+    "activityMisfit": "This activity does not match the type of your event. Choose another one."
   },
   "Host": {
     "newTitle": "Invite your friends",
@@ -1290,7 +1298,10 @@
       "show": "Show",
       "park": "Park",
       "animals": "Animals",
-      "kids_activity": "Activity for children"
+      "kids_activity": "Activity for children",
+      "restaurant": "Restaurant",
+      "cinema": "Cinema",
+      "bowling": "Bowling"
     },
     "levels": {
       "easy": "Easy",
@@ -1345,16 +1356,8 @@
       "locationDenied": "Location unavailable. Choose a town.",
       "locationPrivacy": "Your location is used for this search and is not saved.",
       "locationAgain": "Share your location to see what is around you, or choose a town.",
-      "city": "Another town",
       "chooseCity": "Choose a town",
-      "seeResults": "See results",
       "anywhere": "Anywhere in Tunisia",
-      "radius": "How far?",
-      "radii": {
-        "3": "On foot (3 km)",
-        "15": "15 km",
-        "50": "50 km"
-      },
       "resultsTitle": "Here you go",
       "searching": "Searching…",
       "refineTitle": "Refine",
@@ -1404,7 +1407,8 @@
       "around": "Around {name}",
       "aroundPlace": "Around this place",
       "planAroundTrip": "What to do around this trip?",
-      "anchorGone": "This starting point is no longer available: here is what there is all over Tunisia."
+      "anchorGone": "This starting point is no longer available: here is what there is all over Tunisia.",
+      "chosen": "The place you chose"
     },
     "map": {
       "label": "Map of the results",
@@ -1441,6 +1445,64 @@
       "wantHint": "No trip matches exactly. Tell us you would like this one, and we will let organizers know.",
       "wanted": "Thank you, noted. Alerts will come later.",
       "message": "Look at this plan on Doulisha: {title}"
+    },
+    "where": {
+      "town": "Town",
+      "country": "All of Tunisia",
+      "locating": "Finding your location…",
+      "detected": "You are near {town}. You can pick another town.",
+      "denied": "We could not read your location. Choose a town to look around it.",
+      "abroad": "You seem to be outside Tunisia. Choose a town to look around it.",
+      "privacy": "Your location is used for this search and is not saved.",
+      "searching": "Looking for places…",
+      "found": "{what}: {count, plural, one {# place} other {# places}}",
+      "widened": "Nothing closer: these are further away.",
+      "none": "No place found: {what}",
+      "noneHint": "Try another town, or look all over Tunisia.",
+      "noneAnywhereHint": "We know no such place yet. Continue to see trips to join.",
+      "lookEverywhere": "Look all over Tunisia",
+      "around": "Everything around {town}",
+      "me": "me",
+      "km": "{km} km away",
+      "readyPlan": "Ready plan",
+      "noPlan": "No ready plan",
+      "website": "Website",
+      "choose": "Choose this place",
+      "chooseNamed": "Choose this place: {name}",
+      "photoBy": "Photo:",
+      "reviews": {
+        "read": "Read reviews",
+        "loading": "Loading reviews…",
+        "none": "No reviews to show.",
+        "order": "Most relevant reviews first",
+        "all": "All reviews on Google Maps"
+      }
+    },
+    "visual": {
+      "label": "About your choice",
+      "welcome": "Your next outing",
+      "welcomeHint": "Pick what you feel like: pictures, dates and places follow your answers.",
+      "trips": "{count, plural, =0 {No trip to join yet} one {# trip to join} other {# trips to join}}",
+      "who": {
+        "ask": "The people with you change what suits best.",
+        "solo": "On your own: trips where you can join a group.",
+        "couple": "For two: quiet places and nice views.",
+        "friends": "With friends: things to do together.",
+        "family": "With family: something for every age.",
+        "kids": "With kids: short distances and room to play."
+      },
+      "level": {
+        "ask": "Choose the effort you enjoy.",
+        "easy": "Easy: for everyone, no training needed.",
+        "moderate": "Moderate: a few hours of effort, good shoes.",
+        "challenging": "Challenging: long or steep, for people who train."
+      },
+      "budget": {
+        "ask": "The most each person wants to pay.",
+        "free": "Free: trips without a ticket and open places.",
+        "under30": "Up to 30 DT each.",
+        "under100": "Up to 100 DT each."
+      }
     }
   },
   "Places": {
@@ -1473,7 +1535,25 @@
       "archaeological_site": "Archaeological site",
       "historic_site": "Historic site",
       "attraction": "Sight",
-      "public_bath": "Hammam"
+      "public_bath": "Hammam",
+      "gallery": "Art gallery",
+      "aquarium": "Aquarium",
+      "theme_park": "Theme park",
+      "track": "Running track",
+      "gym": "Gym",
+      "swimming_pool": "Swimming pool",
+      "marina": "Marina",
+      "climbing": "Climbing site",
+      "bowling": "Bowling centre",
+      "water_park": "Water park",
+      "cinema": "Cinema",
+      "theatre": "Theatre",
+      "nightclub": "Nightclub",
+      "arts_centre": "Arts centre",
+      "restaurant": "Restaurant",
+      "cafe": "Café",
+      "market": "Market",
+      "spa": "Spa"
     },
     "page": {
       "practical": "Practical information",

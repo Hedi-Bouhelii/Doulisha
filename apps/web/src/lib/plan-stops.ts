@@ -65,8 +65,14 @@ export function suggestedStart(
 }
 
 /** "Make it my trip" (J10): the invitation form, filled with these places. */
-export function myTripHref({ activity, when }: PlannerAnswers, places: string[]) {
+export function myTripHref(
+  { activity, when }: PlannerAnswers,
+  places: string[],
+  /** Where it happens, when that is a place of Google Maps. */
+  googlePlaceId?: string | null,
+) {
   const params = new URLSearchParams();
+  if (googlePlaceId) params.set('gplace', googlePlaceId);
   if (activity) params.set('act', activity);
   if (when) params.set('when', when);
   return `/host/new?places=${places.join(',')}&${params.toString()}`.replace(/&$/, '');

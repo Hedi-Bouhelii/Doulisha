@@ -133,6 +133,8 @@ export const events = pgTable(
     location: geographyPoint(),
     /** EVT-02: the catalog place chosen by the organizer, which gave `location`. */
     placeId: uuid().references(() => places.id, { onDelete: 'set null' }),
+    /** The same for a place of Google Maps: its id, which their terms let us keep. */
+    googlePlaceId: text(),
     /** EVT-02 "place revealed after booking". */
     locationHiddenUntilBooking: boolean().notNull().default(false),
     minAge: smallint(),

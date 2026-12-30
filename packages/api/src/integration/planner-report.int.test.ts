@@ -80,6 +80,7 @@ describe('the Planner report (REC-07)', () => {
     await recordSearch(db, answers('chez Sami, 12 rue X'), found(0));
     await wantTrip(
       db,
+      {},
       { userId, roles: [], isAnonymous: false },
       readPlannerAnswers({ activity: 'camping', area: 'Kesra' }),
       'fr',

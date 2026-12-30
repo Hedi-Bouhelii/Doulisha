@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { ACTIVITIES, INTENT_ACTIVITIES } from './planner';
+import { placeKinds } from './activity-places';
+import { ACTIVITIES } from './planner';
 import {
   answersFromQuery,
   answersToQuery,
@@ -13,7 +14,6 @@ import {
   askAgain,
   CHOICES,
   MAX_QUESTIONS,
-  placeKinds,
   plannerQuestionSchema,
   plannerStep,
   questionBank,
@@ -147,19 +147,30 @@ describe('answers in the address bar', () => {
 });
 
 describe('what answers look for', () => {
-  it('always has places to show, even where only events fit (R4)', () => {
+  it('proposes the places of the activity, and nothing else', () => {
+    expect(placeKinds(answers({ intent: 'food', activity: 'brunch' }))).toEqual(['cafe']);
+    expect(placeKinds(answers({ intent: 'food', activity: 'restaurant' }))).toEqual(['restaurant']);
+    expect(placeKinds(answers({ intent: 'night', activity: 'cinema' }))).toEqual(['cinema']);
+    expect(placeKinds(answers({ intent: 'sport', activity: 'swimming' }))).toEqual([
+      'swimming_pool',
+      'beach',
+    ]);
     for (const intent of PLANNER_INTENTS) {
       expect(placeKinds(answers({ intent })).length).toBeGreaterThan(0);
-      if (intent === 'surprise') continue;
-      for (const activity of INTENT_ACTIVITIES[intent]) {
-        expect(placeKinds(answers({ intent, activity })).length).toBeGreaterThan(0);
-      }
     }
+    // No place stands for a cooking class: better none than a park.
+    const none = ACTIVITIES.filter((activity) => placeKinds(answers({ activity })).length === 0);
+    expect(none).toEqual(['cooking_class']);
   });
 
   it('looks for the chosen activity, or the whole intent', () => {
     expect(wantedActivities(answers({ intent: 'nature', activity: 'beach' }))).toEqual(['beach']);
-    expect(wantedActivities(answers({ intent: 'night' }))).toEqual(['concert', 'party', 'show']);
+    expect(wantedActivities(answers({ intent: 'night' }))).toEqual([
+      'concert',
+      'party',
+      'show',
+      'cinema',
+    ]);
     expect(wantedActivities(answers({ intent: 'surprise' }))).toEqual([]);
   });
 });
