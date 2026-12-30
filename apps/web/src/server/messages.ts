@@ -61,14 +61,17 @@ export async function sendBuyerNotice(notice: BuyerNotice, appUrl: string) {
   const t = await getTranslations({ locale, namespace: 'Notify' });
   const tReasons = await getTranslations({ locale, namespace: 'Payments.reasons' });
   const amount = notice.amountMillimes ?? 0;
+  // Names and references written in Latin letters keep their order inside Arabic.
+  const own = (text: string) =>
+    getDirection(locale) === 'rtl' && text ? `\u2068${text}\u2069` : text;
   const values = {
-    reference: notice.reference,
-    event: notice.eventTitle,
+    reference: own(notice.reference),
+    event: own(notice.eventTitle),
     amount: formatPrice(amount, locale),
     reason: notice.reason ? tReasons(notice.reason as 'other') : '',
-    note: notice.note ?? '',
+    note: own(notice.note ?? ''),
     when: formatEventDateTime(notice.startsAt, locale),
-    place: notice.place,
+    place: own(notice.place),
     deadline: notice.deadline ? formatEventDateTime(notice.deadline, locale) : '',
   };
   const kind =
