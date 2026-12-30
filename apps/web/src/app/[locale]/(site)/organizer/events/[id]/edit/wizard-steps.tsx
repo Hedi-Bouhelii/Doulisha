@@ -35,6 +35,7 @@ import { useRef, useState, type ReactNode } from 'react';
 
 import { HillsBackdrop } from '@/components/doulisha/decor';
 import { Field, NativeSelect } from '@/components/doulisha/form-field';
+import { PlaceSearch } from '@/components/doulisha/place-search';
 import { CropDialog } from '@/components/doulisha/crop-dialog';
 import { MediaImage } from '@/components/doulisha/media-image';
 import { Button } from '@/components/ui/button';
@@ -367,12 +368,20 @@ export function PlaceStep({ form, patchForm }: StepProps) {
           />
         </Field>
       </div>
-      <Field id="venue" label={t('venueName')}>
-        <Input
+      <Field id="venue" label={t('venueName')} hint={form.placeId ? undefined : t('venueHint')}>
+        <PlaceSearch
           id="venue"
           value={form.venueName}
-          onChange={(e) => patchForm({ venueName: e.target.value })}
-          maxLength={120}
+          picked={form.placeId !== null}
+          onType={(venueName) => patchForm({ venueName, placeId: null })}
+          onPick={(place) =>
+            patchForm({
+              venueName: place.name,
+              placeId: place.id,
+              // A first idea of the town, which the organizer can make more precise.
+              ...(form.city.trim() ? {} : { city: place.governorate }),
+            })
+          }
           className={inputClass}
         />
       </Field>

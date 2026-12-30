@@ -14,6 +14,7 @@ import { eventsRouter } from './routers/events';
 import { healthRouter } from './routers/health';
 import { meRouter } from './routers/me';
 import { membersRouter } from './routers/members';
+import { placesRouter } from './routers/places';
 import { safetyRouter } from './routers/safety';
 import { wallRouter } from './routers/wall';
 import { createCallerFactory, router } from './trpc';
@@ -34,6 +35,7 @@ export const appRouter = router({
   wall: wallRouter,
   safety: safetyRouter,
   members: membersRouter,
+  places: placesRouter,
   uploads: uploadsRouter,
   media: mediaRouter,
   admin: adminRouter,

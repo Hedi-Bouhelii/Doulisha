@@ -27,6 +27,7 @@ import { notFound } from 'next/navigation';
 import { cache, type ReactNode } from 'react';
 
 import { accentOf, CategoryIcon } from '@/components/doulisha/category-icon';
+import { DirectionsLink } from '@/components/doulisha/directions-link';
 import { EmptyState } from '@/components/doulisha/empty-state';
 import { FriendsGoing } from '@/components/doulisha/friends-going';
 import { AskOrganizerButton } from '@/components/doulisha/chat';
@@ -394,12 +395,15 @@ export default async function EventPage({ params }: PageProps<'/[locale]/events/
                   <EyeOff className="size-4 shrink-0" aria-hidden="true" />
                   {t('locationHidden')}
                 </p>
-              ) : event.address ? (
+              ) : event.address || event.point ? (
                 <Section title={t('location')}>
-                  <p className="flex items-start gap-3 rounded-2xl border border-border/70 bg-card px-4 py-3">
+                  <div className="flex items-start gap-3 rounded-2xl border border-border/70 bg-card px-4 py-3">
                     <MapPin className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                    {event.address}
-                  </p>
+                    <div className="space-y-1">
+                      <p>{event.address ?? event.venueName ?? cityName(event.city, locale)}</p>
+                      {event.point ? <DirectionsLink point={event.point} /> : null}
+                    </div>
+                  </div>
                 </Section>
               ) : null}
             </TabsContent>

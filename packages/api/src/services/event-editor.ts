@@ -28,6 +28,7 @@ import { acceptAgreement, needsAgreement } from './agreement';
 import { track } from './analytics';
 import { attachableMedia } from './media';
 import { loadMediaRefs, pickMedia } from './media-refs';
+import { placeLocation } from './places';
 
 /** Loads an event with what permission checks need, or throws NOT_FOUND. */
 export async function loadManagedEvent(db: Executor, actor: Actor | null, eventId: string) {
@@ -211,6 +212,13 @@ export async function updateEvent(
     const template = await loadTemplate(db, event.templateId);
     details = validateDetails(template.definition, { ...event.details, ...patch.details });
   }
+  // The catalog says where its places are; letting go of one forgets its position (EVT-02).
+  const location =
+    patch.placeId && patch.placeId !== event.placeId
+      ? { location: await placeLocation(db, patch.placeId) }
+      : patch.placeId === null && event.placeId
+        ? { location: patch.location ?? null }
+        : {};
   // A hike's difficulty or a class's level says it: the organizer is not asked twice (EVT-08).
   const level = levelFromDetails(details);
   const { details: _ignored, coverMediaId: newCover, ...rest } = patch;
@@ -227,6 +235,7 @@ export async function updateEvent(
     .update(schema.events)
     .set({
       ...rest,
+      ...location,
       ...cover,
       details,
       ...(level ? { level } : {}),

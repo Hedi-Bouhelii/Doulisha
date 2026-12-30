@@ -771,7 +771,8 @@
     "chooseActivity": "Choose…",
     "level": "Level (optional)",
     "noLevel": "Not specified",
-    "moods": "Mood (optional, up to {max})"
+    "moods": "Mood (optional, up to {max})",
+    "venueHint": "Search for a known place (beach, site, hotel…) or write your own."
   },
   "Host": {
     "newTitle": "Invite your friends",
@@ -1267,6 +1268,39 @@
       "social": "Meeting people",
       "romantic": "Romantic",
       "discovery": "Discovery"
+    }
+  },
+  "Places": {
+    "suggestions": "Suggested places",
+    "picked": "Exact position known: participants will get directions.",
+    "directions": "Directions",
+    "kinds": {
+      "beach": "Beach",
+      "waterfall": "Waterfall",
+      "cave": "Cave",
+      "spring": "Spring",
+      "peak": "Peak",
+      "forest": "Forest",
+      "camp_site": "Camp site",
+      "picnic_site": "Picnic site",
+      "viewpoint": "Viewpoint",
+      "hiking_route": "Trail",
+      "nature_reserve": "Nature reserve",
+      "park": "Park",
+      "playground": "Playground",
+      "zoo": "Zoo",
+      "fitness_station": "Outdoor gym",
+      "sports_centre": "Sports centre",
+      "pitch": "Sports ground",
+      "guest_house": "Guest house",
+      "hotel": "Hotel",
+      "hostel": "Hostel",
+      "chalet": "Chalet",
+      "museum": "Museum",
+      "archaeological_site": "Archaeological site",
+      "historic_site": "Historic site",
+      "attraction": "Sight",
+      "public_bath": "Hammam"
     }
   }
 }

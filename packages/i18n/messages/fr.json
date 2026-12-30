@@ -771,7 +771,8 @@
     "chooseActivity": "Choisir…",
     "level": "Niveau (facultatif)",
     "noLevel": "Non précisé",
-    "moods": "Ambiance (facultatif, {max} au plus)"
+    "moods": "Ambiance (facultatif, {max} au plus)",
+    "venueHint": "Cherchez un lieu connu (plage, site, hôtel…) ou écrivez le vôtre."
   },
   "Host": {
     "newTitle": "Invitez vos amis",
@@ -1267,6 +1268,39 @@
       "social": "Rencontres",
       "romantic": "Romantique",
       "discovery": "Découverte"
+    }
+  },
+  "Places": {
+    "suggestions": "Lieux proposés",
+    "picked": "Position exacte connue : les participants auront l’itinéraire.",
+    "directions": "Itinéraire",
+    "kinds": {
+      "beach": "Plage",
+      "waterfall": "Cascade",
+      "cave": "Grotte",
+      "spring": "Source",
+      "peak": "Sommet",
+      "forest": "Forêt",
+      "camp_site": "Camping",
+      "picnic_site": "Aire de pique-nique",
+      "viewpoint": "Point de vue",
+      "hiking_route": "Sentier",
+      "nature_reserve": "Parc naturel",
+      "park": "Parc",
+      "playground": "Aire de jeux",
+      "zoo": "Zoo",
+      "fitness_station": "Sport en plein air",
+      "sports_centre": "Centre sportif",
+      "pitch": "Terrain de sport",
+      "guest_house": "Maison d’hôtes",
+      "hotel": "Hôtel",
+      "hostel": "Auberge",
+      "chalet": "Chalet",
+      "museum": "Musée",
+      "archaeological_site": "Site archéologique",
+      "historic_site": "Site historique",
+      "attraction": "À voir",
+      "public_bath": "Hammam"
     }
   }
 }

@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: known places and directions (EVT-02, PLC-03, 2026-12-30)
+
+- The event form proposes places from the catalog, which gives the event its exact position; event pages and tickets link to directions. Migration `0014_event_place.sql`, additive.
+
 ### Added: places catalog from OpenStreetMap (PLC-01, ADR 0029, 2026-12-30)
 
 - `pnpm places:import` copies about 4,200 Tunisian places into the database, and a weekly GitHub Action refreshes them once it is turned on. Migration `0013_places.sql`, additive. Coverage in `docs/places-coverage.md`.

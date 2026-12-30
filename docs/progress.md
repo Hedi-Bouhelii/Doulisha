@@ -25,7 +25,7 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | P1-17 | F-12: city names in Arabic                                                  | done   |
 | P1-18 | EVT-08: Planner metadata                                                    | done   |
 | P1-19 | PLC-01, PLC-03: places import, coverage report, attribution                 | done   |
-| P1-20 | EVT-02: pick a catalog place, which gives the event coordinates             | todo   |
+| P1-20 | EVT-02: pick a catalog place, which gives the event coordinates             | done   |
 | P1-21 | STU-01: poster and story templates, editable text                           | todo   |
 | P1-22 | STU-02: captions in three languages                                         | todo   |
 | P1-23 | WAP-02: WhatsApp alerts behind `WHATSAPP_ENABLED`                           | todo   |
@@ -158,3 +158,12 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - Waiting for the founder: action 11b, to run it on production.
 - Migration `0013_places.sql`, additive. To undo: `drop table place_imports, places; drop type place_status, place_category, osm_type;`.
 - Tests: `osm.test.ts`, `places.int.test.ts` (rolled back), and two real imports, the second one with a restricted database role.
+
+### P1-20 A catalog place for an event (EVT-02, PLC-03, J2, done 2026-12-30)
+
+- Plan: the wizard's place field proposes catalog places while the organizer types; choosing one links the event to it, and the server copies its position. Typing something else goes back to a place of one's own.
+- The event page and the ticket get a "Directions" link when the position is known. A position kept for participants shows on confirmed tickets only.
+- "© OpenStreetMap contributors" shows under the suggestions, the chosen place and the directions.
+- With a position, "near me" finds the event.
+- Migration `0014_event_place.sql`, additive. To undo: `alter table events drop column place_id;`.
+- Tests: `places.int.test.ts`, `places.spec.ts`.

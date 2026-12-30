@@ -31,6 +31,8 @@ export interface EventDetailDto {
   address: string | null;
   city: string | null;
   locationHidden: boolean;
+  /** Exact position, when known and not kept for participants. */
+  point: { lat: number; lng: number; fromCatalog: boolean } | null;
   minAge: number | null;
   capacity: number | null;
   placesTaken: number;
@@ -161,6 +163,10 @@ export async function getEventBySlug(
     address: event.locationHiddenUntilBooking ? null : event.address,
     city: event.city,
     locationHidden: event.locationHiddenUntilBooking,
+    point:
+      event.location && !event.locationHiddenUntilBooking
+        ? { ...event.location, fromCatalog: event.placeId !== null }
+        : null,
     minAge: event.minAge,
     capacity: event.capacity,
     placesTaken: event.placesTaken,

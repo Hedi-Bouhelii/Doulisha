@@ -25,6 +25,7 @@ import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 
+import { DirectionsLink } from '@/components/doulisha/directions-link';
 import { HillsBackdrop } from '@/components/doulisha/decor';
 import { BackLink } from '@/components/doulisha/page';
 import { toneOf } from '@/components/doulisha/status-badge';
@@ -365,6 +366,7 @@ export default async function TicketPage({
           }}
           extra={
             <>
+              {order.event.point ? <DirectionsLink point={order.event.point} /> : null}
               {hasQr && !isGuest ? (
                 <PdfTicketButton reference={order.reference} autoDownload={false} />
               ) : null}

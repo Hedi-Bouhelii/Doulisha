@@ -771,7 +771,8 @@
     "chooseActivity": "اختر…",
     "level": "المستوى (اختياري)",
     "noLevel": "غير محدد",
-    "moods": "الأجواء (اختياري، {max} على الأكثر)"
+    "moods": "الأجواء (اختياري، {max} على الأكثر)",
+    "venueHint": "ابحث عن مكان معروف (شاطئ، موقع، نزل…) أو اكتب مكانك."
   },
   "Host": {
     "newTitle": "ادعُ أصدقاءك",
@@ -1267,6 +1268,39 @@
       "social": "تعارف",
       "romantic": "رومنسي",
       "discovery": "اكتشاف"
+    }
+  },
+  "Places": {
+    "suggestions": "أماكن مقترحة",
+    "picked": "الموقع الدقيق معروف: سيحصل المشاركون على الاتجاهات.",
+    "directions": "الاتجاهات",
+    "kinds": {
+      "beach": "شاطئ",
+      "waterfall": "شلال",
+      "cave": "مغارة",
+      "spring": "عين ماء",
+      "peak": "قمة",
+      "forest": "غابة",
+      "camp_site": "مخيم",
+      "picnic_site": "مكان للنزهة",
+      "viewpoint": "إطلالة",
+      "hiking_route": "مسلك",
+      "nature_reserve": "محمية طبيعية",
+      "park": "حديقة",
+      "playground": "فضاء ألعاب",
+      "zoo": "حديقة حيوانات",
+      "fitness_station": "رياضة في الهواء الطلق",
+      "sports_centre": "مركز رياضي",
+      "pitch": "ملعب",
+      "guest_house": "دار ضيافة",
+      "hotel": "نزل",
+      "hostel": "بيت شباب",
+      "chalet": "شاليه",
+      "museum": "متحف",
+      "archaeological_site": "موقع أثري",
+      "historic_site": "موقع تاريخي",
+      "attraction": "معلم",
+      "public_bath": "حمام"
     }
   }
 }
