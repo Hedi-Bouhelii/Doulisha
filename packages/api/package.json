@@ -11,7 +11,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests --exclude \"**/*.int.test.ts\"",
-    "test:integration": "vitest run src/integration --testTimeout=300000"
+    "test:integration": "vitest run src/integration --no-file-parallelism --testTimeout=300000"
   },
   "devDependencies": {
     "@doulisha/config": "workspace:*",
