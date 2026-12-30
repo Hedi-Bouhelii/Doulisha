@@ -24,6 +24,8 @@ test('a trip and a place are kept, also when signing in on the way', async ({ pa
   const place = await page.getByRole('heading', { level: 1 }).textContent();
   await page.getByTestId('favorite').click();
   await expect(page.getByTestId('favorite')).toHaveText('Retirer des favoris');
+  // The button waits for the server; leaving earlier would lose the change.
+  await expect(page.getByTestId('favorite')).toBeEnabled();
 
   await page.goto('/fr/favorites');
   await expect(page.getByTestId('favorite-trip')).toContainText(title!);
@@ -37,6 +39,7 @@ test('a trip and a place are kept, also when signing in on the way', async ({ pa
   await page.waitForURL(/\/fr\/places\//);
   await page.getByTestId('favorite').click();
   await expect(page.getByTestId('favorite')).toHaveText('Ajouter aux favoris');
+  await expect(page.getByTestId('favorite')).toBeEnabled();
   await page.goto('/fr/favorites');
   await expect(page.getByTestId('favorite-place')).toHaveCount(0);
   await expect(page.getByTestId('favorite-trip')).toHaveCount(1);
