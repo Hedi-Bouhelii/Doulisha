@@ -1,4 +1,4 @@
-import { formatEventDateTime, formatPrice } from '@doulisha/i18n';
+import { cityName, formatEventDateTime, formatPrice } from '@doulisha/i18n';
 import { TRPCError } from '@trpc/server';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -43,7 +43,7 @@ export default async function PrintAttendeesPage({
           </h1>
           <p className="text-muted-foreground">
             {formatEventDateTime(data.event.startsAt, locale)}
-            {data.event.city ? ` · ${data.event.city}` : ''} · {attendees.length}
+            {data.event.city ? ` · ${cityName(data.event.city, locale)}` : ''} · {attendees.length}
           </p>
         </div>
         <PrintButton label={t('print')} />

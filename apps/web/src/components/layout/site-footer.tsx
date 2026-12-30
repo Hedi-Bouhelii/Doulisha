@@ -69,6 +69,7 @@ export async function SiteFooter() {
             </h2>
             <ul>
               <FooterLink href="/terms">{tFooter('terms')}</FooterLink>
+              <FooterLink href="/organizer-agreement">{tFooter('organizerAgreement')}</FooterLink>
               <FooterLink href="/privacy">{tFooter('privacy')}</FooterLink>
               <FooterLink href="/data-deletion">{tFooter('dataDeletion')}</FooterLink>
             </ul>

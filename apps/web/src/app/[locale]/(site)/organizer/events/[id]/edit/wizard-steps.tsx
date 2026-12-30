@@ -1,6 +1,6 @@
 'use client';
 
-import type { Locale } from '@doulisha/i18n';
+import { cityNames, type Locale } from '@doulisha/i18n';
 import type { MediaRef } from '@doulisha/storage/delivery';
 import type { TemplateField } from '@doulisha/templates';
 import { useMutation } from '@tanstack/react-query';
@@ -330,6 +330,7 @@ function CoverUpload({
 
 /** Step 2: dates (Tunisia time) and place. */
 export function PlaceStep({ form, patchForm }: StepProps) {
+  const locale = useLocale() as Locale;
   const t = useTranslations('Wizard');
   return (
     <div className="space-y-5">
@@ -378,12 +379,18 @@ export function PlaceStep({ form, patchForm }: StepProps) {
         <Field id="city" label={t('city')}>
           <Input
             id="city"
+            list="city-options"
             value={form.city}
             onChange={(e) => patchForm({ city: e.target.value })}
             maxLength={80}
             className={inputClass}
             data-testid="wizard-city"
           />
+          <datalist id="city-options">
+            {cityNames(locale).map((name) => (
+              <option key={name} value={name} />
+            ))}
+          </datalist>
         </Field>
       </div>
       <SwitchRow

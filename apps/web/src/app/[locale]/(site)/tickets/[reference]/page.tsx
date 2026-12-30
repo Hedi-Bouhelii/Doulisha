@@ -1,4 +1,5 @@
 import {
+  cityName,
   formatDate,
   formatEventDateTime,
   formatPrice,
@@ -108,7 +109,9 @@ export default async function TicketPage({
                   ? 'awaiting_payment'
                   : 'confirmed';
   const closed = ['cancelled', 'expired', 'refunded'].includes(status);
-  const place = [order.event.venueName, order.event.city].filter(Boolean).join(' · ');
+  const place = [order.event.venueName, cityName(order.event.city, locale)]
+    .filter(Boolean)
+    .join(' · ');
   const session = await getSession();
   const isGuest = !session || session.user.isAnonymous === true;
   const hasQr = !closed && order.tickets.some((ticket) => ticket.ticketCode);
@@ -352,7 +355,11 @@ export default async function TicketPage({
             title: order.event.title,
             start: order.event.startsAt.toISOString(),
             end: order.event.endsAt?.toISOString() ?? null,
-            location: [order.event.venueName, order.event.address, order.event.city]
+            location: [
+              order.event.venueName,
+              order.event.address,
+              cityName(order.event.city, locale),
+            ]
               .filter(Boolean)
               .join(', '),
           }}

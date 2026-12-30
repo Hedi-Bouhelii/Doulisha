@@ -865,7 +865,8 @@
     "about": "Doulisha réunit les gens autour d’expériences en Tunisie : sorties, ateliers, fêtes et voyages.",
     "discover": "Découvrir",
     "organize": "Organiser",
-    "copyright": "© {year} Doulisha"
+    "copyright": "© {year} Doulisha",
+    "organizerAgreement": "Accord organisateur"
   },
   "OrganizerProfile": {
     "about": "À propos",

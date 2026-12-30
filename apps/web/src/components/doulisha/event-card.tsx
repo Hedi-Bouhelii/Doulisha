@@ -1,5 +1,5 @@
 import type { EventCardDto } from '@doulisha/api';
-import { formatEventDateTime, type Locale } from '@doulisha/i18n';
+import { cityName, formatEventDateTime, type Locale } from '@doulisha/i18n';
 import { CalendarDays, MapPin, Users } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -85,7 +85,7 @@ export function EventCard({
             <p className="flex items-center gap-1.5 text-muted-foreground">
               <MapPin className="size-4 shrink-0" aria-hidden="true" />
               <span className="truncate">
-                {[event.venueName, event.city].filter(Boolean).join(' · ')}
+                {[event.venueName, cityName(event.city, locale)].filter(Boolean).join(' · ')}
               </span>
             </p>
           ) : null}

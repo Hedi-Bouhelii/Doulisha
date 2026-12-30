@@ -1,4 +1,4 @@
-import { formatPrice, formatTime, type Locale } from '@doulisha/i18n';
+import { cityName, formatPrice, formatTime, type Locale } from '@doulisha/i18n';
 import { ChevronRight, Ticket } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
@@ -175,7 +175,7 @@ export default async function TicketsPage({
                       </p>
                       <p className="truncate text-sm text-muted-foreground">
                         {formatTime(order.event.startsAt, locale)}
-                        {order.event.city ? ` · ${order.event.city}` : ''}
+                        {order.event.city ? ` · ${cityName(order.event.city, locale)}` : ''}
                       </p>
                       <div className="mt-2 flex flex-wrap items-center gap-2">
                         {status ? (

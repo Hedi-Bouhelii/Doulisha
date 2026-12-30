@@ -21,8 +21,8 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | P1-13 | F-07: no repeated events, short sections hidden                             | done   |
 | P1-14 | F-08: support address from configuration                                    | done   |
 | P1-15 | F-09: organizer terms and agreement at first publish                        | done   |
-| P1-16 | F-10: feedback button (ORG-03)                                              | todo   |
-| P1-17 | F-12: city names in Arabic                                                  | todo   |
+| P1-16 | F-10: feedback button (ORG-03)                                              | done   |
+| P1-17 | F-12: city names in Arabic                                                  | done   |
 | P1-18 | EVT-08: Planner metadata                                                    | todo   |
 | P1-19 | PLC-01, PLC-03: places import, coverage report, attribution                 | todo   |
 | P1-20 | EVT-02: pick a catalog place, which gives the event coordinates             | todo   |
@@ -126,3 +126,17 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - The Privacy page now names Cloudinary, Resend, Sentry and PostHog, so their keys can be set. The texts are still marked as drafts until a lawyer has read them (founder action 10).
 - Migration `0010_organizer_agreements.sql`, additive. To undo: `drop table organizer_agreements;`.
 - Tests: `messages.int.test.ts` (refused, accepted, asked once); every browser journey that publishes goes through it.
+
+### P1-16 Feedback button (F-10, ORG-03, done 2026-12-30)
+
+- Plan: a button on every organizer page (problem or idea, message, page kept without its query string), and a list for admins at `/admin/feedback` with "handled".
+- 10 messages a day per person. Admins see the author's e-mail and phone to answer.
+- Migration `0011_feedback.sql`, additive. To undo: `drop table feedback; drop type feedback_kind; drop type feedback_status;`.
+- Tests: `wall-safety.int.test.ts`, `feedback.spec.ts`.
+
+### P1-17 City names in Arabic (F-12, done 2026-12-30)
+
+- Plan: a list of governorates and main towns in three languages in `packages/i18n/src/cities.ts`; the database keeps what the organizer typed.
+- Shown in the reader's language on cards, event pages, tickets, PDF, share images, messages and organizer pages. A town we do not know stays as typed.
+- A search or city filter in one language finds the others ("سوسة" finds "Sousse"), and the city picker lists each town once. The wizard and the account page suggest the names.
+- Tests: `cities.test.ts`, `wall-safety.int.test.ts`, `feedback.spec.ts`.

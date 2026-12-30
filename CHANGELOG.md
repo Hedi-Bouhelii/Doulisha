@@ -4,6 +4,11 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: feedback button and town names in three languages (F-10, F-12, 2026-12-30)
+
+- Organizers can report a problem or suggest an idea from any page of their space; admins read them at `/admin/feedback`. Migration `0011_feedback.sql`, additive.
+- Tunisian towns are shown in Arabic, French or English, and a search in one language finds the others.
+
 ### Added: organizer agreement and complete terms (F-09, 2026-12-30)
 
 - Organizers accept a short agreement (`/organizer-agreement`) before their first publication. The terms cover participants' data (law 2004-63), refunds and private events; the privacy page names every provider.

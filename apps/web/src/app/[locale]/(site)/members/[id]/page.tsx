@@ -1,4 +1,4 @@
-import { formatDate, type Locale } from '@doulisha/i18n';
+import { cityName, formatDate, type Locale } from '@doulisha/i18n';
 import { TRPCError } from '@trpc/server';
 import { Lock, MapPin } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -70,7 +70,7 @@ export default async function MemberPage({ params }: PageProps<'/[locale]/member
               {member.city ? (
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="size-4" aria-hidden="true" />
-                  {member.city}
+                  {cityName(member.city, locale)}
                 </span>
               ) : null}
               <span>{t('memberSince', { date: formatDate(member.memberSince, locale) })}</span>

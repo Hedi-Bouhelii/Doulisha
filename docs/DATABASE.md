@@ -56,6 +56,7 @@ pnpm --filter @doulisha/db exec drizzle-kit check   # CI: migrations consistent 
 - `0008_messages.sql` (F-05, ADR 0028), additive only: table `notification_log` and `events.announced` (what participants were last told while the event differs).
 - `0009_broadcasts.sql` (COM-02), additive only: table `broadcasts` and `events.whatsapp_group_url`.
 - `0010_organizer_agreements.sql` (F-09), additive only: table `organizer_agreements`.
+- `0011_feedback.sql` (F-10), additive only: enums `feedback_kind`, `feedback_status`, table `feedback`.
 - Never run `drizzle-kit push` against production.
 - **Production migrates itself** (ADR 0020): the web build starts with `pnpm --filter @doulisha/db db:deploy`, which, on a Vercel production deployment only, applies the migrations and adds missing categories and templates (`ensureReferenceData`, also used by the seed). Keep migrations backward compatible: the new schema is live a few minutes before the new code.
 
@@ -144,6 +145,7 @@ erDiagram
 | `follows`                                 | SOC-01 follow users, organizers or providers.                                                                                                                                                                           |
 | `posts`, `comments`, `reactions`, `media` | SOC-04/05 event wall and feed. `media` also holds every MED upload (ADR 0026): the Cloudinary public id in `key`, the original's size, format, bytes and SHA-256, and an optional crop in original pixels; never a URL. |
 | `reports`, `blocks`                       | TRS-03 reports (ADM-02 queue) and blocks.                                                                                                                                                                               |
+| `feedback`                                | F-10: problems and suggestions organizers send to the team, with their status.                                                                                                                                          |
 
 ### Events
 

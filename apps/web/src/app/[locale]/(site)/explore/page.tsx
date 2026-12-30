@@ -1,3 +1,4 @@
+import { cityName } from '@doulisha/i18n';
 import { Compass, Search, X } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
@@ -111,7 +112,9 @@ export default async function ExplorePage({
           </h1>
           <p className="mt-2 text-muted-foreground">
             {query || city
-              ? t('resultsFor', { query: [query, city].filter(Boolean).join(' · ') })
+              ? t('resultsFor', {
+                  query: [query, cityName(city, locale)].filter(Boolean).join(' · '),
+                })
               : t('subtitle')}
           </p>
         </div>

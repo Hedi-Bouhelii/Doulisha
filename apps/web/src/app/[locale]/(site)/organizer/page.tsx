@@ -1,4 +1,4 @@
-import { formatEventDateTime, formatPercent, formatPrice } from '@doulisha/i18n';
+import { cityName, formatEventDateTime, formatPercent, formatPrice } from '@doulisha/i18n';
 import {
   ArrowRight,
   BarChart3,
@@ -159,7 +159,7 @@ export default async function OrganizerDashboardPage({ params }: PageProps<'/[lo
                         </div>
                         <p className="mt-0.5 truncate text-sm text-muted-foreground">
                           {formatEventDateTime(event.startsAt, locale)}
-                          {event.city ? ` · ${event.city}` : ''}
+                          {event.city ? ` · ${cityName(event.city, locale)}` : ''}
                         </p>
                         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                           <span className="inline-flex items-center gap-1.5">

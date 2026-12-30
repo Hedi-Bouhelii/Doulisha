@@ -1,7 +1,8 @@
 'use client';
 
+import { cityName, cityNames, type Locale } from '@doulisha/i18n';
 import { useMutation } from '@tanstack/react-query';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 
 import {
@@ -39,7 +40,9 @@ export function SetupForm({
   const router = useRouter();
   const errorMessage = useErrorMessage();
   const [name, setName] = useState(initial.name);
-  const [city, setCity] = useState(initial.city);
+  const locale = useLocale() as Locale;
+  const [city, setCity] = useState(cityName(initial.city, locale));
+  const options = [...new Set([...cities.map((c) => cityName(c, locale)), ...cityNames(locale)])];
   const [password, setPassword] = useState('');
   const [type, setType] = useState<AccountType>(isOrganizer ? 'organizer' : initialType);
   const [error, setError] = useState<string | null>(null);
@@ -93,7 +96,7 @@ export function SetupForm({
           maxLength={60}
         />
         <datalist id="city-options">
-          {cities.map((c) => (
+          {options.map((c) => (
             <option key={c} value={c} />
           ))}
         </datalist>

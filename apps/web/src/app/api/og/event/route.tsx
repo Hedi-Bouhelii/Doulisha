@@ -1,4 +1,5 @@
 import {
+  cityName,
   formatEventDateTime,
   formatPrice,
   getDirection,
@@ -68,7 +69,7 @@ export async function GET(request: Request) {
       ? formatPrice(event.priceFromMillimes, locale)
       : t('cardFree');
   const when = formatEventDateTime(event.startsAt, locale);
-  const place = [event.city, event.venueName].filter(Boolean).join(' · ');
+  const place = [cityName(event.city, locale), event.venueName].filter(Boolean).join(' · ');
   const scale = size.width / 1080;
   const invitation = format === 'invitation';
 
