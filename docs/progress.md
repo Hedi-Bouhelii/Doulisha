@@ -44,7 +44,7 @@ Design in [tech-spec/phase-2.md](tech-spec/phase-2.md).
 | P2-04 | REC-04: results on a map with cards                                            | done   |
 | P2-05 | REC-06: join and "make it my trip", with the plan attached (J9, J10, INV-04)   | done   |
 | P2-06 | REC-06: save, share and "plan something similar", preview image (J11)          | done   |
-| P2-07 | REC-02: a typed sentence becomes answers, without AI                           | todo   |
+| P2-07 | REC-02: a typed sentence becomes answers, without AI                           | done   |
 | P2-08 | AI-01: gateway, budget, log; used by REC-02 and the captions                   | todo   |
 | P2-09 | DSC-02: Planner first on the home page                                         | todo   |
 | P2-10 | REC-07: funnel, no-supply report, question bank editor                         | todo   |
@@ -231,6 +231,13 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - An order is one booking, whatever its number of tickets; only confirmed ones count. "Booked on Doulisha" is the share participants made themselves, against bookings the organizer added.
 - Not measured yet: organizers ready to pay (ask them), and the Planner's figures (phase 2). Numbers are too small for charts; the table is enough.
 - Tests: `kpis.test.ts`, `admin.int.test.ts`, `admin.spec.ts`.
+
+### P2-07 A sentence instead of taps (REC-02, R2, done 2026-12-30)
+
+- Plan: word lists for the Planner's own answers in `packages/templates/src/sentence.ts`, read in the browser. What is not recognized is left out and asked, never guessed; what was understood shows as answers the visitor can change.
+- Towns are recognized first and taken out of the sentence, so "Hammam Lif" is not a hammam. An amount gives the widest budget choice that stays within it: 50 DT gives "under 30 DT".
+- Not covered, on purpose: negations ("pas de plage"), and words with two meanings such as "المدينة" (the city or the medina). The AI of P2-08 can take these when there is a key.
+- Tests: `sentence.test.ts`, 30 sentences in the three languages and Tunisian, dates, towns; `planner.spec.ts`. By a person: a Tunisian speaker reads the word lists (founder action 11).
 
 ### P2-06 Save, share, plan something similar (REC-06, J11, R7, done 2026-12-30)
 

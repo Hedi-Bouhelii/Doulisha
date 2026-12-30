@@ -35,6 +35,27 @@ for (const locale of ['ar', 'fr']) {
   });
 }
 
+/** J8 with a sentence, R2: only what is missing is asked. */
+test('a sentence fills the answers in (REC-02)', async ({ page }) => {
+  await page.goto('/fr/plan');
+  const sentence = page.getByTestId('planner-sentence');
+  await sentence.fill('bonjour');
+  await sentence.press('Enter');
+  await expect(page.getByText('Nous n’avons pas compris')).toBeVisible();
+
+  // The day and the town are kept while the visitor says what to do.
+  await sentence.fill('demain à Tunis');
+  await sentence.press('Enter');
+  await expect(page).toHaveURL('/fr/plan?when=tomorrow&area=Tunis');
+  await expect(answered(page)).toHaveCount(2);
+  await page.getByTestId('planner-sentence').fill('rando facile et pas chère entre amis');
+  await page.getByTestId('planner-sentence').press('Enter');
+  await expect(page.getByTestId('planner-results')).toBeVisible();
+  await expect(page).toHaveURL(
+    '/fr/plan?do=nature&act=hiking&when=tomorrow&who=friends&level=easy&budget=under30&area=Tunis',
+  );
+});
+
 test('an early answer changes without losing the others (R6)', async ({ page }) => {
   await page.goto('/fr/plan?do=nature&act=hiking&when=weekend&level=easy&area=Tunis');
   await page.getByTestId('answer-when').click();

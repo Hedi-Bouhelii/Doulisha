@@ -133,8 +133,8 @@ export const GOVERNORATES: Readonly<Record<string, string>> = {
 
 const stripAccents = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-/** Same key for spellings people mix up: accents, hyphens, hamza, taa marbuta, vowels. */
-function key(value: string): string {
+/** The same text for spellings people mix up: accents, hyphens, hamza, taa marbuta, vowels. */
+export function foldText(value: string): string {
   return stripAccents(value.replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا'))
     .replace(/[\u0653-\u0655]/g, '')
     .replace(/ة/g, 'ه')
@@ -151,7 +151,9 @@ interface City {
 }
 const cities: City[] = CITIES.map(([fr, ar, en]) => ({ fr, ar, en: en ?? stripAccents(fr) }));
 const byKey = new Map(
-  cities.flatMap((city) => [city.fr, city.en, city.ar].map((name) => [key(name), city] as const)),
+  cities.flatMap((city) =>
+    [city.fr, city.en, city.ar].map((name) => [foldText(name), city] as const),
+  ),
 );
 
 /** A town's name in the reader's language; a name we do not know is shown as typed. */
@@ -159,12 +161,35 @@ export function cityName(city: string, locale: Locale): string;
 export function cityName(city: string | null | undefined, locale: Locale): string | null;
 export function cityName(city: string | null | undefined, locale: Locale): string | null {
   if (!city) return city ?? null;
-  return byKey.get(key(city))?.[locale] ?? city;
+  return byKey.get(foldText(city))?.[locale] ?? city;
+}
+
+/**
+ * The town named in a sentence, in its French spelling, and the sentence
+ * without it: "Hammam Lif" is no hammam. The longest name wins. Arabic may
+ * stick a preposition to the name: "لتونس", "بالمرسى".
+ */
+export function cityIn(text: string): { city: string | null; rest: string } {
+  const folded = ` ${foldText(text)} `;
+  let best: { city: string; form: string } | null = null;
+  for (const [name, city] of byKey) {
+    const forms = /[\u0600-\u06ff]/.test(name)
+      ? [name, ...['ل', 'ب', 'ف', 'و'].map((letter) => letter + name), name.replace(/^ال/, 'لل')]
+      : [name];
+    for (const form of forms) {
+      if (form.length > (best?.form.length ?? 0) && folded.includes(` ${form} `)) {
+        best = { city: city.fr, form };
+      }
+    }
+  }
+  return best
+    ? { city: best.city, rest: folded.replace(` ${best.form} `, ' ').trim() }
+    : { city: null, rest: folded.trim() };
 }
 
 /** Where a town is; null when we do not know it. */
 export function cityPosition(city: string): { lat: number; lng: number } | null {
-  const position = CITY_POSITIONS[byKey.get(key(city))?.fr ?? ''];
+  const position = CITY_POSITIONS[byKey.get(foldText(city))?.fr ?? ''];
   return position ? { lat: position[0], lng: position[1] } : null;
 }
 
@@ -175,18 +200,20 @@ export function cityNames(locale: Locale): string[] {
 
 /** Every spelling of one town, so a search in one language finds the others. */
 export function citySpellings(city: string): string[] {
-  const known = byKey.get(key(city));
+  const known = byKey.get(foldText(city));
   return known ? [...new Set([known.fr, known.en, known.ar, city])] : [city];
 }
 
 /** Every spelling of the towns whose name contains the text (at least 2 letters). */
 export function citiesMatching(text: string): string[] {
-  const needle = key(text);
+  const needle = foldText(text);
   if (needle.length < 2) return [];
   return [
     ...new Set(
       cities
-        .filter((city) => [city.fr, city.en, city.ar].some((name) => key(name).includes(needle)))
+        .filter((city) =>
+          [city.fr, city.en, city.ar].some((name) => foldText(name).includes(needle)),
+        )
         .flatMap((city) => [city.fr, city.en, city.ar]),
     ),
   ];
