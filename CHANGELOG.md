@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Fixed: money on the organizer dashboard (2026-12-30)
+
+- "Collected" and "Payments pending" always showed 0, for each trip and in total, since the dashboard exists: the query compared orders with themselves. Payments, tickets and the page of each trip were right. Fixed, with a test.
+
 ### Added: past participants, and inviting them again (PRT-06, 2026-12-30)
 
 - "Past participants" in the organizer space: everyone who had a confirmed place on a finished trip, how many trips, how many no-shows. An absence counts only when check-in was used that day.

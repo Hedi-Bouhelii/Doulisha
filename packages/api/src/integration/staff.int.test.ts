@@ -13,7 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { ServiceDeps } from '../deps';
 import type { Actor } from '../permissions';
 import { getEditableEvent } from '../services/event-editor';
-import { checkIn, listAttendees } from '../services/organizer-tools';
+import { checkIn, listAttendees, organizerDashboard } from '../services/organizer-tools';
 import {
   acceptStaffInvitation,
   doorList,
@@ -176,7 +176,19 @@ describe('help at the door', () => {
   it('checks people in and records the cash under the helper', async () => {
     const scan = (collect: boolean) => checkIn(db, deps, helper, eventId, code, { collect });
     expect(await scan(false)).toMatchObject({ status: 'payment_due', dueMillimes: 20_000 });
+    // Two orders of 20 DT: one still waits after the cash of the other.
+    const money = async () => (await organizerDashboard(db, owner)).totals;
+    expect(await money()).toMatchObject({
+      revenueMillimes: 0,
+      pendingMillimes: 40_000,
+      pendingOrders: 2,
+    });
     expect(await scan(true)).toMatchObject({ status: 'checked_in', fullName: 'Leila' });
+    expect(await money()).toMatchObject({
+      revenueMillimes: 20_000,
+      pendingMillimes: 20_000,
+      pendingOrders: 1,
+    });
     const [leila] = await db
       .select()
       .from(schema.attendees)
