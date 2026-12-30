@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Changed: the home page never repeats an event (F-07, 2026-12-30)
+
+- "Trending" shows the most booked events instead of the next ones, and sections with fewer than 3 events are hidden.
+
 ### Changed: a booking needs a contact (J3, 2026-12-30)
 
 - Visitors without an account give a phone number or an e-mail, so the organizer and our messages can reach them.

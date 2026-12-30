@@ -45,7 +45,6 @@
     "tonight": "الليلة",
     "weekend": "نهاية هذا الأسبوع",
     "nearMe": "بالقرب منّي",
-    "nothingTonight": "لا شيء الليلة حاليًا. شاهد ما يحدث في نهاية الأسبوع.",
     "organizeTitle": "نظّم شيئًا",
     "organizeHint": "رحلة أو ورشة أو عيد ميلاد: أنشئه في دقائق وشاركه على واتساب.",
     "organizePublic": "أنشئ فعالية عامة",
@@ -56,7 +55,8 @@
     "trustPayments": "D17 أو تحويل أو الدفع في المكان",
     "trustTickets": "تذكرة برمز QR",
     "trendingEyebrow": "لا تفوّتها",
-    "organizeEyebrow": "للمنظّمين والمضيفين"
+    "organizeEyebrow": "للمنظّمين والمضيفين",
+    "noEventsHint": "كن أول من يقترح خرجة أو ورشة أو سهرة."
   },
   "Explore": {
     "title": "استكشف",
