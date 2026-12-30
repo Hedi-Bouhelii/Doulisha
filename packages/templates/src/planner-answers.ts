@@ -24,7 +24,7 @@ export const BUDGET_MILLIMES: Record<Budget, number> = {
 };
 /** Step 5: one tap, no new question. */
 export const REFINEMENTS = ['closer', 'easier', 'cheaper', 'scenic', 'indoor', 'family'] as const;
-/** Radius chips; without one, anywhere in Tunisia. */
+/** Radius chips around the area, in km. Anywhere in Tunisia is an area left out. */
 export const RADII_KM = [3, 15, 50] as const;
 
 /** Answers a question can set. */

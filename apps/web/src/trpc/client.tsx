@@ -10,7 +10,7 @@ import superjson from 'superjson';
 
 import { visitId } from '@/lib/visit';
 
-export const { TRPCProvider, useTRPC } = createTRPCContext<AppRouter>();
+export const { TRPCProvider, useTRPC, useTRPCClient } = createTRPCContext<AppRouter>();
 
 function makeQueryClient() {
   return new QueryClient({

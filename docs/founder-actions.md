@@ -27,15 +27,16 @@ having e.places_taken <> coalesce(sum(b.places) filter (where b.status in ('held
 
 ## Before inviting organizers
 
-| #   | Action                                                                                                                                        | Unblocks                                                |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| 6   | Confirm the three Cloudinary keys and `CLOUDINARY_UPLOAD_FOLDER` are set for Production and Preview; share dev keys in the local `.env.local` | Media tests T1, T2, T10                                 |
-| 7   | Create a Sentry project (region EU), set its address as `NEXT_PUBLIC_SENTRY_DSN`                                                              | Error tracking (F-04), ready                            |
-| 8   | Create a PostHog project (region EU), set its key as `NEXT_PUBLIC_POSTHOG_KEY`                                                                | Funnels (F-04), ready                                   |
-| 9   | Create contact@ and support@ addresses, then set `NEXT_PUBLIC_SUPPORT_EMAIL`                                                                  | Replaces the personal address in the legal pages (F-08) |
-| 10  | Have a lawyer review the Terms, the Privacy page and the organizer agreement (law 2004-63, INPDP declaration, travel-agency licence question) | F-09                                                    |
-| 11  | Have a native speaker read the Arabic texts                                                                                                   | Launch quality                                          |
-| 11b | Turn on the weekly places import (steps below), after merging into `main`                                                                     | Places in the wizard and the Planner (PLC-01), ready    |
+| #   | Action                                                                                                                                        | Unblocks                                                       |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| 6   | Confirm the three Cloudinary keys and `CLOUDINARY_UPLOAD_FOLDER` are set for Production and Preview; share dev keys in the local `.env.local` | Media tests T1, T2, T10                                        |
+| 7   | Create a Sentry project (region EU), set its address as `NEXT_PUBLIC_SENTRY_DSN`                                                              | Error tracking (F-04), ready                                   |
+| 8   | Create a PostHog project (region EU), set its key as `NEXT_PUBLIC_POSTHOG_KEY`                                                                | Funnels (F-04), ready                                          |
+| 9   | Create contact@ and support@ addresses, then set `NEXT_PUBLIC_SUPPORT_EMAIL`                                                                  | Replaces the personal address in the legal pages (F-08)        |
+| 10  | Have a lawyer review the Terms, the Privacy page and the organizer agreement (law 2004-63, INPDP declaration, travel-agency licence question) | F-09                                                           |
+| 11  | Have a native speaker read the Arabic texts                                                                                                   | Launch quality                                                 |
+| 11b | Turn on the weekly places import (steps below), after merging into `main`                                                                     | Places in the wizard and the Planner (PLC-01), ready           |
+| 11c | Choose a photo of your own, or with a licence that allows it, for the "With kids" tile of the Planner                                         | The eighth picture tile (REC-01); an icon stands in until then |
 
 ### Turn on the places import
 

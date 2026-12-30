@@ -1229,7 +1229,8 @@
       "culture": "Culture",
       "relax": "Relax",
       "night": "Night out",
-      "kids": "With kids"
+      "kids": "With kids",
+      "surprise": "Surprise me"
     },
     "activities": {
       "running": "Running",
@@ -1275,6 +1276,94 @@
       "social": "Meeting people",
       "romantic": "Romantic",
       "discovery": "Discovery"
+    },
+    "flow": {
+      "title": "What do you feel like doing?",
+      "metaTitle": "Find something to do",
+      "lead": "A few questions, then trips to join, places to go and a plan to share.",
+      "progress": "Step {index} of {total}",
+      "back": "Back",
+      "startOver": "Start over",
+      "skip": "Skip",
+      "change": "Change: {answer}",
+      "yourAnswers": "Your answers",
+      "when": {
+        "today": "Today",
+        "tomorrow": "Tomorrow",
+        "weekend": "This weekend"
+      },
+      "pickDate": "Pick a date",
+      "who": {
+        "solo": "On my own",
+        "couple": "As a couple",
+        "friends": "With friends",
+        "family": "With family",
+        "kids": "With kids"
+      },
+      "budgets": {
+        "free": "Free",
+        "under30": "Under 30 DT",
+        "under100": "Under 100 DT"
+      },
+      "here": "Around me",
+      "useLocation": "Use my location",
+      "locating": "Finding your location…",
+      "locationDenied": "Location unavailable. Choose a town.",
+      "locationPrivacy": "Your location is used for this search and is not saved.",
+      "locationAgain": "Share your location to see what is around you, or choose a town.",
+      "city": "Another town",
+      "chooseCity": "Choose a town",
+      "seeResults": "See results",
+      "anywhere": "Anywhere in Tunisia",
+      "radius": "How far?",
+      "radii": {
+        "3": "On foot (3 km)",
+        "15": "15 km",
+        "50": "50 km"
+      },
+      "resultsTitle": "Here you go",
+      "searching": "Searching…",
+      "refineTitle": "Refine",
+      "refine": {
+        "closer": "Closer",
+        "easier": "Easier",
+        "cheaper": "Cheaper",
+        "scenic": "More scenic",
+        "indoor": "Indoors",
+        "family": "Family-friendly"
+      },
+      "anotherDay": "Another day",
+      "trips": "Trips to join",
+      "places": "Places to go",
+      "plan": "A ready plan",
+      "planHint": "Places close to each other, to visit in this order.",
+      "tripsWidened": {
+        "distance": "Nothing that close for now: here is what is further away.",
+        "dates": "Nothing on those dates for now: here are the others.",
+        "activity": "No exact match for now: here is what comes close."
+      },
+      "placesWidened": "Nothing within that distance: here are the closest.",
+      "noTrips": "No organizer offers this trip for now.",
+      "reasons": {
+        "distance": "{km} km away",
+        "free": "free",
+        "withinBudget": "within your budget",
+        "level": "{level} level",
+        "placesLeft": "{count, plural, one {# place left} other {# places left}}",
+        "verified": "verified organizer",
+        "verifiedPlace": "verified place",
+        "famous": "well known",
+        "family": "family-friendly",
+        "indoor": "indoors",
+        "scenic": "scenic"
+      },
+      "stopDistance": "{km} km from the previous stop",
+      "distanceNote": "Distances are in a straight line.",
+      "ownTitle": "Rather organize it yourself?",
+      "ownHint": "Create a private trip and invite your friends with a link.",
+      "ownAction": "Create my trip",
+      "nothingTitle": "Nothing to show for now",
+      "nothingHint": "Change an answer, or create your own trip."
     }
   },
   "Places": {

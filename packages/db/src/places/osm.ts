@@ -32,7 +32,6 @@ const KINDS: [key: string, value: string, category: PlaceCategory, kind: string]
   ['natural', 'peak', 'nature', 'peak'],
   ['leisure', 'nature_reserve', 'parks', 'nature_reserve'],
   ['boundary', 'national_park', 'parks', 'nature_reserve'],
-  ['boundary', 'protected_area', 'parks', 'nature_reserve'],
   ['leisure', 'park', 'parks', 'park'],
   ['leisure', 'playground', 'parks', 'playground'],
   ['leisure', 'fitness_station', 'sport', 'fitness_station'],
@@ -42,6 +41,8 @@ const KINDS: [key: string, value: string, category: PlaceCategory, kind: string]
   ['historic', 'archaeological_site', 'culture', 'archaeological_site'],
   ['historic', '*', 'culture', 'historic_site'],
   ['tourism', 'attraction', 'culture', 'attraction'],
+  // After the sights: old towns are protected areas too.
+  ['boundary', 'protected_area', 'parks', 'nature_reserve'],
   ['natural', 'wood', 'nature', 'forest'],
   ['landuse', 'forest', 'nature', 'forest'],
 ];

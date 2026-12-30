@@ -1229,7 +1229,8 @@
       "culture": "Culture",
       "relax": "Détente",
       "night": "Sortie du soir",
-      "kids": "Avec des enfants"
+      "kids": "Avec des enfants",
+      "surprise": "Surprenez-moi"
     },
     "activities": {
       "running": "Course à pied",
@@ -1275,6 +1276,94 @@
       "social": "Rencontres",
       "romantic": "Romantique",
       "discovery": "Découverte"
+    },
+    "flow": {
+      "title": "Qu’avez-vous envie de faire ?",
+      "metaTitle": "Trouver une idée de sortie",
+      "lead": "Quelques questions, et voici des sorties à rejoindre, des lieux à découvrir et un plan à partager.",
+      "progress": "Étape {index} sur {total}",
+      "back": "Retour",
+      "startOver": "Recommencer",
+      "skip": "Passer",
+      "change": "Modifier : {answer}",
+      "yourAnswers": "Vos réponses",
+      "when": {
+        "today": "Aujourd’hui",
+        "tomorrow": "Demain",
+        "weekend": "Ce week-end"
+      },
+      "pickDate": "Choisir une date",
+      "who": {
+        "solo": "En solo",
+        "couple": "En couple",
+        "friends": "Entre amis",
+        "family": "En famille",
+        "kids": "Avec des enfants"
+      },
+      "budgets": {
+        "free": "Gratuit",
+        "under30": "Moins de 30 DT",
+        "under100": "Moins de 100 DT"
+      },
+      "here": "Autour de moi",
+      "useLocation": "Utiliser ma position",
+      "locating": "Recherche de votre position…",
+      "locationDenied": "Position indisponible. Choisissez une ville.",
+      "locationPrivacy": "Votre position sert à cette recherche et n’est pas enregistrée.",
+      "locationAgain": "Partagez votre position pour voir ce qui est autour de vous, ou choisissez une ville.",
+      "city": "Une autre ville",
+      "chooseCity": "Choisir une ville",
+      "seeResults": "Voir les résultats",
+      "anywhere": "Partout en Tunisie",
+      "radius": "Jusqu’où ?",
+      "radii": {
+        "3": "À pied (3 km)",
+        "15": "15 km",
+        "50": "50 km"
+      },
+      "resultsTitle": "Voici pour vous",
+      "searching": "Nous cherchons…",
+      "refineTitle": "Affiner",
+      "refine": {
+        "closer": "Plus près",
+        "easier": "Plus facile",
+        "cheaper": "Moins cher",
+        "scenic": "Plus belle vue",
+        "indoor": "À l’abri",
+        "family": "En famille"
+      },
+      "anotherDay": "Un autre jour",
+      "trips": "Sorties à rejoindre",
+      "places": "Lieux à découvrir",
+      "plan": "Un plan tout prêt",
+      "planHint": "Des lieux proches les uns des autres, à faire dans cet ordre.",
+      "tripsWidened": {
+        "distance": "Rien d’aussi près pour l’instant : voici un peu plus loin.",
+        "dates": "Rien à ces dates pour l’instant : voici les autres.",
+        "activity": "Rien d’identique pour l’instant : voici ce qui s’en rapproche."
+      },
+      "placesWidened": "Rien dans ce rayon : voici les plus proches.",
+      "noTrips": "Aucun organisateur ne propose cette sortie pour l’instant.",
+      "reasons": {
+        "distance": "à {km} km",
+        "free": "gratuit",
+        "withinBudget": "dans votre budget",
+        "level": "niveau {level}",
+        "placesLeft": "{count, plural, one {# place restante} other {# places restantes}}",
+        "verified": "organisateur vérifié",
+        "verifiedPlace": "lieu vérifié",
+        "famous": "lieu connu",
+        "family": "pour les familles",
+        "indoor": "à l’abri",
+        "scenic": "beau cadre"
+      },
+      "stopDistance": "{km} km depuis l’étape précédente",
+      "distanceNote": "Distances à vol d’oiseau.",
+      "ownTitle": "Envie de l’organiser vous-même ?",
+      "ownHint": "Créez une sortie privée et invitez vos amis avec un lien.",
+      "ownAction": "Créer ma sortie",
+      "nothingTitle": "Rien à montrer pour l’instant",
+      "nothingHint": "Changez une réponse, ou créez votre propre sortie."
     }
   },
   "Places": {
