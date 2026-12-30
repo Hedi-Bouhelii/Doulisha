@@ -581,7 +581,7 @@
     "checkInOk": "Welcome {name}!",
     "checkInAlready": "Already checked in at {time}.",
     "checkInInvalid": "Unknown or cancelled ticket.",
-    "cameraUnavailable": "The camera scanner is not available on this browser. Type the code instead.",
+    "cameraUnavailable": "The camera is not available. Allow it in the browser, type the code or look up the name.",
     "present": "{count} present",
     "printTitle": "Attendee list: {title}",
     "print": "Print or save as PDF",
@@ -614,7 +614,11 @@
     "messageSent": "{count, plural, =0 {Doulisha could not reach anyone.} one {Message sent to # person.} other {Message sent to # people.}}",
     "messageHistory": "Sent messages",
     "contactTitle": "{count, plural, one {To contact yourself: # person} other {To contact yourself: # people}}",
-    "contactNoPhone": "No phone number"
+    "contactNoPhone": "No phone number",
+    "absent": "{count, plural, one {# not here yet} other {# not here yet}}",
+    "byName": "Without a ticket: by name",
+    "nobodyFound": "Nobody with that name.",
+    "checkInShort": "Check in"
   },
   "Wizard": {
     "newTitle": "What are you organizing?",

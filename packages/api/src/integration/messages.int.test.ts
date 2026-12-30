@@ -17,7 +17,7 @@ import { createBooking } from '../services/booking';
 import { BROADCASTS_PER_DAY, listBroadcasts, sendBroadcast } from '../services/broadcasts';
 import { announceChange } from '../services/changes';
 import { duplicateEvent, updateEvent } from '../services/event-editor';
-import { addManualAttendee } from '../services/organizer-tools';
+import { addManualAttendee, checkIn } from '../services/organizer-tools';
 import { getMyOrder } from '../services/tickets';
 import { runDailyJob, tomorrowInTunis } from '../services/jobs';
 import { cancelEvent } from '../services/refunds';
@@ -349,4 +349,13 @@ describe('the daily job', () => {
     await runDailyJob(db, deps);
     expect(await placesTaken(event.id)).toBe(0);
   });
+});
+
+it('lets a ticket in once, even when two phones scan it together (J5)', async () => {
+  const event = await createEvent(0);
+  await book(event);
+  const { tickets } = sent[0]!;
+  const scan = () => checkIn(db, deps, organizer, event.id, tickets[0]!.ticketCode);
+  const results = await Promise.all([scan(), scan(), scan()]);
+  expect(results.map((r) => r.status).sort()).toEqual(['already', 'already', 'checked_in']);
 });

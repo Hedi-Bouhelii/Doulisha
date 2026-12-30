@@ -258,10 +258,13 @@ export async function checkIn(
     [row] = await find();
     if (!row) return { status: 'invalid' };
   }
-  await db
+  // Two phones can read the same ticket at once: only the first one lets the person in.
+  const [first] = await db
     .update(schema.attendees)
     .set({ checkedInAt: now, checkedInById: actor.userId })
-    .where(eq(schema.attendees.id, row.attendee.id));
+    .where(and(eq(schema.attendees.id, row.attendee.id), isNull(schema.attendees.checkedInAt)))
+    .returning({ id: schema.attendees.id });
+  if (!first) return { status: 'already', fullName: row.attendee.fullName, checkedInAt: now };
   track(deps, { name: 'ticket_scanned', by: { userId: actor.userId }, eventId });
   return {
     status: 'checked_in',
