@@ -137,8 +137,12 @@ export function defaultTicketName(language: Locale) {
 /** Everything the wizard shows for one event. */
 export async function getEditableEvent(db: Executor, actor: Actor | null, eventId: string) {
   const event = await loadManagedEvent(db, actor, eventId);
-  const [template, tickets, points, steps, questions] = await Promise.all([
+  const [template, [category], tickets, points, steps, questions] = await Promise.all([
     loadTemplate(db, event.templateId),
+    db
+      .select({ name: schema.categories.name, accent: schema.categories.accent })
+      .from(schema.categories)
+      .where(eq(schema.categories.id, event.categoryId)),
     db
       .select()
       .from(schema.ticketTypes)
@@ -168,6 +172,7 @@ export async function getEditableEvent(db: Executor, actor: Actor | null, eventI
       model: template.model,
       definition: template.definition,
     },
+    category: category!,
     tickets,
     meetingPoints: points,
     programme: steps,

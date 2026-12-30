@@ -8,6 +8,7 @@ import {
   MapPin,
   Pencil,
   ScanLine,
+  Sparkles,
   Ticket,
   Users,
   type LucideIcon,
@@ -56,6 +57,7 @@ export default async function ManageEventPage({
     caller.organizer.sources({ eventId: id }),
   ]);
   const t = await getTranslations('Organizer');
+  const tStudio = await getTranslations('Studio');
   const tShare = await getTranslations('Share');
   const { event } = data;
   const present = attendees.filter((a) => a.checkedInAt).length;
@@ -165,6 +167,14 @@ export default async function ManageEventPage({
                 <Link href={`/events/${event.slug}`}>
                   <ExternalLink aria-hidden="true" />
                   {t('view')}
+                </Link>
+              </Button>
+            ) : null}
+            {!locked && event.visibility !== 'private' ? (
+              <Button asChild variant="outline">
+                <Link href={`/organizer/events/${event.id}/studio`} data-testid="open-studio">
+                  <Sparkles aria-hidden="true" />
+                  {tStudio('title')}
                 </Link>
               </Button>
             ) : null}

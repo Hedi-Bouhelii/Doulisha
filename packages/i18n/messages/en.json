@@ -1302,5 +1302,52 @@
       "attraction": "Sight",
       "public_bath": "Hammam"
     }
+  },
+  "Studio": {
+    "title": "Posters and captions",
+    "hint": "Images and texts ready to post, made from your event. You can change everything.",
+    "draft": "Your event is a draft: publish it before sharing, or the link will lead nowhere.",
+    "posters": "Poster and story",
+    "language": "Language",
+    "format": "Format",
+    "formats": {
+      "post": "Post (square)",
+      "story": "Story"
+    },
+    "design": "Design",
+    "designs": {
+      "photo": "Full photo",
+      "card": "Card",
+      "colour": "Colour"
+    },
+    "texts": {
+      "label": "Label",
+      "title": "Title",
+      "when": "Date",
+      "place": "Place",
+      "price": "Price",
+      "line": "Last line"
+    },
+    "textsHint": "Empty a field to leave it off the poster.",
+    "reset": "Go back to the event’s texts",
+    "preview": "Poster preview",
+    "failed": "The poster could not be made. Please try again in a moment.",
+    "share": "Share",
+    "download": "Download",
+    "captions": "Captions",
+    "captionsHint": "The booking link is already in, and you will know where your participants come from.",
+    "networks": {
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "whatsapp": "WhatsApp"
+    },
+    "copy": "Copy",
+    "copied": "Copied",
+    "free": "Free",
+    "from": "From {price}",
+    "book": "Book on {site}",
+    "bookHere": "Book your place:",
+    "placesLeft": "{count, plural, one {Only # place left} other {Only # places left}}",
+    "tags": "Tunisia,Things to do in Tunisia,Visit Tunisia,Doulisha"
   }
 }

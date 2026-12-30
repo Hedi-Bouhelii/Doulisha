@@ -1302,5 +1302,52 @@
       "attraction": "À voir",
       "public_bath": "Hammam"
     }
+  },
+  "Studio": {
+    "title": "Affiches et textes",
+    "hint": "Des visuels et des textes prêts à publier, faits à partir de votre événement. Tout se modifie.",
+    "draft": "Votre événement est un brouillon : publiez-le avant de partager, sinon le lien ne mènera nulle part.",
+    "posters": "Affiche et story",
+    "language": "Langue",
+    "format": "Format",
+    "formats": {
+      "post": "Publication (carrée)",
+      "story": "Story"
+    },
+    "design": "Modèle",
+    "designs": {
+      "photo": "Photo en grand",
+      "card": "Carte",
+      "colour": "Couleur"
+    },
+    "texts": {
+      "label": "Étiquette",
+      "title": "Titre",
+      "when": "Date",
+      "place": "Lieu",
+      "price": "Prix",
+      "line": "Dernière ligne"
+    },
+    "textsHint": "Videz un champ pour le retirer de l’affiche.",
+    "reset": "Reprendre les textes de l’événement",
+    "preview": "Aperçu de l’affiche",
+    "failed": "L’affiche n’a pas pu être créée. Réessayez dans un instant.",
+    "share": "Partager",
+    "download": "Télécharger",
+    "captions": "Textes à publier",
+    "captionsHint": "Le lien de réservation est déjà dedans, et vous saurez d’où viennent vos participants.",
+    "networks": {
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "whatsapp": "WhatsApp"
+    },
+    "copy": "Copier",
+    "copied": "Copié",
+    "free": "Gratuit",
+    "from": "À partir de {price}",
+    "book": "Réservez sur {site}",
+    "bookHere": "Réservez votre place :",
+    "placesLeft": "{count, plural, one {Plus que # place} other {Plus que # places}}",
+    "tags": "Tunisie,Sortir en Tunisie,Que faire en Tunisie,Doulisha"
   }
 }

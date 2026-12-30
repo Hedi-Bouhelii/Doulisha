@@ -26,8 +26,8 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | P1-18 | EVT-08: Planner metadata                                                    | done   |
 | P1-19 | PLC-01, PLC-03: places import, coverage report, attribution                 | done   |
 | P1-20 | EVT-02: pick a catalog place, which gives the event coordinates             | done   |
-| P1-21 | STU-01: poster and story templates, editable text                           | todo   |
-| P1-22 | STU-02: captions in three languages                                         | todo   |
+| P1-21 | STU-01: poster and story templates, editable text                           | done   |
+| P1-22 | STU-02: captions in three languages                                         | done   |
 | P1-23 | WAP-02: WhatsApp alerts behind `WHATSAPP_ENABLED`                           | todo   |
 | P1-24 | ACC-03, ADM-01: verification, moderation, featured trips                    | todo   |
 | P1-25 | ADM-02: KPI page                                                            | todo   |
@@ -167,3 +167,17 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - With a position, "near me" finds the event.
 - Migration `0014_event_place.sql`, additive. To undo: `alter table events drop column place_id;`.
 - Tests: `places.int.test.ts`, `places.spec.ts`.
+
+### P1-21 Posters and stories (STU-01, done 2026-12-30)
+
+- Plan: a studio page per event (`/organizer/events/<id>/studio`): three designs, two formats, three languages, every text editable, a live preview of the real file, then share or download.
+- Drawn on the server from the event's photo and texts, with real Arabic type; stories keep clear of Instagram's buttons. Only people who manage the event can ask for one, because the words are free.
+- Fixed on the way: the share images of events had lost the dark fade behind their text, which made it hard to read on busy photos.
+- Tests: `studio.test.ts`, `studio.spec.ts`; the twelve French and Arabic variants were looked at.
+
+### P1-22 Captions (STU-02, done 2026-12-30)
+
+- Plan: a caption for Instagram, Facebook and WhatsApp in Arabic, French and English, made from the event's fields only, editable, with copy and WhatsApp buttons.
+- The booking link carries the network, so bookings are traced (SHR-04). The description is used only in the language it was written in. "Only N places left" shows from ten places down.
+- AI rewording comes with the AI gateway (AI-01, phase 2). Arabic wording to be read by a native speaker (founder action 11).
+- Tests: `studio.test.ts`, `studio.spec.ts`.

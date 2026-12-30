@@ -16327,6 +16327,10 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                     model: "ticketed" | "group_trip" | "private" | "slot_booking";
                     definition: TemplateDefinitionData;
                 };
+                category: {
+                    name: LocalizedText$1;
+                    accent: string;
+                };
                 tickets: {
                     createdAt: Date;
                     updatedAt: Date;
