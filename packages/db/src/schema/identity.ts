@@ -288,6 +288,31 @@ export const verifications = pgTable(
 );
 
 /** COM-04 per type and channel (table in MVP, settings UI in V1). */
+/**
+ * WAP-02: the WhatsApp number an organizer proved is theirs, and the alerts
+ * they want on it. A new number waits in `pendingPhone` until its code is typed.
+ */
+export const whatsappLinks = pgTable('whatsapp_links', {
+  userId: uuid()
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  /** E.164. One account per number. */
+  phone: text().unique(),
+  verifiedAt: timestamp({ withTimezone: true }),
+  alerts: text()
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  /** Language of the messages: the one the organizer was reading. */
+  locale: locale().notNull().default('fr'),
+  pendingPhone: text(),
+  /** SHA-256 of the account and the code. */
+  codeHash: text(),
+  codeExpiresAt: timestamp({ withTimezone: true }),
+  codeTries: integer().notNull().default(0),
+  ...timestamps(),
+});
+
 export const notificationPreferences = pgTable(
   'notification_preferences',
   {

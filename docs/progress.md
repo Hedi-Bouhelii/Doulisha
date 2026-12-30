@@ -28,7 +28,7 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | P1-20 | EVT-02: pick a catalog place, which gives the event coordinates             | done   |
 | P1-21 | STU-01: poster and story templates, editable text                           | done   |
 | P1-22 | STU-02: captions in three languages                                         | done   |
-| P1-23 | WAP-02: WhatsApp alerts behind `WHATSAPP_ENABLED`                           | todo   |
+| P1-23 | WAP-02: WhatsApp alerts behind `WHATSAPP_ENABLED`                           | done   |
 | P1-24 | ACC-03, ADM-01: verification, moderation, featured trips                    | todo   |
 | P1-25 | ADM-02: KPI page                                                            | todo   |
 
@@ -181,3 +181,11 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - The booking link carries the network, so bookings are traced (SHR-04). The description is used only in the language it was written in. "Only N places left" shows from ten places down.
 - AI rewording comes with the AI gateway (AI-01, phase 2). Arabic wording to be read by a native speaker (founder action 11).
 - Tests: `studio.test.ts`, `studio.spec.ts`.
+
+### P1-23 WhatsApp alerts (WAP-02, done 2026-12-30)
+
+- Plan: a client for the official Cloud API behind `WHATSAPP_ENABLED`; a number proved with a code; one switch per alert on the organizer's profile page; five approved templates in three languages; an evening job for the summary before a trip.
+- Alerts reach the event's creator and the owner of its organizer profile, only with a proved number and the alert on. 40 a day at most each. A failed message never makes a booking fail.
+- Without keys, development sends to `/dev/outbox`, and a live site shows nothing.
+- Fixed on the way: `offline-payment.int.test.ts` failed at times because the daily job of another test file released its expired offer.
+- Tests: `whatsapp.test.ts`, `whatsapp.int.test.ts`, `whatsapp.spec.ts`. Not tried against Meta: it needs founder actions 12 to 12c. Group messages, questions and answers (WAP-01, WAP-03) are phase 2.

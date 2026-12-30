@@ -359,6 +359,29 @@ export const notificationLog = pgTable('notification_log', {
   sentAt: createdAt(),
 });
 
+/** WAP-02: WhatsApp messages sent, for the daily limits and so that nothing is sent twice. */
+export const whatsappMessages = pgTable(
+  'whatsapp_messages',
+  {
+    id: id(),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    eventId: uuid().references(() => events.id, { onDelete: 'cascade' }),
+    phone: text().notNull(),
+    /** `code`, or the kind of alert. */
+    kind: text().notNull(),
+    /** Set for alerts that go out once, e.g. `evening:{eventId}:2026-10-03:{userId}`. */
+    key: text().unique(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index().on(t.userId, t.createdAt),
+    index().on(t.phone, t.createdAt),
+    index().on(t.eventId),
+  ],
+);
+
 /** Messages an organizer sent to everyone with a booking (COM-02). */
 export const broadcasts = pgTable(
   'broadcasts',

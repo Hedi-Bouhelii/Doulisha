@@ -1,13 +1,14 @@
 import type { Executor } from '@doulisha/db';
 import { schema } from '@doulisha/db';
 import { fromTunisInput, toTunisInput } from '@doulisha/i18n';
-import { and, eq, gt, gte, inArray, isNotNull, lt, or } from 'drizzle-orm';
+import { and, eq, gt, gte, inArray, isNotNull, lt, or, sum } from 'drizzle-orm';
 
 import type { ServiceDeps } from '../deps';
 import { sendChange } from './changes';
 import { notifyOnce, ordersOf } from './notices';
 import { lockEventStock, releaseExpired } from './stock';
 import { tellOffers } from './waitlist';
+import { sendAlerts } from './whatsapp';
 
 const DAY = 24 * 3_600_000;
 const LISTED = ['published', 'full'] as const;
@@ -82,17 +83,8 @@ export async function runDailyJob(db: Executor, deps: ServiceDeps, now = new Dat
     });
   }
 
-  const { from, to } = tomorrowInTunis(now);
-  const tomorrow = await db
-    .select({ id: schema.events.id })
-    .from(schema.events)
-    .where(
-      and(
-        inArray(schema.events.status, [...LISTED]),
-        gte(schema.events.startsAt, from),
-        lt(schema.events.startsAt, to),
-      ),
-    );
+  const { from } = tomorrowInTunis(now);
+  const tomorrow = await eventsTomorrow(db, now);
   const day = toTunisInput(from).slice(0, 10);
   for (const { id } of tomorrow) {
     await attempt(async () => {
@@ -101,6 +93,58 @@ export async function runDailyJob(db: Executor, deps: ServiceDeps, now = new Dat
         if (await notifyOnce(db, inline, key, orderId, { kind: 'reminder' })) result.reminders++;
       }
     });
+  }
+  return result;
+}
+
+async function eventsTomorrow(db: Executor, now: Date) {
+  const { from, to } = tomorrowInTunis(now);
+  return db
+    .select({ id: schema.events.id, startsAt: schema.events.startsAt })
+    .from(schema.events)
+    .where(
+      and(
+        inArray(schema.events.status, [...LISTED]),
+        gte(schema.events.startsAt, from),
+        lt(schema.events.startsAt, to),
+      ),
+    );
+}
+
+/**
+ * The evening job (WAP-02): tells organizers how tomorrow's trips stand. Safe
+ * to run again: each trip is told once.
+ */
+export async function runEveningJob(db: Executor, deps: ServiceDeps, now = new Date()) {
+  const result = { summaries: 0, failures: 0 };
+  if (!deps.whatsapp) return result;
+  for (const event of await eventsTomorrow(db, now)) {
+    try {
+      const places = async (status: 'confirmed' | 'held') => {
+        const [row] = await db
+          .select({ n: sum(schema.bookings.places) })
+          .from(schema.bookings)
+          .where(and(eq(schema.bookings.eventId, event.id), eq(schema.bookings.status, status)));
+        return Number(row?.n ?? 0);
+      };
+      result.summaries += await sendAlerts(
+        db,
+        deps,
+        event.id,
+        async () => ({
+          kind: 'evening',
+          startsAt: event.startsAt,
+          confirmed: await places('confirmed'),
+          waiting: await places('held'),
+        }),
+        'evening',
+        `evening:${event.id}:${toTunisInput(event.startsAt).slice(0, 10)}`,
+        now,
+      );
+    } catch (error) {
+      result.failures++;
+      console.error('Evening job:', error);
+    }
   }
   return result;
 }

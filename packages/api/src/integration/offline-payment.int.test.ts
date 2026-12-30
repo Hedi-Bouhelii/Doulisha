@@ -97,6 +97,7 @@ function book(
   event: { eventId: string; ticketId: string },
   payment: 'online' | 'd17' | 'cash' | null,
   payDeposit = false,
+  now = new Date(),
 ) {
   return createBooking(
     db,
@@ -113,6 +114,7 @@ function book(
       utm: {},
     },
     'fr',
+    now,
   );
 }
 
@@ -153,7 +155,7 @@ async function sendReceipt(reference: string, name: string) {
       format: 'jpg',
     })
     .returning();
-  await attachProof(db, buyer, reference, media!.id);
+  await attachProof(db, deps, buyer, reference, media!.id);
   const [proof] = await db
     .select({ id: schema.paymentProofs.id })
     .from(schema.paymentProofs)
@@ -270,13 +272,15 @@ describe('waitlist offers without online payment (PRT-04)', () => {
   });
 
   it("leaves another event's places alone when an offer expires", async () => {
-    const late = await offered('paid', 30_000, new Date(Date.now() - 1000));
+    // The clock moves, not the offer: the daily job in another test file would release a late one.
+    const late = await offered('paid', 30_000);
+    const later = new Date(Date.now() + 2 * HOUR);
     const other = await createEvent('paid', 30_000);
     await db
       .update(schema.events)
       .set({ placesTaken: 10, status: 'full' })
       .where(eq(schema.events.id, other.eventId));
-    expect((await book(other, 'd17')).status).toBe('waitlisted');
+    expect((await book(other, 'd17', false, later)).status).toBe('waitlisted');
     const [row] = await db
       .select({ places: schema.events.placesTaken })
       .from(schema.events)

@@ -33,6 +33,7 @@ One file per important decision, numbered in order. An ADR is never edited after
 | 0027 | [Error reports and statistics without personal data](0027-errors-and-statistics.md)                                            | Accepted                           |
 | 0028 | [Messages to buyers](0028-buyer-messages.md)                                                                                   | Accepted                           |
 | 0029 | [Places catalog](0029-places-catalog.md)                                                                                       | Accepted                           |
+| 0030 | [WhatsApp alerts to organizers](0030-whatsapp-alerts.md)                                                                       | Accepted                           |
 
 ## Template
 

@@ -109,6 +109,7 @@ jobs:
         env:
           DATABASE_URL: ${{ steps.neon.outputs.db_url_pooled }}
           BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET_CI }}
+          WHATSAPP_ENABLED: 'true'
           CI: '1'
         run: pnpm --filter @doulisha/web e2e
 

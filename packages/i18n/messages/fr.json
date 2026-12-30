@@ -287,7 +287,10 @@
     "tooManyBroadcasts": "Cinq messages par jour au plus pour un événement. Réessayez demain.",
     "contactRequired": "Indiquez votre téléphone ou votre e-mail.",
     "agreementRequired": "Acceptez l’accord organisateur pour publier.",
-    "tooManyFeedback": "Vous avez déjà envoyé plusieurs messages aujourd’hui. Réessayez demain."
+    "tooManyFeedback": "Vous avez déjà envoyé plusieurs messages aujourd’hui. Réessayez demain.",
+    "tooManyCodes": "Trop de codes demandés aujourd’hui. Réessayez demain.",
+    "wrongCode": "Ce code n’est pas le bon, ou il a expiré.",
+    "whatsappFailed": "WhatsApp n’a pas pu envoyer le code. Vérifiez que ce numéro a WhatsApp."
   },
   "Dev": {
     "outboxTitle": "Boîte d’envoi (développement)",
@@ -1349,5 +1352,32 @@
     "bookHere": "Réservez votre place :",
     "placesLeft": "{count, plural, one {Plus que # place} other {Plus que # places}}",
     "tags": "Tunisie,Sortir en Tunisie,Que faire en Tunisie,Doulisha"
+  },
+  "WhatsApp": {
+    "title": "Alertes WhatsApp",
+    "hint": "Recevez sur WhatsApp ce qui se passe sur vos événements.",
+    "phone": "Votre numéro WhatsApp",
+    "consent": "En demandant le code, vous acceptez de recevoir ces alertes. Vous pouvez les arrêter ici à tout moment.",
+    "sendCode": "Recevoir un code",
+    "code": "Code reçu sur WhatsApp",
+    "codeHint": "6 chiffres, valables 10 minutes.",
+    "confirm": "Activer les alertes",
+    "otherNumber": "Autre numéro",
+    "cancel": "Annuler",
+    "change": "Changer",
+    "unlink": "Arrêter et oublier ce numéro",
+    "unlinked": "Numéro oublié. Vous ne recevrez plus d’alertes.",
+    "alerts": {
+      "new_booking": "Nouvelle réservation",
+      "receipt": "Reçu de paiement à vérifier",
+      "event_full": "Événement complet",
+      "cancellation": "Réservation annulée",
+      "evening": "La veille au soir : où en est la sortie du lendemain"
+    },
+    "booking": {
+      "confirmed": "confirmée",
+      "awaiting_payment": "en attente de paiement",
+      "waitlisted": "sur liste d’attente"
+    }
   }
 }

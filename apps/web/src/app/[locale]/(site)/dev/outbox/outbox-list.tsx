@@ -36,7 +36,7 @@ export function OutboxList() {
             className="rounded-2xl border border-border/70 bg-card p-4 shadow-card"
           >
             <p className="flex items-center gap-2 text-xs text-muted-foreground">
-              {m.channel === 'sms' ? (
+              {m.channel !== 'email' ? (
                 <MessageSquare className="size-4" aria-hidden="true" />
               ) : (
                 <Mail className="size-4" aria-hidden="true" />
@@ -44,7 +44,11 @@ export function OutboxList() {
               <span className="ltr-nums">{m.to}</span> ·{' '}
               <time className="ltr-nums">{new Date(m.sentAt).toLocaleTimeString()}</time>
             </p>
-            {m.channel === 'sms' ? (
+            {m.channel === 'whatsapp' ? (
+              <p className="mt-2 text-sm break-words whitespace-pre-line" dir="auto">
+                {m.body}
+              </p>
+            ) : m.channel === 'sms' ? (
               <p
                 className="ltr-nums mt-2 rounded-xl bg-muted/70 px-3 py-2 font-mono text-lg"
                 data-testid="outbox-sms"

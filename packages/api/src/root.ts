@@ -17,6 +17,7 @@ import { membersRouter } from './routers/members';
 import { placesRouter } from './routers/places';
 import { safetyRouter } from './routers/safety';
 import { wallRouter } from './routers/wall';
+import { whatsappRouter } from './routers/whatsapp';
 import { createCallerFactory, router } from './trpc';
 
 /** Every router of the Doulisha API (listed in docs/API.md). */
@@ -34,6 +35,7 @@ export const appRouter = router({
   chat: chatRouter,
   wall: wallRouter,
   safety: safetyRouter,
+  whatsapp: whatsappRouter,
   members: membersRouter,
   places: placesRouter,
   uploads: uploadsRouter,

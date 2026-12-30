@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: WhatsApp alerts to organizers (WAP-02, ADR 0030, 2026-12-30)
+
+- Organizers can prove their WhatsApp number and choose the alerts they get: new booking, receipt to check, event full, cancellation, and a summary the evening before a trip. Off until `WHATSAPP_ENABLED`, `WHATSAPP_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID` are set. Migration `0015_whatsapp_alerts.sql`, additive. New evening job `/api/cron/evening`.
+
 ### Added: content studio (STU-01, STU-02, 2026-12-30)
 
 - Organizers make posters and stories from an event (three designs, three languages, editable texts), and get captions for Instagram, Facebook and WhatsApp with a tracked booking link.

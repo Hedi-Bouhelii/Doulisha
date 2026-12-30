@@ -17,6 +17,7 @@ import { getServerEnv, onlinePaymentsEnabled } from '@/env';
 
 import { createTracker } from './analytics';
 import { getSenders, sendBuyerNotice } from './messages';
+import { whatsappDeps } from './whatsapp';
 
 /**
  * Secrets for the mock gateway and local uploads, derived from the auth secret
@@ -51,6 +52,7 @@ export function getServiceDeps(): ServiceDeps {
     appUrl,
     background: (work) => after(work),
     track: createTracker(env),
+    whatsapp: whatsappDeps(env),
   };
   // While nothing can deliver, changes wait and no message passes for sent.
   if (delivers.sms || delivers.email) {

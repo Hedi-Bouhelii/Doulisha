@@ -16,6 +16,7 @@ import { track } from './analytics';
 import { notifyBuyer } from './notices';
 import { startPayment } from './payments';
 import { tellOffers } from './waitlist';
+import { alertOrganizers, bookingFacts } from './whatsapp';
 import { HOLD_MINUTES, lockEventStock, releaseExpired, movePlaces } from './stock';
 
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -137,6 +138,27 @@ export async function createBooking(
             deadline: created.deadline,
           },
   );
+  await alertOrganizers(
+    db,
+    deps,
+    input.eventId,
+    async () => {
+      const facts = await bookingFacts(db, created.orderId);
+      return facts && { kind: 'new_booking', status: created.status, ...facts };
+    },
+    { kind: 'new_booking' },
+  );
+  if (created.filled !== null) {
+    const places = created.filled;
+    await alertOrganizers(
+      db,
+      deps,
+      input.eventId,
+      () => Promise.resolve({ kind: 'event_full', places }),
+      // Full again after a cancellation the same day is no news.
+      { kind: 'event_full', key: `full:${input.eventId}:${now.toISOString().slice(0, 10)}` },
+    );
+  }
   track(deps, {
     name: created.status === 'confirmed' ? 'booking_confirmed' : null,
     by: { userId: actor.userId },
@@ -256,6 +278,7 @@ async function bookInTransaction(
         ? manualPaymentDeadline(now, event.startsAt)
         : null;
   const reference = `DLS-${randomCode(6)}`;
+  const hadRoom = event.status !== 'full';
 
   const [order] = await tx
     .insert(schema.orders)
@@ -328,6 +351,8 @@ async function bookInTransaction(
 
   return {
     orderId: order.id,
+    /** Places taken, when this booking took the last one. */
+    filled: hadRoom && stock.event.status === 'full' ? stock.event.placesTaken : null,
     payment,
     dueMillimes: due,
     deadline: holdExpiresAt,

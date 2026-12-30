@@ -22,6 +22,20 @@ export interface ServiceDeps {
    * renders the text in the buyer's language. Optional: tests and scripts skip it.
    */
   notify?: (notice: BuyerNotice) => Promise<void>;
+  /** WAP-02: WhatsApp messages to organizers. Absent while WHATSAPP_ENABLED is off. */
+  whatsapp?:
+    | {
+        sendCode: (message: { to: string; locale: Locale; code: string }) => Promise<void>;
+        sendAlert: (
+          alert: OrganizerAlert & {
+            to: string;
+            locale: Locale;
+            eventId: string;
+            eventTitle: string;
+          },
+        ) => Promise<void>;
+      }
+    | undefined;
   /** Channels that really reach people. Absent: both. */
   channels?: { sms: boolean; email: boolean };
   /** Runs long work (telling every participant) after the answer. Absent: it runs at once. */
@@ -29,6 +43,21 @@ export interface ServiceDeps {
   /** Records a funnel step (F-04). Returns at once; absent when statistics are off. */
   track?: ((event: TrackedEvent) => void) | undefined;
 }
+
+/** What just happened to an event, for the people who run it (WAP-02). */
+export type OrganizerAlert =
+  | {
+      kind: 'new_booking';
+      buyer: string;
+      places: number;
+      status: 'confirmed' | 'awaiting_payment' | 'waitlisted';
+      /** "18/25", or "18" without a limit. */
+      fill: string;
+    }
+  | { kind: 'receipt'; buyer: string; amountMillimes: number }
+  | { kind: 'event_full'; places: number }
+  | { kind: 'cancellation'; buyer: string; places: number; fill: string }
+  | { kind: 'evening'; startsAt: Date; confirmed: number; waiting: number };
 
 /** A funnel step. Never a name, phone, e-mail, address or free text. */
 export interface TrackedEvent {

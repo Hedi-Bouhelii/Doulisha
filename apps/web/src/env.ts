@@ -29,6 +29,13 @@ const schema = z
     EMAIL_FROM: optional,
     /** Lets Vercel Cron, and nobody else, start the daily job. */
     CRON_SECRET: optional.pipe(z.string().min(16).optional()),
+    /**
+     * WhatsApp alerts to organizers (WAP-02, D7). Needs the two keys on a live
+     * site; without them, development uses the dev outbox.
+     */
+    WHATSAPP_ENABLED: z.enum(['true', 'false']).default('false'),
+    WHATSAPP_TOKEN: optional,
+    WHATSAPP_PHONE_NUMBER_ID: optional,
     /** Online payments: the simulated gateway until Konnect/Flouci (Phase 6). */
     PAYMENT_PROVIDER: z.enum(['mock']).default('mock'),
     /** Payments are offline (docs/decisions.md D1). `true` shows the simulated gateway, never in production. */

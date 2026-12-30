@@ -20,6 +20,7 @@ import { loadOwnMedia } from './media-refs';
 import { notifyBuyer } from './notices';
 import { lockEventStock, movePlaces, offerFreedPlaces, orderBookings } from './stock';
 import { tellOffers } from './waitlist';
+import { alertOrganizers, bookingFacts } from './whatsapp';
 
 /** Ledger key of the organizer (profile) or host who receives the money. */
 export function organizerKey(event: { organizerProfileId: string | null; creatorId: string }) {
@@ -359,6 +360,7 @@ export async function recordManualPayment(
  */
 export async function attachProof(
   db: Executor,
+  deps: Pick<ServiceDeps, 'whatsapp' | 'background'>,
   actor: Actor | null,
   reference: string,
   mediaId: string,
@@ -412,6 +414,19 @@ export async function attachProof(
   });
   // The clock stops while the organizer checks the receipt.
   await setReservationDeadline(db, order.id, null);
+  if (order.eventId) {
+    const amountMillimes = payment!.amountMillimes;
+    await alertOrganizers(
+      db,
+      deps,
+      order.eventId,
+      async () => {
+        const facts = await bookingFacts(db, order.id);
+        return facts && { kind: 'receipt', buyer: facts.buyer, amountMillimes };
+      },
+      { kind: 'receipt' },
+    );
+  }
 }
 
 export const REJECTION_REASONS = ['wrong_amount', 'unreadable', 'not_received', 'other'] as const;

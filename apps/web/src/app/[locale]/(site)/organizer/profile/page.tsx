@@ -7,6 +7,7 @@ import { api } from '@/trpc/server';
 
 import { BecomeOrganizerButton } from './become-organizer-button';
 import { ProfileTab } from './profile-tab';
+import { WhatsAppAlerts } from './whatsapp-alerts';
 
 /** ACC-03: the organizer profile as participants see it, with an edit mode. */
 export default async function OrganizerProfilePage({
@@ -15,9 +16,10 @@ export default async function OrganizerProfilePage({
   await resolveLocale(params);
   const t = await getTranslations('Organizer');
   const caller = await api();
-  const [profile, categories] = await Promise.all([
+  const [profile, categories, whatsapp] = await Promise.all([
     caller.organizer.myProfile(),
     caller.catalog.categories(),
+    caller.whatsapp.status(),
   ]);
 
   if (!profile) {
@@ -31,9 +33,12 @@ export default async function OrganizerProfilePage({
     );
   }
   return (
-    <ProfileTab
-      profile={profile}
-      categories={categories.map((c) => ({ slug: c.slug, name: c.name }))}
-    />
+    <>
+      <ProfileTab
+        profile={profile}
+        categories={categories.map((c) => ({ slug: c.slug, name: c.name }))}
+      />
+      {whatsapp ? <WhatsAppAlerts status={whatsapp} /> : null}
+    </>
   );
 }

@@ -287,7 +287,10 @@
     "tooManyBroadcasts": "Five messages a day at most for one event. Try again tomorrow.",
     "contactRequired": "Give your phone number or your email.",
     "agreementRequired": "Accept the organizer agreement to publish.",
-    "tooManyFeedback": "You have already sent several messages today. Please try again tomorrow."
+    "tooManyFeedback": "You have already sent several messages today. Please try again tomorrow.",
+    "tooManyCodes": "Too many codes asked for today. Please try again tomorrow.",
+    "wrongCode": "This code is wrong or has expired.",
+    "whatsappFailed": "WhatsApp could not send the code. Check that this number has WhatsApp."
   },
   "Dev": {
     "outboxTitle": "Dev outbox",
@@ -1349,5 +1352,32 @@
     "bookHere": "Book your place:",
     "placesLeft": "{count, plural, one {Only # place left} other {Only # places left}}",
     "tags": "Tunisia,Things to do in Tunisia,Visit Tunisia,Doulisha"
+  },
+  "WhatsApp": {
+    "title": "WhatsApp alerts",
+    "hint": "Get what happens on your events on WhatsApp.",
+    "phone": "Your WhatsApp number",
+    "consent": "By asking for the code, you agree to receive these alerts. You can stop them here at any time.",
+    "sendCode": "Get a code",
+    "code": "Code received on WhatsApp",
+    "codeHint": "6 digits, valid for 10 minutes.",
+    "confirm": "Turn alerts on",
+    "otherNumber": "Another number",
+    "cancel": "Cancel",
+    "change": "Change",
+    "unlink": "Stop and forget this number",
+    "unlinked": "Number forgotten. You will not receive alerts any more.",
+    "alerts": {
+      "new_booking": "New booking",
+      "receipt": "Payment receipt to check",
+      "event_full": "Event full",
+      "cancellation": "Booking cancelled",
+      "evening": "The evening before: how tomorrow’s trip stands"
+    },
+    "booking": {
+      "confirmed": "confirmed",
+      "awaiting_payment": "waiting for payment",
+      "waitlisted": "on the waitlist"
+    }
   }
 }

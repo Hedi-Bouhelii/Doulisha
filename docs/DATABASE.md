@@ -60,6 +60,7 @@ pnpm --filter @doulisha/db exec drizzle-kit check   # CI: migrations consistent 
 - `0012_planner_metadata.sql` (EVT-08), additive: `events.activity`, `level`, `moods`. Existing events get the activity and level their template and difficulty already say.
 - `0013_places.sql` (PLC-01, ADR 0029), additive: tables `places` and `place_imports`, enums `osm_type`, `place_category`, `place_status`.
 - `0014_event_place.sql` (EVT-02), additive: `events.place_id`, the catalog place an event uses.
+- `0015_whatsapp_alerts.sql` (WAP-02, ADR 0030), additive: tables `whatsapp_links` and `whatsapp_messages`. To roll back, drop the two tables: nothing else refers to them.
 - Never run `drizzle-kit push` against production.
 - **Production migrates itself** (ADR 0020): the web build starts with `pnpm --filter @doulisha/db db:deploy`, which, on a Vercel production deployment only, applies the migrations and adds missing categories and templates (`ensureReferenceData`, also used by the seed). Keep migrations backward compatible: the new schema is live a few minutes before the new code.
 
@@ -149,6 +150,8 @@ erDiagram
 | `posts`, `comments`, `reactions`, `media` | SOC-04/05 event wall and feed. `media` also holds every MED upload (ADR 0026): the Cloudinary public id in `key`, the original's size, format, bytes and SHA-256, and an optional crop in original pixels; never a URL. |
 | `reports`, `blocks`                       | TRS-03 reports (ADM-02 queue) and blocks.                                                                                                                                                                               |
 | `feedback`                                | F-10: problems and suggestions organizers send to the team, with their status.                                                                                                                                          |
+| `whatsapp_links`                          | WAP-02: the WhatsApp number a member proved, the alerts they chose, and the code being checked (hashed). Deleted when they unlink.                                                                                      |
+| `whatsapp_messages`                       | WAP-02: WhatsApp messages sent, for the daily limits and to send some alerts once.                                                                                                                                      |
 
 ### Events
 

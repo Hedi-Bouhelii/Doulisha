@@ -22,7 +22,7 @@ export async function readOutbox(
     to,
     since,
     pattern,
-  }: { channel: 'sms' | 'email'; to: string; since: number; pattern: RegExp },
+  }: { channel: 'sms' | 'email' | 'whatsapp'; to: string; since: number; pattern: RegExp },
 ): Promise<string> {
   let match: string | undefined;
   await expect
