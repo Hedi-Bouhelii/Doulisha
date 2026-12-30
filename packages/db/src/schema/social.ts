@@ -75,6 +75,21 @@ export const follows = pgTable(
   ],
 );
 
+/** SOC-01: trips a follower was told about, so each is told once and a day has one e-mail at most. */
+export const followNotices = pgTable(
+  'follow_notices',
+  {
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    eventId: uuid()
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.eventId] }), index().on(t.eventId)],
+);
+
 /** SOC-04 event wall posts (and feed posts when `eventId` is null). */
 export const posts = pgTable(
   'posts',

@@ -26,6 +26,8 @@ export interface ServiceDeps {
    * renders the text in the buyer's language. Optional: tests and scripts skip it.
    */
   notify?: (notice: BuyerNotice) => Promise<void>;
+  /** SOC-01: e-mails a member the new trips of those they follow. Absent while e-mail is not set up. */
+  sendNews?: (news: FollowNews) => Promise<void>;
   /** WAP-02: WhatsApp messages to organizers. Absent while WHATSAPP_ENABLED is off. */
   whatsapp?:
     | {
@@ -54,6 +56,16 @@ export interface ServiceDeps {
   background?: ((work: () => Promise<void>) => void) | undefined;
   /** Records a funnel step (F-04). Returns at once; absent when statistics are off. */
   track?: ((event: TrackedEvent) => void) | undefined;
+}
+
+export interface FollowNews {
+  /** For the link that stops these e-mails. */
+  userId: string;
+  to: string;
+  locale: Locale;
+  trips: { slug: string; title: string; startsAt: Date; city: string | null; organizer: string }[];
+  /** New trips that did not fit. */
+  more: number;
 }
 
 /** What just happened to an event, for the people who run it (WAP-02). */

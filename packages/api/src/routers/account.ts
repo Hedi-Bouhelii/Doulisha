@@ -11,6 +11,7 @@ import {
 } from '../services/account';
 import { getPrivacy, updatePrivacy } from '../services/members';
 import { ensureProfileFromAccount } from '../services/organizers';
+import { newsEmailsOn, setNewsEmails } from '../services/follow-news';
 import { protectedProcedure, router } from '../trpc';
 
 /** Account setup and sign-in methods (ACC-01, ACC-05, ADR 0016, ADR 0019). */
@@ -63,6 +64,13 @@ export const accountRouter = router({
       }),
     )
     .mutation(({ ctx, input }) => updatePrivacy(ctx.db, ctx.actor, input)),
+
+  /** SOC-01: e-mails about new trips of the organizers they follow. */
+  newsEmails: protectedProcedure.query(({ ctx }) => newsEmailsOn(ctx.db, ctx.actor)),
+
+  setNewsEmails: protectedProcedure
+    .input(z.object({ enabled: z.boolean() }))
+    .mutation(({ ctx, input }) => setNewsEmails(ctx.db, ctx.actor.userId, input.enabled)),
 
   /** "Become an organizer" from an existing account: a prefilled profile. */
   becomeOrganizer: protectedProcedure.mutation(async ({ ctx }) => {

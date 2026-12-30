@@ -12,6 +12,8 @@ export interface EmailMessage {
   html?: string;
   /** Pictures shown in the page as `cid:<id>` (QR codes). */
   images?: readonly { id: string; png: Buffer }[];
+  /** News, not an answer to something they did: mail apps show their own "unsubscribe" button. */
+  unsubscribeUrl?: string;
 }
 
 /** Sends SMS (OTP and critical reminders). Real providers arrive in Phase 6. */

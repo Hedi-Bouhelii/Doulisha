@@ -33,6 +33,14 @@ export function createResendSender(options: {
             subject: message.subject,
             text: message.text,
             ...(message.html ? { html: message.html } : {}),
+            ...(message.unsubscribeUrl
+              ? {
+                  headers: {
+                    'List-Unsubscribe': `<${message.unsubscribeUrl}>`,
+                    'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+                  },
+                }
+              : {}),
             ...(message.images?.length
               ? {
                   attachments: message.images.map((image) => ({

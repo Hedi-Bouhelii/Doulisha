@@ -1857,5 +1857,23 @@
     "replyLabel": "Votre réponse, visible par tous",
     "cancel": "Annuler",
     "invite": "Donner mon avis"
+  },
+  "FollowNews": {
+    "subject": "{count, plural, one {Nouvelle sortie de {organizer}} other {# nouvelles sorties à découvrir}}",
+    "intro": "{count, plural, one {Un organisateur que vous suivez propose une sortie.} other {Les organisateurs que vous suivez proposent de nouvelles sorties.}}",
+    "more": "{count, plural, one {Et une autre dans votre fil.} other {Et # autres dans votre fil.}}",
+    "open": "Voir mon fil",
+    "why": "Vous recevez cet e-mail parce que vous suivez des organisateurs sur Doulisha.",
+    "stop": "Ne plus recevoir ces e-mails",
+    "setting": "Nouvelles sorties par e-mail",
+    "settingHint": "Un e-mail par jour au plus, quand un organisateur que vous suivez publie une sortie.",
+    "noEmail": "Ajoutez une adresse e-mail à votre compte pour les recevoir.",
+    "title": "Messages",
+    "stopTitle": "Ne plus recevoir les nouvelles sorties ?",
+    "stopHint": "Vous suivrez toujours vos organisateurs : leurs sorties restent dans votre fil. Les messages sur vos réservations continuent.",
+    "stopped": "C’est fait. Vous ne recevrez plus ces e-mails.",
+    "stoppedHint": "Vous pouvez les réactiver dans « Mon compte ».",
+    "badLink": "Ce lien n’est pas valable. Vous pouvez arrêter ces e-mails dans « Mon compte ».",
+    "account": "Mon compte"
   }
 }

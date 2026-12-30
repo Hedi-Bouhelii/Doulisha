@@ -17,14 +17,15 @@ import {
 import { getServerEnv, onlinePaymentsEnabled } from '@/env';
 
 import { createTracker } from './analytics';
-import { getSenders, sendBuyerNotice } from './messages';
+import { getSenders, sendBuyerNotice, sendFollowNews } from './messages';
+import { unsubscribeQuery } from './unsubscribe';
 import { whatsappDeps } from './whatsapp';
 
 /**
  * Secrets for the mock gateway and local uploads, derived from the auth secret
  * so local setup needs no extra variables. Real providers get their own keys.
  */
-export function derivedSecret(purpose: 'mock-payments' | 'uploads' | 'media') {
+export function derivedSecret(purpose: 'mock-payments' | 'uploads' | 'media' | 'unsubscribe') {
   return createHmac('sha256', getServerEnv().BETTER_AUTH_SECRET).update(purpose).digest('hex');
 }
 
@@ -60,6 +61,10 @@ export function getServiceDeps(): ServiceDeps {
   if (delivers.sms || delivers.email) {
     deps.notify = (notice) => sendBuyerNotice(notice, appUrl);
     deps.channels = delivers;
+  }
+  if (delivers.email) {
+    deps.sendNews = (news) =>
+      sendFollowNews(news, appUrl, unsubscribeQuery(news.userId, derivedSecret('unsubscribe')));
   }
   return deps;
 }
