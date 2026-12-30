@@ -9,4 +9,5 @@ export * from './details-schema';
 export * from './planner';
 export * from './planner-answers';
 export * from './question-bank';
+export * from './sentence';
 export type * from './types';

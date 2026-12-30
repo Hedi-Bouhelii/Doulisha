@@ -1302,6 +1302,12 @@
       "title": "What do you feel like doing?",
       "metaTitle": "Find something to do",
       "lead": "A few questions, then trips to join, places to go and a plan to share.",
+      "sentence": {
+        "label": "Or describe it in your words",
+        "placeholder": "An easy hike on Saturday with friends",
+        "submit": "Search",
+        "unknown": "We did not understand this sentence. Try an activity, a day or a town, or pick a picture."
+      },
       "progress": "Step {index} of {total}",
       "back": "Back",
       "startOver": "Start over",

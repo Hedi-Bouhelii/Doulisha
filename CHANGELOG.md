@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: describe your outing in a sentence (REC-02, 2026-12-30)
+
+- The Planner's first step takes a sentence in Arabic, French, English or Tunisian, also typed in Latin letters: "rando facile samedi entre amis". It fills in the answers it recognizes and asks only for the rest. No AI and no key needed; the sentence never leaves the browser.
+
 ### Added: save and share a plan (REC-06, 2026-12-30)
 
 - A plan is saved or shared from the results; the account is asked only then, and the action finishes by itself after signing in. `/plan/<id>` shows it with today's data and a preview image; its reader can make it their trip or plan something similar. "My plans" is in the account menu.

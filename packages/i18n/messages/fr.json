@@ -1302,6 +1302,12 @@
       "title": "Qu’avez-vous envie de faire ?",
       "metaTitle": "Trouver une idée de sortie",
       "lead": "Quelques questions, et voici des sorties à rejoindre, des lieux à découvrir et un plan à partager.",
+      "sentence": {
+        "label": "Ou décrivez-la avec vos mots",
+        "placeholder": "Une rando facile samedi entre amis",
+        "submit": "Chercher",
+        "unknown": "Nous n’avons pas compris cette phrase. Essayez une activité, un jour ou une ville, ou choisissez une image."
+      },
       "progress": "Étape {index} sur {total}",
       "back": "Retour",
       "startOver": "Recommencer",

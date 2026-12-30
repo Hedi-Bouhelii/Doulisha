@@ -28,6 +28,7 @@ import { ANSWERED, answerText, intentPhotos, type AnsweredField } from '@/lib/pl
 import { cn } from '@/lib/utils';
 
 import { PlannerResults } from './planner-results';
+import { SentenceForm } from './sentence-form';
 import { goTo, StepLink } from './step-link';
 import { usePlanActions } from './use-plan-actions';
 import { WhereStep, type Position } from './where-step';
@@ -71,7 +72,8 @@ export function PlannerFlow({ bank, isMember }: { bank: PlannerQuestion[]; isMem
 
   return (
     <div className="space-y-6">
-      {step.kind === 'intent' ? null : (
+      {/* A sentence may give the day and the town, and still not what to do. */}
+      {step.kind === 'intent' && given.length === 0 ? null : (
         <nav className="space-y-4" aria-label={t('yourAnswers')}>
           <div className="flex items-center justify-between gap-2">
             {back ? (
@@ -128,7 +130,18 @@ export function PlannerFlow({ bank, isMember }: { bank: PlannerQuestion[]; isMem
         ) : null}
       </header>
 
-      {step.kind === 'intent' ? <IntentTiles answers={answers} /> : null}
+      {step.kind === 'intent' ? (
+        <>
+          <IntentTiles answers={answers} />
+          <SentenceForm
+            answers={answers}
+            onAnswers={(found) => {
+              goTo(found, locale);
+              title.current?.focus({ preventScroll: true });
+            }}
+          />
+        </>
+      ) : null}
       {step.kind === 'question' ? (
         <>
           {step.question.field === 'area' ? (
