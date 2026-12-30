@@ -9,7 +9,7 @@ describe('placePath', () => {
     expect(placePath({ id, name: 'Grotte de l’Haouaria (entrée)' })).toBe(
       `/places/${id}-grotte-de-l-haouaria-entree`,
     );
-    expect(placePath({ id, name: 'شَاطئ راس الجبل' })).toBe(`/places/${id}-شاطى-راس-الجبل`);
+    expect(placePath({ id, name: 'شَاطئ راس الجبل' })).toBe(`/places/${id}-شاطي-راس-الجبل`);
   });
 
   it('is the id alone without a name', () => {
