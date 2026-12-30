@@ -39,7 +39,7 @@ Design in [tech-spec/phase-2.md](tech-spec/phase-2.md).
 | Task  | What                                                                           | Status |
 | ----- | ------------------------------------------------------------------------------ | ------ |
 | P2-01 | REC-03: answers schema, question bank, choice of the next question             | done   |
-| P2-02 | REC-04, REC-05: search, ranking, reasons, widening, refinements                | todo   |
+| P2-02 | REC-04, REC-05: search, ranking, reasons, widening, refinements                | done   |
 | P2-03 | REC-01: the flow at `/plan`, in the address bar, with location asked last (J8) | todo   |
 | P2-04 | REC-04: results on a map with cards                                            | todo   |
 | P2-05 | REC-06: join and "make it my trip", with the plan attached (J9, J10, INV-04)   | todo   |
@@ -231,6 +231,15 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - An order is one booking, whatever its number of tickets; only confirmed ones count. "Booked on Doulisha" is the share participants made themselves, against bookings the organizer added.
 - Not measured yet: organizers ready to pay (ask them), and the Planner's figures (phase 2). Numbers are too small for charts; the table is enough.
 - Tests: `kpis.test.ts`, `admin.int.test.ts`, `admin.spec.ts`.
+
+### P2-02 Search and ranking (REC-04, REC-05, done 2026-12-30)
+
+- Plan: the choice and the order as pure functions (`domain/planner-rank.ts`), one read for trips, one for places, one for what is close to the first choice.
+- Each part of the score gives its reason, so a card only says what the database says. The budget and full trips are never relaxed.
+- Distances are straight lines from the town (positions of the towns come from OpenStreetMap, in `packages/i18n`) or from the visitor's position, which is used for the search and not stored.
+- A trip whose address is hidden until booking is placed at its town.
+- The plan proposes no times: none of them would come from the data. Reviews join the score with P2-14.
+- Tests: `planner-rank.test.ts`; `planner.int.test.ts` compares 50 sessions with the database (R3), under 2 s each (R1), and asks every intent far from everything (R4).
 
 ### P2-01 Question bank (REC-01, REC-03, done 2026-12-30)
 

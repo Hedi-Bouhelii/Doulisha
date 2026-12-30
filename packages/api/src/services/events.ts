@@ -1,7 +1,8 @@
-import type { Db } from '@doulisha/db';
+import type { Db, Executor } from '@doulisha/db';
 import { schema } from '@doulisha/db';
-import { citiesMatching, cityName, citySpellings, type Locale } from '@doulisha/i18n';
+import { citiesMatching, cityName, cityPosition, citySpellings, type Locale } from '@doulisha/i18n';
 import type { MediaRef } from '@doulisha/storage';
+import { LEVELS, type Activity } from '@doulisha/templates';
 import {
   and,
   arrayOverlaps,
@@ -257,6 +258,64 @@ function toEventCard(
       : null,
     featured: event.featuredAt !== null,
   };
+}
+
+/**
+ * REC-04: upcoming public trips with what the Planner ranks on. The place is
+ * the town alone when the organizer reveals the address after booking.
+ */
+export async function listPlannerTrips(
+  db: Executor,
+  locale: Locale,
+  input: { activities: Activity[]; ids?: string[] | undefined },
+  now: Date,
+) {
+  const e = schema.events;
+  const rows = await db
+    .select({
+      event: e,
+      category: schema.categories,
+      templateName: schema.templates.name,
+      organizer: schema.organizerProfiles,
+    })
+    .from(e)
+    .innerJoin(schema.categories, eq(schema.categories.id, e.categoryId))
+    .innerJoin(schema.templates, eq(schema.templates.id, e.templateId))
+    .leftJoin(schema.organizerProfiles, eq(schema.organizerProfiles.id, e.organizerProfileId))
+    .where(
+      and(
+        ...publicListingConditions(now),
+        input.activities.length > 0 ? inArray(e.activity, input.activities) : undefined,
+        input.ids ? inArray(e.id, input.ids) : undefined,
+      ),
+    )
+    .orderBy(asc(e.startsAt), asc(e.id))
+    .limit(300);
+  const media = await loadMediaRefs(
+    db,
+    rows.map((row) => row.event.coverMediaId),
+  );
+  return rows.map((row) => {
+    const { event, organizer } = row;
+    const exact = event.locationHiddenUntilBooking ? null : event.location;
+    const card = toEventCard(row, locale, media);
+    return {
+      card,
+      facts: {
+        id: event.id,
+        startsAt: event.startsAt,
+        activity: event.activity,
+        level: LEVELS.find((level) => level === event.level) ?? null,
+        audience: event.audience,
+        priceFromMillimes: event.priceFromMillimes,
+        placesLeft: card.placesLeft,
+        verified: Boolean(organizer?.verifiedAt),
+        hasCover: Boolean(card.coverMedia ?? card.coverUrl),
+        organizer: organizer?.id ?? event.creatorId,
+        point: exact ?? (event.city ? cityPosition(event.city) : null),
+      },
+    };
+  });
 }
 
 /** Past public events of an organizer, latest first ("what they organized"). */

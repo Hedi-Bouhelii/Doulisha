@@ -32,7 +32,6 @@ export default async function AdminEventsPage({
         <Input
           type="search"
           name="q"
-          dir="auto"
           defaultValue={query}
           aria-label={t('search')}
           placeholder={t('search')}

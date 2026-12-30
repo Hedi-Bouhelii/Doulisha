@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: the Planner's search (REC-04, REC-05, 2026-12-30)
+
+- From the answers: trips to join, places to go and a ready plan, ordered by plain rules, each with the facts that ranked it. When nothing fits, the search looks further, then later, then close to the same wish, and says so. No screen yet.
+
 ### Added: the Planner's questions (REC-01, REC-03, 2026-12-30)
 
 - Questions, their order and their choices are data; the same answers always lead to the same question. Migration `0017_planner_questions.sql`, additive. No screen yet.
