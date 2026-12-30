@@ -9,7 +9,8 @@
  *
  * Arabic content needs review by a native speaker. TODO(i18n-review)
  */
-import { getTableName, isTable, sql } from 'drizzle-orm';
+import { levelForDifficulty, templateActivity } from '@doulisha/templates';
+import { eq, getTableName, isTable, sql } from 'drizzle-orm';
 
 import { createPoolDb, type PoolDb } from '../client';
 import { loadRootEnv, requireEnv } from '../load-env';
@@ -718,6 +719,18 @@ async function seed(tx: Tx) {
       },
     ])
     .returning();
+
+  // Planner metadata (EVT-08), as the wizard would pre-fill it.
+  for (const event of await tx.select().from(s.events)) {
+    const key = templateRows.find((t) => t.id === event.templateId)?.key ?? '';
+    await tx
+      .update(s.events)
+      .set({
+        activity: templateActivity[key] ?? null,
+        level: levelForDifficulty(event.details.difficulty),
+      })
+      .where(eq(s.events.id, event.id));
+  }
 
   await tx.insert(s.itinerarySteps).values([
     {

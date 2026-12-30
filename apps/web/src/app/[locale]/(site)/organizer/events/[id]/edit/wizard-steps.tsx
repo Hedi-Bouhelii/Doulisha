@@ -2,7 +2,16 @@
 
 import { cityNames, type Locale } from '@doulisha/i18n';
 import type { MediaRef } from '@doulisha/storage/delivery';
-import type { TemplateField } from '@doulisha/templates';
+import {
+  type Activity,
+  INTENT_ACTIVITIES,
+  INTENTS,
+  type Level,
+  LEVELS,
+  MAX_MOODS,
+  MOODS,
+  type TemplateField,
+} from '@doulisha/templates';
 import { useMutation } from '@tanstack/react-query';
 import {
   AlertCircle,
@@ -426,6 +435,7 @@ export function PlaceStep({ form, patchForm }: StepProps) {
 export function DetailsStep({ form, patchForm, fields }: StepProps & { fields: TemplateField[] }) {
   const t = useTranslations('Wizard');
   const tExplore = useTranslations('Explore');
+  const tPlanner = useTranslations('Planner');
   const locale = useLocale() as Locale;
   const setDetail = (key: string, value: unknown) =>
     patchForm({ details: { ...form.details, [key]: value } });
@@ -466,6 +476,66 @@ export function DetailsStep({ form, patchForm, fields }: StepProps & { fields: T
                 }
               />
               <Label htmlFor={`aud-${a}`}>{tExplore(`audience.${a}`)}</Label>
+            </div>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field id="activity" label={t('activity')} hint={t('activityHint')}>
+          <NativeSelect
+            id="activity"
+            value={form.activity}
+            onChange={(e) => patchForm({ activity: e.target.value as Activity | '' })}
+            data-testid="wizard-activity"
+          >
+            <option value="">{t('chooseActivity')}</option>
+            {INTENTS.map((intent) => (
+              <optgroup key={intent} label={tPlanner(`intents.${intent}`)}>
+                {INTENT_ACTIVITIES[intent].map((a: Activity) => (
+                  <option key={a} value={a}>
+                    {tPlanner(`activities.${a}`)}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </NativeSelect>
+        </Field>
+        {/* A template with its own difficulty (hiking) sets the level from it. */}
+        {fields.some((field) => field.key === 'difficulty') ? null : (
+          <Field id="level" label={t('level')}>
+            <NativeSelect
+              id="level"
+              value={form.level}
+              onChange={(e) => patchForm({ level: e.target.value as Level | '' })}
+            >
+              <option value="">{t('noLevel')}</option>
+              {LEVELS.map((level) => (
+                <option key={level} value={level}>
+                  {tPlanner(`levels.${level}`)}
+                </option>
+              ))}
+            </NativeSelect>
+          </Field>
+        )}
+      </div>
+
+      <fieldset>
+        <legend className="mb-2 text-sm font-medium">{t('moods', { max: MAX_MOODS })}</legend>
+        <div className="flex flex-wrap gap-x-5 gap-y-1">
+          {MOODS.map((mood) => (
+            <div key={mood} className="flex min-h-11 items-center gap-2">
+              <Checkbox
+                id={`mood-${mood}`}
+                checked={form.moods.includes(mood)}
+                disabled={!form.moods.includes(mood) && form.moods.length >= MAX_MOODS}
+                onCheckedChange={(checked) =>
+                  patchForm({
+                    moods: checked ? [...form.moods, mood] : form.moods.filter((x) => x !== mood),
+                  })
+                }
+              />
+              <Label htmlFor={`mood-${mood}`}>{tPlanner(`moods.${mood}`)}</Label>
             </div>
           ))}
         </div>

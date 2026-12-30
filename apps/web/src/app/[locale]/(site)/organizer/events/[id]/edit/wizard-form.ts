@@ -1,5 +1,6 @@
 import { fromTunisInput, type Locale, toTunisInput } from '@doulisha/i18n';
 import type { MediaRef } from '@doulisha/storage/delivery';
+import type { Activity, Level, Mood } from '@doulisha/templates';
 import { whatsappGroupSchema } from '@doulisha/validators';
 
 import { millimesToInput, parseDinars } from '@/lib/money';
@@ -35,6 +36,9 @@ export interface EventForm {
   whatsappGroup: string;
   minAge: string;
   audience: Audience[];
+  activity: Activity | '';
+  level: Level | '';
+  moods: Mood[];
   capacity: string;
   minToConfirm: string;
   waitlistEnabled: boolean;
@@ -103,6 +107,9 @@ export function toForm(event: EventRow, coverMedia: MediaRef | null = null): Eve
     whatsappGroup: text(event.whatsappGroupUrl),
     minAge: event.minAge === null ? '' : String(event.minAge),
     audience: event.audience as Audience[],
+    activity: event.activity ?? '',
+    level: event.level ?? '',
+    moods: event.moods,
     capacity: event.capacity === null ? '' : String(event.capacity),
     minToConfirm: event.minToConfirm === null ? '' : String(event.minToConfirm),
     waitlistEnabled: event.waitlistEnabled,
@@ -152,6 +159,9 @@ export function toPatch(form: EventForm): EventPatch {
       : {}),
     minAge: parseCount(form.minAge),
     audience: form.audience,
+    activity: form.activity || null,
+    level: form.level || null,
+    moods: form.moods,
     capacity: parseCount(form.capacity) || null,
     minToConfirm: parseCount(form.minToConfirm) || null,
     waitlistEnabled: form.waitlistEnabled,
@@ -239,6 +249,6 @@ export function toQuestionInputs(
 export function stepForProblem(problem: string): number {
   if (problem === 'title' || problem === 'organizer') return 0;
   if (problem === 'startsAt' || problem === 'endsAt' || problem === 'city') return 1;
-  if (problem.startsWith('details.')) return 2;
+  if (problem === 'activity' || problem.startsWith('details.')) return 2;
   return 3;
 }

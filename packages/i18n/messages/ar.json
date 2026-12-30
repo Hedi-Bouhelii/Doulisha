@@ -739,7 +739,8 @@
       "organizer": "بيع التذاكر يتطلب ملف منظّم: اختره في الخطوة الأولى.",
       "capacity": "الحد الأدنى للتأكيد يتجاوز عدد الأماكن.",
       "details": "أكمل: {field}.",
-      "invalid": "بعض التفاصيل غير صالحة."
+      "invalid": "بعض التفاصيل غير صالحة.",
+      "activity": "اختر النشاط (مرحلة التفاصيل)."
     },
     "yes": "نعم",
     "no": "لا",
@@ -764,7 +765,13 @@
     "whatsappGroupHint": "رابط دعوة المجموعة. لا يراه إلا من تأكّد مكانه.",
     "whatsappGroupInvalid": "الصق رابط دعوة يبدأ بـ chat.whatsapp.com.",
     "agreement": "قرأت <link>اتفاقية المنظّم</link> وأوافق عليها: أنا مسؤول عن فعاليتي وعن الاسترداد وعن بيانات المشاركين.",
-    "agreementRequired": "وافق على اتفاقية المنظّم لتتمكّن من النشر."
+    "agreementRequired": "وافق على اتفاقية المنظّم لتتمكّن من النشر.",
+    "activity": "النشاط",
+    "activityHint": "تستعمله دوليشة لاقتراح خرجتك.",
+    "chooseActivity": "اختر…",
+    "level": "المستوى (اختياري)",
+    "noLevel": "غير محدد",
+    "moods": "الأجواء (اختياري، {max} على الأكثر)"
   },
   "Host": {
     "newTitle": "ادعُ أصدقاءك",
@@ -1205,5 +1212,61 @@
     "done": "تمت المعالجة",
     "reopen": "إعادة الفتح",
     "handled": "تمت معالجتها"
+  },
+  "Planner": {
+    "intents": {
+      "sport": "رياضة",
+      "nature": "طبيعة",
+      "food": "أكل",
+      "culture": "ثقافة",
+      "relax": "استرخاء",
+      "night": "سهرة",
+      "kids": "مع الأطفال"
+    },
+    "activities": {
+      "running": "جري",
+      "workout": "رياضة في الهواء الطلق",
+      "cycling": "دراجات",
+      "ball_sports": "بادل، كرة قدم، كرة طائرة",
+      "swimming": "سباحة",
+      "climbing": "تسلق",
+      "water_sports": "رياضات مائية",
+      "hiking": "مشي في الطبيعة",
+      "beach": "شاطئ",
+      "forest_walk": "جولة في الغابة",
+      "camping": "تخييم",
+      "waterfall": "شلال",
+      "viewpoint": "إطلالة",
+      "cooking_class": "درس طبخ",
+      "food_tour": "جولة مأكولات",
+      "brunch": "فطور متأخر",
+      "picnic": "نزهة",
+      "museum": "متحف",
+      "medina_walk": "جولة في المدينة العتيقة",
+      "heritage_site": "موقع تاريخي",
+      "workshop": "ورشة",
+      "wellness": "سبا، حمام، يوغا",
+      "quiet_beach": "شاطئ هادئ",
+      "guest_house": "دار ضيافة",
+      "concert": "حفل موسيقي",
+      "party": "سهرة",
+      "show": "عرض",
+      "park": "حديقة",
+      "animals": "حيوانات",
+      "kids_activity": "نشاط للأطفال"
+    },
+    "levels": {
+      "easy": "سهل",
+      "moderate": "متوسط",
+      "challenging": "صعب"
+    },
+    "moods": {
+      "calm": "هادئ",
+      "adventure": "مغامرة",
+      "festive": "احتفالي",
+      "social": "تعارف",
+      "romantic": "رومنسي",
+      "discovery": "اكتشاف"
+    }
   }
 }

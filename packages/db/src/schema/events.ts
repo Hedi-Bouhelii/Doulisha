@@ -1,4 +1,5 @@
 import type { EventBrief, TemplateDefinitionData } from '@doulisha/templates';
+import type { Activity, Level, Mood } from '@doulisha/templates';
 import { sql } from 'drizzle-orm';
 import {
   type AnyPgColumn,
@@ -122,6 +123,14 @@ export const events = pgTable(
       .array()
       .notNull()
       .default(sql`'{}'::text[]`),
+    /** EVT-08: activity, level and moods the Planner recommends by; budget is `priceFromMillimes`. */
+    activity: text().$type<Activity>(),
+    level: text().$type<Level>(),
+    moods: text()
+      .array()
+      .$type<Mood[]>()
+      .notNull()
+      .default(sql`'{}'::text[]`),
 
     /** EVT-04 capacity. Null means unlimited. */
     capacity: integer(),
@@ -161,6 +170,7 @@ export const events = pgTable(
     index().on(t.templateId),
     index().on(t.categoryId),
     index().on(t.city),
+    index().on(t.activity),
     index('events_location_gist').using('gist', t.location),
     index('events_title_trgm').using(
       'gin',

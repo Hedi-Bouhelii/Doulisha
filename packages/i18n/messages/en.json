@@ -739,7 +739,8 @@
       "organizer": "Selling tickets needs an organizer profile: choose one in the first step.",
       "capacity": "The minimum to confirm is above the capacity.",
       "details": "Fill in: {field}.",
-      "invalid": "Some details are invalid."
+      "invalid": "Some details are invalid.",
+      "activity": "Choose the activity (Details step)."
     },
     "yes": "Yes",
     "no": "No",
@@ -764,7 +765,13 @@
     "whatsappGroupHint": "The group’s invitation link. Only people whose place is confirmed see it.",
     "whatsappGroupInvalid": "Paste an invitation link that starts with chat.whatsapp.com.",
     "agreement": "I have read and accept the <link>organizer agreement</link>: I am responsible for my event, for refunds and for participants’ data.",
-    "agreementRequired": "Accept the organizer agreement to publish."
+    "agreementRequired": "Accept the organizer agreement to publish.",
+    "activity": "Activity",
+    "activityHint": "Doulisha uses it to recommend your trip.",
+    "chooseActivity": "Choose…",
+    "level": "Level (optional)",
+    "noLevel": "Not specified",
+    "moods": "Mood (optional, up to {max})"
   },
   "Host": {
     "newTitle": "Invite your friends",
@@ -1205,5 +1212,61 @@
     "done": "Mark as handled",
     "reopen": "Open again",
     "handled": "Handled"
+  },
+  "Planner": {
+    "intents": {
+      "sport": "Sport",
+      "nature": "Nature",
+      "food": "Food",
+      "culture": "Culture",
+      "relax": "Relax",
+      "night": "Night out",
+      "kids": "With kids"
+    },
+    "activities": {
+      "running": "Running",
+      "workout": "Outdoor workout",
+      "cycling": "Cycling",
+      "ball_sports": "Padel, football, volleyball",
+      "swimming": "Swimming",
+      "climbing": "Climbing",
+      "water_sports": "Water sports",
+      "hiking": "Hiking",
+      "beach": "Beach",
+      "forest_walk": "Forest walk",
+      "camping": "Camping",
+      "waterfall": "Waterfall",
+      "viewpoint": "Viewpoint",
+      "cooking_class": "Cooking class",
+      "food_tour": "Food tour",
+      "brunch": "Brunch",
+      "picnic": "Picnic",
+      "museum": "Museum",
+      "medina_walk": "Medina walk",
+      "heritage_site": "Historic site",
+      "workshop": "Workshop",
+      "wellness": "Spa, hammam, yoga",
+      "quiet_beach": "Quiet beach",
+      "guest_house": "Guest house",
+      "concert": "Concert",
+      "party": "Party",
+      "show": "Show",
+      "park": "Park",
+      "animals": "Animals",
+      "kids_activity": "Activity for children"
+    },
+    "levels": {
+      "easy": "Easy",
+      "moderate": "Moderate",
+      "challenging": "Challenging"
+    },
+    "moods": {
+      "calm": "Calm",
+      "adventure": "Adventure",
+      "festive": "Festive",
+      "social": "Meeting people",
+      "romantic": "Romantic",
+      "discovery": "Discovery"
+    }
   }
 }

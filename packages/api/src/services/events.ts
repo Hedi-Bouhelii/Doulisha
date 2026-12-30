@@ -154,9 +154,9 @@ export function textSearchCondition(query: string): SQL {
   // "سوسة" also finds an event saved in "Sousse" (F-12).
   const towns = citiesMatching(query);
   return or(
-    towns.length > 0 ? inAnySpelling(towns) : undefined,
     sql`immutable_unaccent(lower(${schema.events.title})) like ${needle}`,
     sql`immutable_unaccent(lower(coalesce(${schema.events.city}, ''))) like ${needle}`,
+    towns.length > 0 ? inAnySpelling(towns) : undefined,
   )!;
 }
 

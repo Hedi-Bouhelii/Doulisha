@@ -3602,6 +3602,88 @@ declare const events: drizzle_orm_pg_core.PgTableWithColumns<{
             }, {}, {}, drizzle_orm.ColumnBuilderExtraConfig>;
             size: undefined;
         }>;
+        activity: drizzle_orm_pg_core.PgColumn<{
+            name: "activity";
+            tableName: "events";
+            dataType: "string";
+            columnType: "PgText";
+            data: "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "camping" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "wellness" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity";
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {
+            $type: "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "camping" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "wellness" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity";
+        }>;
+        level: drizzle_orm_pg_core.PgColumn<{
+            name: "level";
+            tableName: "events";
+            dataType: "string";
+            columnType: "PgText";
+            data: "easy" | "moderate" | "challenging";
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {
+            $type: "easy" | "moderate" | "challenging";
+        }>;
+        moods: drizzle_orm_pg_core.PgColumn<{
+            name: "moods";
+            tableName: "events";
+            dataType: "array";
+            columnType: "PgArray";
+            data: ("calm" | "adventure" | "festive" | "social" | "romantic" | "discovery")[];
+            driverParam: string | string[];
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: drizzle_orm.Column<{
+                name: "";
+                tableName: "events";
+                dataType: "string";
+                columnType: "PgText";
+                data: string;
+                driverParam: string;
+                notNull: false;
+                hasDefault: false;
+                isPrimaryKey: false;
+                isAutoincrement: false;
+                hasRuntimeDefault: false;
+                enumValues: [string, ...string[]];
+                baseColumn: never;
+                identity: undefined;
+                generated: undefined;
+            }, {}, {}>;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {
+            baseBuilder: drizzle_orm_pg_core.PgColumnBuilder<{
+                name: "";
+                dataType: "string";
+                columnType: "PgText";
+                data: string;
+                enumValues: [string, ...string[]];
+                driverParam: string;
+            }, {}, {}, drizzle_orm.ColumnBuilderExtraConfig>;
+            size: undefined;
+            $type: ("calm" | "adventure" | "festive" | "social" | "romantic" | "discovery")[];
+        }>;
         capacity: drizzle_orm_pg_core.PgColumn<{
             name: "capacity";
             tableName: "events";
@@ -3762,7 +3844,7 @@ declare const events: drizzle_orm_pg_core.PgTableWithColumns<{
             tableName: "events";
             dataType: "string";
             columnType: "PgEnumColumn";
-            data: "flexible" | "moderate" | "strict";
+            data: "moderate" | "flexible" | "strict";
             driverParam: string;
             notNull: true;
             hasDefault: true;
@@ -10935,7 +11017,7 @@ interface Context {
 }
 
 /** What an event needs before it can be published; each key maps to a message. */
-type PublishProblem = 'title' | 'startsAt' | 'endsAt' | 'city' | 'tickets' | 'paidTickets' | 'organizer' | 'capacity' | `details.${string}`;
+type PublishProblem = 'title' | 'startsAt' | 'endsAt' | 'city' | 'tickets' | 'paidTickets' | 'organizer' | 'capacity' | 'activity' | `details.${string}`;
 
 /** Social providers a member can connect to their account (ACC-01, ADR 0019). */
 declare const SOCIAL_PROVIDERS: readonly ["google", "facebook", "apple"];
@@ -13020,6 +13102,88 @@ declare const explorableTables: {
                 }, {}, {}, drizzle_orm.ColumnBuilderExtraConfig>;
                 size: undefined;
             }>;
+            activity: drizzle_orm_pg_core.PgColumn<{
+                name: "activity";
+                tableName: "events";
+                dataType: "string";
+                columnType: "PgText";
+                data: "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "camping" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "wellness" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity";
+                driverParam: string;
+                notNull: false;
+                hasDefault: false;
+                isPrimaryKey: false;
+                isAutoincrement: false;
+                hasRuntimeDefault: false;
+                enumValues: [string, ...string[]];
+                baseColumn: never;
+                identity: undefined;
+                generated: undefined;
+            }, {}, {
+                $type: "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "camping" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "wellness" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity";
+            }>;
+            level: drizzle_orm_pg_core.PgColumn<{
+                name: "level";
+                tableName: "events";
+                dataType: "string";
+                columnType: "PgText";
+                data: "easy" | "moderate" | "challenging";
+                driverParam: string;
+                notNull: false;
+                hasDefault: false;
+                isPrimaryKey: false;
+                isAutoincrement: false;
+                hasRuntimeDefault: false;
+                enumValues: [string, ...string[]];
+                baseColumn: never;
+                identity: undefined;
+                generated: undefined;
+            }, {}, {
+                $type: "easy" | "moderate" | "challenging";
+            }>;
+            moods: drizzle_orm_pg_core.PgColumn<{
+                name: "moods";
+                tableName: "events";
+                dataType: "array";
+                columnType: "PgArray";
+                data: ("calm" | "adventure" | "festive" | "social" | "romantic" | "discovery")[];
+                driverParam: string | string[];
+                notNull: true;
+                hasDefault: true;
+                isPrimaryKey: false;
+                isAutoincrement: false;
+                hasRuntimeDefault: false;
+                enumValues: [string, ...string[]];
+                baseColumn: drizzle_orm.Column<{
+                    name: "";
+                    tableName: "events";
+                    dataType: "string";
+                    columnType: "PgText";
+                    data: string;
+                    driverParam: string;
+                    notNull: false;
+                    hasDefault: false;
+                    isPrimaryKey: false;
+                    isAutoincrement: false;
+                    hasRuntimeDefault: false;
+                    enumValues: [string, ...string[]];
+                    baseColumn: never;
+                    identity: undefined;
+                    generated: undefined;
+                }, {}, {}>;
+                identity: undefined;
+                generated: undefined;
+            }, {}, {
+                baseBuilder: drizzle_orm_pg_core.PgColumnBuilder<{
+                    name: "";
+                    dataType: "string";
+                    columnType: "PgText";
+                    data: string;
+                    enumValues: [string, ...string[]];
+                    driverParam: string;
+                }, {}, {}, drizzle_orm.ColumnBuilderExtraConfig>;
+                size: undefined;
+                $type: ("calm" | "adventure" | "festive" | "social" | "romantic" | "discovery")[];
+            }>;
             capacity: drizzle_orm_pg_core.PgColumn<{
                 name: "capacity";
                 tableName: "events";
@@ -13180,7 +13344,7 @@ declare const explorableTables: {
                 tableName: "events";
                 dataType: "string";
                 columnType: "PgEnumColumn";
-                data: "flexible" | "moderate" | "strict";
+                data: "moderate" | "flexible" | "strict";
                 driverParam: string;
                 notNull: true;
                 hasDefault: true;
@@ -15518,7 +15682,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 when?: "today" | "tonight" | "weekend" | "week" | "month" | undefined;
                 price?: "paid" | "free" | undefined;
                 maxPriceMillimes?: number | undefined;
-                audience?: ("couple" | "friends" | "solo" | "family" | "kids")[] | undefined;
+                audience?: ("kids" | "couple" | "friends" | "solo" | "family")[] | undefined;
                 available?: boolean | undefined;
                 near?: {
                     lat: number;
@@ -15644,6 +15808,9 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                     locationHiddenUntilBooking: boolean;
                     minAge: number | null;
                     audience: string[];
+                    activity: "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "camping" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "wellness" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity" | null;
+                    level: "easy" | "moderate" | "challenging" | null;
+                    moods: ("calm" | "adventure" | "festive" | "social" | "romantic" | "discovery")[];
                     capacity: number | null;
                     minToConfirm: number | null;
                     waitlistEnabled: boolean;
@@ -15653,7 +15820,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                     bookingOpensAt: Date | null;
                     bookingClosesAt: Date | null;
                     brief: EventBrief;
-                    cancellationPolicy: "flexible" | "moderate" | "strict";
+                    cancellationPolicy: "moderate" | "flexible" | "strict";
                     details: Record<string, unknown>;
                     whatsappGroupUrl: string | null;
                     announced: AnnouncedEvent | null;
@@ -15744,7 +15911,10 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                     locationHiddenUntilBooking?: boolean | undefined;
                     whatsappGroupUrl?: string | null | undefined;
                     minAge?: number | null | undefined;
-                    audience?: ("couple" | "friends" | "solo" | "family" | "kids")[] | undefined;
+                    audience?: ("kids" | "couple" | "friends" | "solo" | "family")[] | undefined;
+                    activity?: "running" | "workout" | "cycling" | "ball_sports" | "swimming" | "climbing" | "water_sports" | "hiking" | "beach" | "forest_walk" | "camping" | "waterfall" | "viewpoint" | "cooking_class" | "food_tour" | "brunch" | "picnic" | "museum" | "medina_walk" | "heritage_site" | "workshop" | "wellness" | "quiet_beach" | "guest_house" | "concert" | "party" | "show" | "park" | "animals" | "kids_activity" | null | undefined;
+                    level?: "easy" | "moderate" | "challenging" | null | undefined;
+                    moods?: ("calm" | "adventure" | "festive" | "social" | "romantic" | "discovery")[] | undefined;
                     capacity?: number | null | undefined;
                     minToConfirm?: number | null | undefined;
                     waitlistEnabled?: boolean | undefined;
@@ -15757,7 +15927,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                         rules?: string | undefined;
                         safety?: string | undefined;
                     } | undefined;
-                    cancellationPolicy?: "flexible" | "moderate" | "strict" | undefined;
+                    cancellationPolicy?: "moderate" | "flexible" | "strict" | undefined;
                     visibility?: "private" | "public" | "unlisted" | undefined;
                     details?: Record<string, unknown> | undefined;
                     organizerProfileId?: string | null | undefined;
@@ -16003,7 +16173,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                     city: string | null;
                     coverUrl: string | null;
                     coverMedia: MediaRef | null;
-                    cancellationPolicy: "flexible" | "moderate" | "strict";
+                    cancellationPolicy: "moderate" | "flexible" | "strict";
                     status: "draft" | "published" | "full" | "closed" | "ongoing" | "completed" | "cancelled";
                 };
                 tickets: {

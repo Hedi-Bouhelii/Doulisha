@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: activity, level and mood on events (EVT-08, 2026-12-30)
+
+- The wizard asks for the activity (required for public events), the level and the mood, so the Planner can recommend the trip. Migration `0012_planner_metadata.sql`, additive.
+
 ### Added: feedback button and town names in three languages (F-10, F-12, 2026-12-30)
 
 - Organizers can report a problem or suggest an idea from any page of their space; admins read them at `/admin/feedback`. Migration `0011_feedback.sql`, additive.

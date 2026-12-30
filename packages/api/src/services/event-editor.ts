@@ -3,7 +3,9 @@ import { schema } from '@doulisha/db';
 import type { Locale } from '@doulisha/i18n';
 import {
   buildDetailsSchema,
+  levelForDifficulty,
   localizeBrief,
+  templateActivity,
   type TemplateDefinitionData,
 } from '@doulisha/templates';
 import type {
@@ -110,6 +112,7 @@ export async function createDraft(
       registrationType: def.registrationTypes[0] ?? 'free_rsvp',
       cancellationPolicy: def.cancellationPolicy,
       brief: localizeBrief(def.defaultBrief, input.language),
+      activity: templateActivity[template.key] ?? null,
     })
     .returning({ id: schema.events.id });
   // One ticket type is ready from the start: the organizer only sets its price.
@@ -208,6 +211,8 @@ export async function updateEvent(
     const template = await loadTemplate(db, event.templateId);
     details = validateDetails(template.definition, { ...event.details, ...patch.details });
   }
+  // A hike's difficulty is its level: the organizer is not asked twice (EVT-08).
+  const level = levelForDifficulty(details.difficulty);
   const { details: _ignored, coverMediaId: newCover, ...rest } = patch;
   const coverMediaId = await attachableMedia(db, actor, newCover, 'cover');
   // A new cover (or none) replaces any cover uploaded before MED.
@@ -220,7 +225,13 @@ export async function updateEvent(
   });
   await db
     .update(schema.events)
-    .set({ ...rest, ...cover, details, ...(announced === undefined ? {} : { announced }) })
+    .set({
+      ...rest,
+      ...cover,
+      details,
+      ...(level ? { level } : {}),
+      ...(announced === undefined ? {} : { announced }),
+    })
     .where(eq(schema.events.id, eventId));
   if (coverMediaId) {
     await db.update(schema.media).set({ eventId }).where(eq(schema.media.id, coverMediaId));

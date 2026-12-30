@@ -1,3 +1,4 @@
+import { ACTIVITIES, LEVELS, MAX_MOODS, MOODS } from '@doulisha/templates';
 import { z } from 'zod';
 
 import { localeSchema, millimesSchema, phoneInputSchema } from './common';
@@ -64,6 +65,10 @@ export const eventPatchSchema = z.object({
   whatsappGroupUrl: whatsappGroupSchema.nullish(),
   minAge: z.number().int().min(0).max(99).nullish(),
   audience: z.array(audienceSchema).max(5).optional(),
+  /** EVT-08: what the Planner matches answers against. */
+  activity: z.enum(ACTIVITIES).nullish(),
+  level: z.enum(LEVELS).nullish(),
+  moods: z.array(z.enum(MOODS)).max(MAX_MOODS).optional(),
   capacity: z.number().int().min(1).max(100_000).nullish(),
   minToConfirm: z.number().int().min(1).max(100_000).nullish(),
   waitlistEnabled: z.boolean().optional(),

@@ -23,7 +23,7 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | P1-15 | F-09: organizer terms and agreement at first publish                        | done   |
 | P1-16 | F-10: feedback button (ORG-03)                                              | done   |
 | P1-17 | F-12: city names in Arabic                                                  | done   |
-| P1-18 | EVT-08: Planner metadata                                                    | todo   |
+| P1-18 | EVT-08: Planner metadata                                                    | done   |
 | P1-19 | PLC-01, PLC-03: places import, coverage report, attribution                 | todo   |
 | P1-20 | EVT-02: pick a catalog place, which gives the event coordinates             | todo   |
 | P1-21 | STU-01: poster and story templates, editable text                           | todo   |
@@ -140,3 +140,12 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - Shown in the reader's language on cards, event pages, tickets, PDF, share images, messages and organizer pages. A town we do not know stays as typed.
 - A search or city filter in one language finds the others ("سوسة" finds "Sousse"), and the city picker lists each town once. The wizard and the account page suggest the names.
 - Tests: `cities.test.ts`, `wall-safety.int.test.ts`, `feedback.spec.ts`.
+
+### P1-18 Planner metadata (EVT-08, done 2026-12-30)
+
+- Plan: one activity (from the Planner's question bank, cahier 3.4), one level and up to three moods per event, asked in the wizard's Details step.
+- The activity is pre-filled from the template when there is no doubt (hike, concert, workshop, padel) and required to publish a public event. A hike's difficulty sets its level, so it is not asked twice.
+- Budget is not asked or stored: the Planner reads the lowest price.
+- New dependency link: `@doulisha/validators` uses `@doulisha/templates`, where the lists live.
+- Migration `0012_planner_metadata.sql`, additive; it fills the new columns of existing events. To undo: `alter table events drop column activity, drop column level, drop column moods;`.
+- Tests: `planner.test.ts`, `publish.test.ts`, `wizard-form.test.ts`, `messages.int.test.ts` (publishing).

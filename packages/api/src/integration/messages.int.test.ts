@@ -414,7 +414,8 @@ it('lets a ticket in once, even when two phones scan it together (J5)', async ()
 });
 
 it('publishes only once the organizer agreement is accepted, and asks once (F-09)', async () => {
-  const draft = () => createEvent(0, { status: 'draft', details: { difficulty: 2 } });
+  const draft = () =>
+    createEvent(0, { status: 'draft', activity: 'hiking', details: { difficulty: 2 } });
   const publish = async (agreement?: boolean) => {
     const { id } = await draft();
     return publishEvent(db, deps, organizer, id, agreement === undefined ? {} : { agreement });
