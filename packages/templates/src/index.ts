@@ -7,4 +7,6 @@ export * from './definition-schema';
 export * from './definitions';
 export * from './details-schema';
 export * from './planner';
+export * from './planner-answers';
+export * from './question-bank';
 export type * from './types';

@@ -17,6 +17,7 @@ import { membersRouter } from './routers/members';
 import { placesRouter } from './routers/places';
 import { safetyRouter } from './routers/safety';
 import { wallRouter } from './routers/wall';
+import { plannerRouter } from './routers/planner';
 import { whatsappRouter } from './routers/whatsapp';
 import { createCallerFactory, router } from './trpc';
 
@@ -36,6 +37,7 @@ export const appRouter = router({
   wall: wallRouter,
   safety: safetyRouter,
   whatsapp: whatsappRouter,
+  planner: plannerRouter,
   members: membersRouter,
   places: placesRouter,
   uploads: uploadsRouter,

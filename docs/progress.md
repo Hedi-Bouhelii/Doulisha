@@ -38,7 +38,7 @@ Design in [tech-spec/phase-2.md](tech-spec/phase-2.md).
 
 | Task  | What                                                                           | Status |
 | ----- | ------------------------------------------------------------------------------ | ------ |
-| P2-01 | REC-03: answers schema, question bank, choice of the next question             | todo   |
+| P2-01 | REC-03: answers schema, question bank, choice of the next question             | done   |
 | P2-02 | REC-04, REC-05: search, ranking, reasons, widening, refinements                | todo   |
 | P2-03 | REC-01: the flow at `/plan`, in the address bar, with location asked last (J8) | todo   |
 | P2-04 | REC-04: results on a map with cards                                            | todo   |
@@ -231,3 +231,10 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - An order is one booking, whatever its number of tickets; only confirmed ones count. "Booked on Doulisha" is the share participants made themselves, against bookings the organizer added.
 - Not measured yet: organizers ready to pay (ask them), and the Planner's figures (phase 2). Numbers are too small for charts; the table is enough.
 - Tests: `kpis.test.ts`, `admin.int.test.ts`, `admin.spec.ts`.
+
+### P2-01 Question bank (REC-01, REC-03, done 2026-12-31)
+
+- Plan: the answers as one schema shared by the address bar, links and the AI; the questions as data; the next question as a pure function.
+- At most four questions after the intent, one per answer, the place always last. Changing an answer keeps the others; only an activity of another intent is asked again.
+- Admins may change words, order, choices and intents, never the values, which the search has to understand. The editor comes with P2-10.
+- Tests: `question-bank.test.ts` goes through every intent.

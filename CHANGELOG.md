@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: the Planner's questions (REC-01, REC-03, 2026-12-31)
+
+- Questions, their order and their choices are data; the same answers always lead to the same question. Migration `0017_planner_questions.sql`, additive. No screen yet.
+
 ### Added: key figures of the pilot (ADM-02, 2026-12-30)
 
 - `/admin/kpis` compares active organizers, trips published, bookings and the share made on Doulisha with the pilot's goals, month by month.
