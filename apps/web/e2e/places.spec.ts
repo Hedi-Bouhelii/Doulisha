@@ -13,6 +13,7 @@ test('an organizer picks a known place and visitors get directions', async ({ pa
     title: `E2E Lieu ${Date.now().toString(36)}`,
     place: { search: 'zaghouan djebel', name: 'Djebel Zaghouan' },
   });
+  await page.getByRole('tab', { name: 'Détails' }).click();
   const directions = page.getByTestId('directions');
   await expect(directions).toHaveAttribute('href', /destination=36\.35\d+,10\.11\d+/);
   await expect(page.getByRole('link', { name: '© OpenStreetMap contributors' })).toHaveAttribute(

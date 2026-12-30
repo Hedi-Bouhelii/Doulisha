@@ -47,7 +47,7 @@ export function Captions({
       </h2>
       <p className="mb-5 text-sm text-muted-foreground">{t('captionsHint')}</p>
       <LanguageTabs value={locale} onChange={setLocale} testId="caption-language" />
-      <div className="mt-5 grid gap-5 lg:grid-cols-3">
+      <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-3">
         {CAPTION_NETWORKS.map((network) => (
           <div
             key={network}

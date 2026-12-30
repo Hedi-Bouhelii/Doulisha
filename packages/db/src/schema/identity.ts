@@ -287,7 +287,6 @@ export const verifications = pgTable(
   ],
 );
 
-/** COM-04 per type and channel (table in MVP, settings UI in V1). */
 /**
  * WAP-02: the WhatsApp number an organizer proved is theirs, and the alerts
  * they want on it. A new number waits in `pendingPhone` until its code is typed.
@@ -313,6 +312,7 @@ export const whatsappLinks = pgTable('whatsapp_links', {
   ...timestamps(),
 });
 
+/** COM-04 per type and channel (table in MVP, settings UI in V1). */
 export const notificationPreferences = pgTable(
   'notification_preferences',
   {

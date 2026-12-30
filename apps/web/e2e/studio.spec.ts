@@ -37,6 +37,12 @@ test('an organizer makes a poster and a caption from an event', async ({
   await page.getByTestId('poster-download').click();
   expect((await download).suggestedFilename()).toMatch(/^doulisha-.+-story\.jpg$/);
 
+  // The long booking link must not make the page wider than a phone.
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+
   // Captions in another language than the screen, with the tracked link.
   const instagram = page.getByTestId('caption-instagram');
   await expect(instagram).toHaveValue(new RegExp(`${title}[^]*utm_source=instagram`));
