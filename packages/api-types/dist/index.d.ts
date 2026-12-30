@@ -2900,6 +2900,8 @@ declare const INTENT_ACTIVITIES: {
     readonly kids: readonly ["park", "animals", "kids_activity"];
 };
 type Intent = keyof typeof INTENT_ACTIVITIES;
+declare const LEVELS: readonly ["easy", "moderate", "challenging"];
+type Level = (typeof LEVELS)[number];
 
 type PlannerIntent = Intent | 'surprise';
 /** Answers a question can set. */
@@ -16869,13 +16871,37 @@ declare const explorableTables: {
 };
 type ExplorableTable = keyof typeof explorableTables;
 
-type ChatRole = 'organizer' | 'member';
-
-/** Someone we could not write to: the organizer calls them, or writes on WhatsApp. */
-interface Unreached {
-    name: string;
-    phone: string | null;
+interface Point {
+    lat: number;
+    lng: number;
 }
+/** A line of facts under a card; the site translates it. */
+type Reason = {
+    code: 'distance';
+    km: number;
+} | {
+    code: 'free';
+} | {
+    code: 'withinBudget';
+} | {
+    code: 'level';
+    level: Level;
+} | {
+    code: 'placesLeft';
+    count: number;
+} | {
+    code: 'verified';
+} | {
+    code: 'famous';
+} | {
+    code: 'family';
+} | {
+    code: 'indoor';
+} | {
+    code: 'scenic';
+};
+/** What had to be relaxed to find something, said on the page. */
+type Widened = 'distance' | 'dates' | 'activity';
 
 /** Data an event card needs (DSC-03 cards, template "Trending events"). */
 interface EventCardDto {
@@ -16907,6 +16933,50 @@ interface EventCardDto {
         verified: boolean;
     } | null;
     featured: boolean;
+}
+
+interface PlannerPlace {
+    id: string;
+    /** Null when OpenStreetMap has no name: show its kind. */
+    name: string | null;
+    kind: string;
+    governorate: string;
+    point: Point;
+}
+interface PlannerResults {
+    /** The town or position distances are measured from. */
+    center: Point | null;
+    trips: {
+        event: EventCardDto;
+        /** The town alone when the organizer hides the address. */
+        point: Point | null;
+        reasons: Reason[];
+    }[];
+    tripsWidened: Widened | null;
+    places: (PlannerPlace & {
+        reasons: Reason[];
+    })[];
+    placesWidened: Widened | null;
+    /** One combination to start from: the first choice, then things close to it. */
+    plan: {
+        trip: {
+            id: string;
+            title: string;
+            slug: string;
+        } | null;
+        /** `km` is the distance from the previous stop. */
+        stops: (PlannerPlace & {
+            km: number | null;
+        })[];
+    } | null;
+}
+
+type ChatRole = 'organizer' | 'member';
+
+/** Someone we could not write to: the organizer calls them, or writes on WhatsApp. */
+interface Unreached {
+    name: string;
+    phone: string | null;
 }
 
 /** ACC-06 choices shown today: friends-only options wait for friendships (Q27). */
@@ -18737,6 +18807,17 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
         questions: _trpc_server.TRPCQueryProcedure<{
             input: void;
             output: PlannerQuestion[];
+            meta: object;
+        }>;
+        results: _trpc_server.TRPCMutationProcedure<{
+            input: {
+                answers: Record<string, unknown>;
+                position?: {
+                    lat: number;
+                    lng: number;
+                } | undefined;
+            };
+            output: PlannerResults;
             meta: object;
         }>;
     }>>;

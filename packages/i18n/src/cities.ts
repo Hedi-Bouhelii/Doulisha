@@ -1,3 +1,4 @@
+import { CITY_POSITIONS } from './city-positions';
 import type { Locale } from './locales';
 
 /**
@@ -159,6 +160,12 @@ export function cityName(city: string | null | undefined, locale: Locale): strin
 export function cityName(city: string | null | undefined, locale: Locale): string | null {
   if (!city) return city ?? null;
   return byKey.get(key(city))?.[locale] ?? city;
+}
+
+/** Where a town is; null when we do not know it. */
+export function cityPosition(city: string): { lat: number; lng: number } | null {
+  const position = CITY_POSITIONS[byKey.get(key(city))?.fr ?? ''];
+  return position ? { lat: position[0], lng: position[1] } : null;
 }
 
 /** Every known name in one language, for suggestion lists. */

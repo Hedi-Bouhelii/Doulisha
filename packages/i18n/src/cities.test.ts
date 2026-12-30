@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { citiesMatching, cityName, cityNames, citySpellings } from './cities';
+import { citiesMatching, cityName, cityNames, cityPosition, citySpellings } from './cities';
 import { locales } from './locales';
 
 describe('city names (F-12)', () => {
@@ -31,5 +31,16 @@ describe('city names (F-12)', () => {
     expect(citySpellings('Oued Ellil')).toEqual(['Oued Ellil']);
     expect(citiesMatching('الحمام')).toContain('Hammamet');
     expect(citiesMatching('s')).toEqual([]);
+  });
+
+  it('knows where every town is, in Tunisia', () => {
+    for (const city of cityNames('ar')) {
+      const { lat, lng } = cityPosition(city)!;
+      expect(lat).toBeGreaterThan(30.2);
+      expect(lat).toBeLessThan(37.6);
+      expect(lng).toBeGreaterThan(7.5);
+      expect(lng).toBeLessThan(11.6);
+    }
+    expect(cityPosition('Atlantis')).toBeNull();
   });
 });
