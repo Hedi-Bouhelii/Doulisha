@@ -157,7 +157,7 @@ const byKey = new Map(
 export function cityName(city: string, locale: Locale): string;
 export function cityName(city: string | null | undefined, locale: Locale): string | null;
 export function cityName(city: string | null | undefined, locale: Locale): string | null {
-  if (!city) return null;
+  if (!city) return city ?? null;
   return byKey.get(key(city))?.[locale] ?? city;
 }
 

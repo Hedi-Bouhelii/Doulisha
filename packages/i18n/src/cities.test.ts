@@ -14,6 +14,8 @@ describe('city names (F-12)', () => {
   it('keeps a name it does not know, and an empty one empty', () => {
     expect(cityName('Oued Ellil', 'ar')).toBe('Oued Ellil');
     expect(cityName(null, 'ar')).toBeNull();
+    // An empty form field stays text.
+    expect(cityName('', 'ar')).toBe('');
   });
 
   it('has one distinct name per town and language', () => {
