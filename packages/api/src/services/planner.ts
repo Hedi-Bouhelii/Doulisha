@@ -108,6 +108,15 @@ async function readPlaces(
     .limit(options.limit);
 }
 
+/**
+ * To about a kilometre: a failed query is logged with its values, and an exact
+ * position must not be. Distances are then measured from the exact one.
+ */
+const roughly = ({ lat, lng }: Point): Point => ({
+  lat: Math.round(lat * 100) / 100,
+  lng: Math.round(lng * 100) / 100,
+});
+
 const placeFacts = (row: PlaceRow): PlaceFacts => ({
   id: row.id,
   name: row.name,
@@ -145,7 +154,7 @@ export async function plannerResults(
       { activities: wantedActivities({ ...answers, activity: undefined }) },
       now,
     ),
-    readPlaces(db, [...new Set(kinds)], center, { limit: PLACE_CANDIDATES }),
+    readPlaces(db, [...new Set(kinds)], center && roughly(center), { limit: PLACE_CANDIDATES }),
   ]);
   const cards = new Map(tripRows.map((row) => [row.card.id, row.card]));
   const rows = new Map(placeRows.map((row) => [row.id, row]));
