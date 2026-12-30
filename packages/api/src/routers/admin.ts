@@ -13,6 +13,8 @@ import {
   setEventFeatured,
   setEventHidden,
 } from '../services/moderation';
+import { loadQuestionBank } from '../services/planner';
+import { plannerReport, updatePlannerQuestion } from '../services/planner-report';
 import { listTemplates, updateTemplate } from '../services/templates-admin';
 import { listVerifications, setVerified } from '../services/verification';
 import { roleProcedure, router } from '../trpc';
@@ -46,6 +48,26 @@ export const adminRouter = router({
 
   /** Admins only: the pilot's figures, month by month (ADM-02). */
   kpis: adminProcedure.query(({ ctx }) => pilotKpis(ctx.db)),
+
+  /** Admins only: the Planner's funnel and the searches without a trip (REC-07). */
+  planner: adminProcedure.query(({ ctx }) => plannerReport(ctx.db)),
+
+  /** Admins only: every question of the Planner, in use or not (REC-03). */
+  plannerQuestions: adminProcedure.query(({ ctx }) => loadQuestionBank(ctx.db)),
+
+  /** Admins only: changes a question's words, order, intents or choices. */
+  updatePlannerQuestion: adminProcedure
+    .input(
+      z.object({
+        key: z.string().min(1).max(40),
+        sort: z.unknown(),
+        intents: z.unknown(),
+        text: z.unknown(),
+        choices: z.unknown(),
+        isActive: z.boolean(),
+      }),
+    )
+    .mutation(({ ctx, input: { key, ...change } }) => updatePlannerQuestion(ctx.db, key, change)),
 
   /** Admins only: how many reports, requests and messages wait for an answer. */
   queues: adminProcedure.query(({ ctx }) => adminQueues(ctx.db)),

@@ -3,6 +3,7 @@ import type { Tx } from '@doulisha/db';
 import type { Locale } from '@doulisha/i18n';
 import type { PaymentProvider, PaymentProviderId } from '@doulisha/payments';
 import type { MediaStorage, StorageProvider } from '@doulisha/storage';
+import type { PlannerStepName } from '@doulisha/templates';
 
 /**
  * Infrastructure the services need, injected by the app so the API package
@@ -72,11 +73,16 @@ export interface TrackedEvent {
     | 'booking_confirmed'
     | 'proof_validated'
     | 'ticket_scanned'
+    /** REC-07 */
+    | `planner_${PlannerStepName}`
     /** Only joins `visit` with the account. */
     | null;
   /** The account, or the random id of a browser tab for visitors. */
   by: { userId: string } | { visit: string };
-  eventId: string;
+  /** Absent for the Planner's steps. */
+  eventId?: string;
+  /** An intent, a question or a refinement of the Planner. */
+  detail?: string;
   /** `utm_source` of the shared link. */
   source?: string;
   /** The tab in which this account just booked. */

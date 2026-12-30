@@ -30,13 +30,11 @@ import type { RouterOutputs } from '@/trpc/types';
 
 import { chipClass, StepLink } from './step-link';
 import type { PlanActions } from './use-plan-actions';
+import { usePlannerCount } from './use-planner-count';
 import { LocateButton, RadiusChips, type Position } from './where-step';
 
 type Results = RouterOutputs['planner']['results'];
 type Reason = Results['trips'][number]['reasons'][number];
-
-/** SHR-04: a booking that starts here counts for the Planner, unless a shared link came first. */
-const fromPlanner = () => captureUtm(new URLSearchParams('utm_source=planner'));
 
 /** REC-04, REC-05: trips to join, places to go, a ready plan, and one-tap refinements. */
 export function PlannerResults({
@@ -54,6 +52,13 @@ export function PlannerResults({
   const tStates = useTranslations('States');
   const locale = useLocale() as Locale;
   const client = useTRPCClient();
+  const count = usePlannerCount();
+  /** SHR-04: a booking that starts here counts for the Planner, unless a shared link came first. */
+  function fromPlanner() {
+    captureUtm(new URLSearchParams('utm_source=planner'));
+    count({ step: 'trip', detail: '' });
+  }
+  const makingTrip = () => count({ step: 'make_trip', detail: '' });
   const needsPosition = answers.area === HERE && !position;
 
   // After a reload, a position already allowed is read again without a tap.
@@ -249,6 +254,7 @@ export function PlannerResults({
                   <Reasons reasons={reasons} place />
                   <Link
                     href={myTripHref(answers, [place.id])}
+                    onClick={makingTrip}
                     aria-label={t('makeMineOf', {
                       place: place.name ?? tKinds(place.kind as 'beach'),
                     })}
@@ -295,6 +301,7 @@ export function PlannerResults({
                     answers,
                     plan.stops.map(({ id }) => id),
                   )}
+                  onClick={makingTrip}
                   data-testid="plan-make-mine"
                 >
                   <PartyPopper aria-hidden="true" />
@@ -345,7 +352,9 @@ export function PlannerResults({
         hint={nothing ? t('nothingHint') : t('ownHint')}
         action={
           <Button asChild variant={nothing ? 'default' : 'outline'}>
-            <Link href="/host/new">{t('ownAction')}</Link>
+            <Link href="/host/new" onClick={makingTrip}>
+              {t('ownAction')}
+            </Link>
           </Button>
         }
       />

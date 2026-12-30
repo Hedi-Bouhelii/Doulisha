@@ -258,6 +258,7 @@
     "dateInPast": "Choose a date in the future.",
     "nameRequired": "Give your name.",
     "invalidTemplate": "The template is invalid.",
+    "invalidQuestion": "This question is not complete: it needs words in the three languages, an intent and at least two choices.",
     "invalidCredentials": "Wrong phone number, email or password.",
     "noPasswordYet": "This account has no password yet: sign in with a code, then choose one.",
     "passwordTooShort": "The password needs at least 8 characters.",
@@ -1613,7 +1614,60 @@
       "bookings": ": confirmed, made on Doulisha or added by the organizer.",
       "onlineShare": ": share of bookings made by participants themselves."
     },
-    "places": "{count, plural, =0 {The places catalog is empty.} one {# place in the catalog.} other {# places in the catalog.}}",
-    "planner": "The Planner’s figures will come with it."
+    "places": "{count, plural, =0 {The places catalog is empty.} one {# place in the catalog.} other {# places in the catalog.}}"
+  },
+  "AdminPlanner": {
+    "title": "Planner",
+    "hint": "The last 30 days. Counted per visit, knowing nothing about the visitor.",
+    "empty": "Nobody has used the Planner in this period yet.",
+    "funnel": "From the Planner to a booking",
+    "ofOpened": "{share} of visits",
+    "steps": {
+      "opened": "Planner opened",
+      "intent": "Intent chosen",
+      "results": "Results seen",
+      "trip": "Trip opened",
+      "make_trip": "“Make it my trip”",
+      "save": "Plan saved",
+      "share": "Plan shared",
+      "want": "“I’m interested”",
+      "booked": "Confirmed bookings"
+    },
+    "refined": "{count, plural, =0 {Results never refined.} one {Results refined # time.} other {Results refined # times.}}",
+    "questions": "Question by question",
+    "question": "Question",
+    "asked": "Asked",
+    "answered": "Answered",
+    "skipped": "Skipped",
+    "left": "Left there",
+    "fields": {
+      "activity": "Activity",
+      "when": "When",
+      "who": "With whom",
+      "level": "Effort",
+      "budget": "Budget",
+      "area": "Where"
+    },
+    "noSupply": "Searches without a trip",
+    "noSupplyHint": "Organizers to recruit: what visitors looked for without finding a trip.",
+    "noSupplyNone": "Every search found a trip.",
+    "what": "Intent",
+    "where": "Where",
+    "searches": "Searches",
+    "wishes": "Interested members",
+    "anywhere": "Anywhere",
+    "bank": "Questions asked",
+    "bankHint": "The words, the order and the choices. Five questions at most before the results, the place always last.",
+    "inUse": "Asked",
+    "order": "Order",
+    "intents": "Asked for",
+    "choices": "Choices offered",
+    "text": {
+      "ar": "In Arabic",
+      "fr": "In French",
+      "en": "In English"
+    },
+    "save": "Save",
+    "saved": "Question saved."
   }
 }

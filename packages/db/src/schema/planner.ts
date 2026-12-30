@@ -1,6 +1,17 @@
 import type { PlannerAnswers } from '@doulisha/templates';
 import { sql } from 'drizzle-orm';
-import { index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import {
+  date,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
 
 import { id, timestamps } from './columns';
 import { events } from './events';
@@ -51,4 +62,38 @@ export const demandAlerts = pgTable(
     ...timestamps(),
   },
   (t) => [uniqueIndex().on(t.userId, t.answers), index().on(t.createdAt)],
+);
+
+/**
+ * REC-07: how often each step of the Planner happened on a day in Tunisia.
+ * Counts only: no visitor, no device, no time.
+ */
+export const plannerSteps = pgTable(
+  'planner_steps',
+  {
+    day: date().notNull(),
+    /** A name of `PLANNER_STEPS` in `@doulisha/templates`. */
+    step: text().notNull(),
+    /** Intent, question or refinement; empty for the other steps. */
+    detail: text().notNull().default(''),
+    count: integer().notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.step, t.detail] })],
+);
+
+/** REC-07: what was searched and how much matched, to see where trips are missing. No visitor, no position. */
+export const plannerSearches = pgTable(
+  'planner_searches',
+  {
+    id: id(),
+    intent: text().notNull(),
+    activity: text(),
+    /** A town, `here`, or null for anywhere. */
+    area: text(),
+    /** Trips that matched without widening the search. */
+    trips: integer().notNull(),
+    places: integer().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.createdAt)],
 );

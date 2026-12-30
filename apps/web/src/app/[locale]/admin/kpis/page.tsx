@@ -146,7 +146,6 @@ export default async function AdminKpisPage({ params }: PageProps<'/[locale]/adm
             </li>
           ))}
           <li>{t('places', { count: catalogPlaces })}</li>
-          <li>{t('planner')}</li>
         </ul>
       </section>
     </div>

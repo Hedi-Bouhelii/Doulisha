@@ -47,7 +47,7 @@ Design in [tech-spec/phase-2.md](tech-spec/phase-2.md).
 | P2-07 | REC-02: a typed sentence becomes answers, without AI                           | done   |
 | P2-08 | AI-01: gateway, budget, log; used by REC-02 and the captions                   | done   |
 | P2-09 | DSC-02: Planner first on the home page                                         | done   |
-| P2-10 | REC-07: funnel, no-supply report, question bank editor                         | todo   |
+| P2-10 | REC-07: funnel, no-supply report, question bank editor                         | done   |
 | P2-11 | DSC-04, PLC-02: place pages, enrichment, photos, reports                       | todo   |
 | P2-12 | DSC-06: favorites                                                              | todo   |
 | P2-13 | WAP-01, WAP-03, WAP-06: questions on WhatsApp, read only                       | todo   |
@@ -231,6 +231,14 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - An order is one booking, whatever its number of tickets; only confirmed ones count. "Booked on Doulisha" is the share participants made themselves, against bookings the organizer added.
 - Not measured yet: organizers ready to pay (ask them), and the Planner's figures (phase 2). Numbers are too small for charts; the table is enough.
 - Tests: `kpis.test.ts`, `admin.int.test.ts`, `admin.spec.ts`.
+
+### P2-10 Planner report and questions (REC-07, REC-03, done 2026-12-30)
+
+- Plan: the steps are worked out from how the answers change (`plannerMoves`, a pure function), counted once per tab, and added to a daily total. The report reads our own database, so it works without PostHog.
+- "Left there" is asked minus answered minus skipped, so someone still on the question counts as left until they answer.
+- A search is kept with its intent, activity, town and number of trips; a town we do not know is dropped, because the address bar can hold anything. Refining is not a new search.
+- Questions cannot be added or deleted, only changed or switched off: the search has to understand every value.
+- Tests: `planner-funnel.test.ts`, `planner-report.int.test.ts`, and an admin's round trip in `planner.spec.ts`.
 
 ### P2-09 Planner first on the home page (DSC-02, done 2026-12-30)
 
