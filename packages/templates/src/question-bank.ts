@@ -6,6 +6,7 @@ import {
   ANSWER_FIELDS,
   BUDGETS,
   PLANNER_INTENTS,
+  readPlannerAnswers,
   WHO,
   type AnswerField,
   type PlannerAnswers,
@@ -168,6 +169,42 @@ export function plannerStep(answers: PlannerAnswers, bank: PlannerQuestion[]): P
   const question = questions[index];
   if (!question) return { kind: 'results' };
   return { kind: 'question', question, index: index + 1, total: questions.length + 1 };
+}
+
+type StepField = 'intent' | AnswerField;
+
+/** Asks one question again and keeps every other answer (R6). */
+export function askAgain(answers: PlannerAnswers, field: StepField): PlannerAnswers {
+  const next = { ...answers, skipped: answers.skipped.filter((skipped) => skipped !== field) };
+  delete next[field];
+  // An activity alone would bring its intent back.
+  if (field === 'intent') delete next.activity;
+  return next;
+}
+
+/** Answers one question. A new intent asks its own activity, even if the last one was skipped. */
+export function answerWith(
+  answers: PlannerAnswers,
+  field: StepField,
+  value: string,
+): PlannerAnswers {
+  const next = askAgain(answers, field);
+  const skipped = field === 'intent' ? next.skipped.filter((f) => f !== 'activity') : next.skipped;
+  return readPlannerAnswers({ ...next, skipped, [field]: value });
+}
+
+export function skipQuestion(answers: PlannerAnswers, field: AnswerField): PlannerAnswers {
+  const next = askAgain(answers, field);
+  return { ...next, skipped: [...next.skipped, field] };
+}
+
+/** The answers one step earlier, for Back; null at the first step. */
+export function stepBack(answers: PlannerAnswers, bank: PlannerQuestion[]): PlannerAnswers | null {
+  const step = plannerStep(answers, bank);
+  if (step.kind === 'intent') return null;
+  const questions = questionsFor(answers.intent!, bank);
+  const before = step.kind === 'results' ? questions.length : step.index - 1;
+  return askAgain(answers, questions[before - 1]?.field ?? 'intent');
 }
 
 /** Kinds of the places catalog (PLC-01) that suit an activity; none when only an event can. */

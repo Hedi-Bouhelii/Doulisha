@@ -40,7 +40,7 @@ Design in [tech-spec/phase-2.md](tech-spec/phase-2.md).
 | ----- | ------------------------------------------------------------------------------ | ------ |
 | P2-01 | REC-03: answers schema, question bank, choice of the next question             | done   |
 | P2-02 | REC-04, REC-05: search, ranking, reasons, widening, refinements                | done   |
-| P2-03 | REC-01: the flow at `/plan`, in the address bar, with location asked last (J8) | todo   |
+| P2-03 | REC-01: the flow at `/plan`, in the address bar, with location asked last (J8) | done   |
 | P2-04 | REC-04: results on a map with cards                                            | todo   |
 | P2-05 | REC-06: join and "make it my trip", with the plan attached (J9, J10, INV-04)   | todo   |
 | P2-06 | REC-06: save, share and "plan something similar", preview image (J11)          | todo   |
@@ -231,6 +231,14 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - An order is one booking, whatever its number of tickets; only confirmed ones count. "Booked on Doulisha" is the share participants made themselves, against bookings the organizer added.
 - Not measured yet: organizers ready to pay (ask them), and the Planner's figures (phase 2). Numbers are too small for charts; the table is enough.
 - Tests: `kpis.test.ts`, `admin.int.test.ts`, `admin.spec.ts`.
+
+### P2-03 The flow at `/plan` (REC-01, J8, done 2026-12-30)
+
+- Plan: one page; the answers in the address decide the step. Choices are links that change the address without asking the server, so a tap is immediate and Back, reload and a new tab work.
+- The position stays in the tab's memory. After a reload it is read again only if the browser already allows it; a link shared with "around me" asks its reader.
+- Tiles use the demo photos already in the repository. There is none for "With kids", which has an icon until a photo is chosen (founder action 11c).
+- Not here yet: the sentence field (P2-07), the map (P2-04), saving and alerts (P2-06), the menu entry (P2-09).
+- Tests: `question-bank.test.ts` (moving back, changing, skipping); `planner.spec.ts` on desktop and mobile: five taps in Arabic and French, R6, refinements, the position asked last and never in an address, no position.
 
 ### P2-02 Search and ranking (REC-04, REC-05, done 2026-12-30)
 

@@ -9,6 +9,8 @@ import {
   type PlannerAnswers,
 } from './planner-answers';
 import {
+  answerWith,
+  askAgain,
   CHOICES,
   MAX_QUESTIONS,
   placeKinds,
@@ -16,6 +18,8 @@ import {
   plannerStep,
   questionBank,
   questionsFor,
+  skipQuestion,
+  stepBack,
   wantedActivities,
 } from './question-bank';
 
@@ -157,5 +161,49 @@ describe('what answers look for', () => {
     expect(wantedActivities(answers({ intent: 'nature', activity: 'beach' }))).toEqual(['beach']);
     expect(wantedActivities(answers({ intent: 'night' }))).toEqual(['concert', 'party', 'show']);
     expect(wantedActivities(answers({ intent: 'surprise' }))).toEqual([]);
+  });
+});
+
+describe('moving through the questions', () => {
+  const done = answers({
+    intent: 'nature',
+    activity: 'hiking',
+    when: 'weekend',
+    level: 'easy',
+    area: 'Tunis',
+  });
+  const asks = (current: PlannerAnswers) => {
+    const step = plannerStep(current, questionBank);
+    return step.kind === 'question' ? step.question.field : step.kind;
+  };
+
+  it('changes an early answer without losing the others (R6)', () => {
+    const again = askAgain(done, 'when');
+    expect(asks(again)).toBe('when');
+    expect(answerWith(again, 'when', 'today')).toEqual({ ...done, when: 'today' });
+  });
+
+  it('asks only for the activity again when the intent changes', () => {
+    expect(asks(askAgain(done, 'intent'))).toBe('intent');
+    const sport = answerWith(done, 'intent', 'sport');
+    expect(asks(sport)).toBe('activity');
+    expect(sport).toMatchObject({ when: 'weekend', level: 'easy', area: 'Tunis' });
+    const skipped = skipQuestion(done, 'activity');
+    expect(asks(answerWith(skipped, 'intent', 'sport'))).toBe('activity');
+  });
+
+  it('answers a question that was skipped', () => {
+    const skipped = skipQuestion(done, 'level');
+    expect(skipped.level).toBeUndefined();
+    expect(asks(skipped)).toBe('results');
+    expect(answerWith(skipped, 'level', 'easy')).toEqual(done);
+  });
+
+  it('goes back one step at a time, to the start', () => {
+    const seen: string[] = [];
+    for (let at: PlannerAnswers | null = done; at; at = stepBack(at, questionBank)) {
+      seen.push(asks(at));
+    }
+    expect(seen).toEqual(['results', 'area', 'level', 'when', 'activity', 'intent']);
   });
 });

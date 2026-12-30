@@ -31,6 +31,13 @@ describe('OpenStreetMap elements as places (PLC-01)', () => {
     });
   });
 
+  it('does not take a protected old town for a nature reserve', () => {
+    const medina = { name: 'Médina', boundary: 'protected_area', tourism: 'attraction' };
+    expect(toPlace(node(medina), 'TN-11')?.kind).toBe('attraction');
+    const marsh = { name: 'Sebkha', boundary: 'protected_area' };
+    expect(toPlace(node(marsh), 'TN-11')?.kind).toBe('nature_reserve');
+  });
+
   it('uses the centre of an area', () => {
     const area = node(
       { leisure: 'park', name: 'Belvédère' },
