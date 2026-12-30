@@ -11,6 +11,7 @@ import { track } from './analytics';
 import { randomCode } from './booking';
 import { loadManagedEvent } from './event-editor';
 import { recordManualPayment } from './payments';
+import { loadDoor } from './staff';
 import { lockEventStock, movePlaces, releaseExpired } from './stock';
 import { tellOffers } from './waitlist';
 import { loadMediaRefs, pickMedia } from './media-refs';
@@ -206,7 +207,7 @@ export type CheckInResult =
 
 /**
  * TKT-05 check-in by ticket code (QR). Only confirmed bookings of this event
- * are accepted. When money is still due (cash at the door, or the balance of
+ * are accepted, by those who manage it or help at the door. When money is still due (cash at the door, or the balance of
  * a deposit), the scanner first asks the organizer to collect it: with
  * `collect`, the cash payment is recorded and the person checked in.
  */
@@ -219,7 +220,7 @@ export async function checkIn(
   options: { collect?: boolean } = {},
   now = new Date(),
 ): Promise<CheckInResult> {
-  await loadManagedEvent(db, actor, eventId);
+  await loadDoor(db, actor, eventId);
   const find = () =>
     db
       .select({
@@ -305,18 +306,6 @@ export async function organizerDashboard(db: Executor, actor: Actor, now = new D
       placesTaken: schema.events.placesTaken,
       coverUrl: schema.events.coverUrl,
       coverMediaId: schema.events.coverMediaId,
-      revenueMillimes:
-        sql<number>`coalesce((select sum(${schema.orders.paidMillimes}) from ${schema.orders} where ${schema.orders.eventId} = ${schema.events.id}), 0)`.mapWith(
-          Number,
-        ),
-      pendingMillimes:
-        sql<number>`coalesce((select sum(${schema.orders.totalMillimes} - ${schema.orders.paidMillimes}) from ${schema.orders} where ${schema.orders.eventId} = ${schema.events.id} and ${schema.orders.status} in ('awaiting_payment', 'partially_paid')), 0)`.mapWith(
-          Number,
-        ),
-      pendingOrders:
-        sql<number>`(select count(*) from ${schema.orders} where ${schema.orders.eventId} = ${schema.events.id} and ${schema.orders.status} in ('awaiting_payment', 'partially_paid'))`.mapWith(
-          Number,
-        ),
     })
     .from(schema.events)
     .where(
@@ -331,12 +320,38 @@ export async function organizerDashboard(db: Executor, actor: Actor, now = new D
     db,
     rows.map((row) => row.coverMediaId),
   );
-  const events = rows.map(({ coverMediaId, ...row }) => ({
-    ...row,
-    coverMedia: pickMedia(media, coverMediaId),
-  }));
+  const eventIds = rows.map((row) => row.id);
+  // On its own: inside the query above, Drizzle writes `events.id` as "id",
+  // which a subquery on orders reads as the order's.
+  const open = sql`${schema.orders.status} in ('awaiting_payment', 'partially_paid')`;
+  const totals = eventIds.length
+    ? await db
+        .select({
+          eventId: schema.orders.eventId,
+          revenueMillimes: sql<number>`coalesce(sum(${schema.orders.paidMillimes}), 0)`.mapWith(
+            Number,
+          ),
+          pendingMillimes:
+            sql<number>`coalesce(sum(${schema.orders.totalMillimes} - ${schema.orders.paidMillimes}) filter (where ${open}), 0)`.mapWith(
+              Number,
+            ),
+          pendingOrders: sql<number>`count(*) filter (where ${open})`.mapWith(Number),
+        })
+        .from(schema.orders)
+        .where(inArray(schema.orders.eventId, eventIds))
+        .groupBy(schema.orders.eventId)
+    : [];
+  const events = rows.map(({ coverMediaId, ...row }) => {
+    const money = totals.find((total) => total.eventId === row.id);
+    return {
+      ...row,
+      revenueMillimes: money?.revenueMillimes ?? 0,
+      pendingMillimes: money?.pendingMillimes ?? 0,
+      pendingOrders: money?.pendingOrders ?? 0,
+      coverMedia: pickMedia(media, coverMediaId),
+    };
+  });
 
-  const eventIds = events.map((e) => e.id);
   const sources = eventIds.length
     ? await db
         .select({

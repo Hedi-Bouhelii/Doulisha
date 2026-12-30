@@ -190,6 +190,20 @@
       "when": 1798609054953,
       "tag": "0026_follow_notices",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1798610440642,
+      "tag": "0027_event_staff",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1798611033709,
+      "tag": "0028_past_people",
+      "breakpoints": true
     }
   ]
 }

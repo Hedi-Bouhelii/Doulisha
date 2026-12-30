@@ -4,6 +4,22 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Fixed: money on the organizer dashboard (2026-12-30)
+
+- "Collected" and "Payments pending" always showed 0, for each trip and in total, since the dashboard exists: the query compared orders with themselves. Payments, tickets and the page of each trip were right. Fixed, with a test.
+
+### Added: past participants, and inviting them again (PRT-06, 2026-12-30)
+
+- "Past participants" in the organizer space: everyone who had a confirmed place on a finished trip, how many trips, how many no-shows. An absence counts only when check-in was used that day.
+- A box at checkout, never ticked in advance, lets the organizer invite the buyer to their next trips. Those who agreed get one e-mail per trip and one a week at most, with a link that stops them; the organizer writes on WhatsApp to those who left only a phone. "My account" lists the organizers who may write.
+- The privacy page and the terms say so.
+- Migration `0028_past_people.sql`, additive: tables `organizer_contacts` and `trip_invites`.
+
+### Added: help at the door (2026-12-30)
+
+- An organizer makes a link for each person who helps. They see names, phones and tickets of that trip and check people in, cash included, and nothing else; access ends the day after, or when the organizer removes them.
+- Migration `0027_event_staff.sql`, additive: table `event_staff`.
+
 ### Fixed: Arabic inside tabs (2026-12-30)
 
 - On trip pages, on an event's organizer page and in the payments inbox, everything inside the tabs was laid out left to right in Arabic, dates included. The whole site now tells its components the reading direction.

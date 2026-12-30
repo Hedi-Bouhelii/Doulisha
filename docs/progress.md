@@ -1,6 +1,15 @@
 # Progress
 
-Work happens on `develop`. Newest session first. Statuses: todo · doing · done · blocked.
+Work happens on `develop`. Newest session first. Statuses: todo · doing · parked · done · blocked.
+
+## Where things stand (2026-12-30)
+
+Work is paused at the founder's request, to review and release what is on `develop`.
+
+- **Done, on `develop`:** all of phase 1, and phase 2 up to P2-16. The live site gets it when the founder merges `develop` into `main`.
+- **Parked:** P2-17, half written on the local branch `feat/P2-17-confirm-gpx-weekly`. It has never been tested and must not be merged as it is.
+- **Not started:** P2-18, P2-19.
+- **Waiting for the founder:** [founder-actions.md](founder-actions.md), starting with the review of `develop`.
 
 ## Phase 1 backlog
 
@@ -53,8 +62,8 @@ Design in [tech-spec/phase-2.md](tech-spec/phase-2.md).
 | P2-13 | WAP-01, WAP-03, WAP-06: questions on WhatsApp, read only                       | done   |
 | P2-14 | TRS-02: reviews by people who were there                                       | done   |
 | P2-15 | SOC-01: followers hear about new trips                                         | done   |
-| P2-16 | PRT-06: past attendees and re-invite; staff who check in                       | todo   |
-| P2-17 | EVT-04, EVT-06, EVT-07: minimum to confirm, GPX, weekly classes                | todo   |
+| P2-16 | PRT-06: past attendees and re-invite; staff who check in                       | done   |
+| P2-17 | EVT-04, EVT-06, EVT-07: minimum to confirm, GPX, weekly classes                | parked |
 | P2-18 | ORG-04: plans and trial, paid offline, off until prices are set                | todo   |
 | P2-19 | STU-03, STU-04: photo library, backgrounds                                     | todo   |
 
@@ -231,6 +240,13 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - An order is one booking, whatever its number of tickets; only confirmed ones count. "Booked on Doulisha" is the share participants made themselves, against bookings the organizer added.
 - Not measured yet: organizers ready to pay (ask them), and the Planner's figures (phase 2). Numbers are too small for charts; the table is enough.
 - Tests: `kpis.test.ts`, `admin.int.test.ts`, `admin.spec.ts`.
+
+### P2-16 Helpers at the door, past participants (PRT-06, done 2026-12-30)
+
+- Plan: one table for helpers with a link per person and one right; one page for past participants, computed from the bookings; consent asked at checkout, because the law asks for it and nothing recorded it before.
+- Nobody who booked before this version can be invited: they were never asked. The list says who agreed.
+- The organizer agreement is unchanged; it already forbids mailing lists without consent. The new lines of the privacy page and terms are for the lawyer (founder action 10).
+- Tests: `staff.int.test.ts` (rights, one person per link, end of access, cash), `past-people.int.test.ts` (one line per person, consent, one e-mail for two clicks, blocks), and the browser journeys `staff.spec.ts` and `past-people.spec.ts`.
 
 ### P2-15 Followers hear about new trips (SOC-01, done 2026-12-30)
 

@@ -281,6 +281,13 @@ async function bookInTransaction(
   const reference = `DLS-${randomCode(6)}`;
   const hadRoom = event.status !== 'full';
 
+  if (input.contactOk && event.organizerProfileId) {
+    await tx
+      .insert(schema.organizerContacts)
+      .values({ organizerProfileId: event.organizerProfileId, userId: actor.userId })
+      .onConflictDoNothing();
+  }
+
   const [order] = await tx
     .insert(schema.orders)
     .values({
@@ -371,7 +378,7 @@ async function bookInTransaction(
 export async function getCheckoutOptions(db: Executor, eventId: string, gateway: boolean) {
   const [event] = await db.select().from(schema.events).where(eq(schema.events.id, eventId));
   if (!event || event.visibility === 'private') throw new AppError('NOT_FOUND', 'errors.notFound');
-  const [tickets, questions, points] = await Promise.all([
+  const [tickets, questions, points, [organizer]] = await Promise.all([
     db
       .select()
       .from(schema.ticketTypes)
@@ -387,6 +394,12 @@ export async function getCheckoutOptions(db: Executor, eventId: string, gateway:
       .from(schema.meetingPoints)
       .where(eq(schema.meetingPoints.eventId, eventId))
       .orderBy(asc(schema.meetingPoints.sort)),
+    event.organizerProfileId
+      ? db
+          .select({ name: schema.organizerProfiles.name })
+          .from(schema.organizerProfiles)
+          .where(eq(schema.organizerProfiles.id, event.organizerProfileId))
+      : [],
   ]);
   const left = event.capacity === null ? null : Math.max(0, event.capacity - event.placesTaken);
   return {
@@ -394,6 +407,8 @@ export async function getCheckoutOptions(db: Executor, eventId: string, gateway:
     registrationType: event.registrationType,
     waitlistEnabled: event.waitlistEnabled,
     placesLeft: left,
+    /** Who asks to stay in touch (PRT-06); null when a member publishes in their own name. */
+    organizerName: organizer?.name ?? null,
     payments: allowedPayments(event.registrationType, gateway),
     tickets: tickets.map((t) => ({
       id: t.id,

@@ -335,6 +335,31 @@ export const invitations = pgTable(
 );
 
 /**
+ * People who help at the door: they read the check-in list of one trip and
+ * check people in, nothing else. A row starts as a link for one person; the
+ * first member who accepts it takes it.
+ */
+export const eventStaff = pgTable(
+  'event_staff',
+  {
+    id: id(),
+    eventId: uuid()
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    /** Who the organizer sent the link to, in their words. */
+    label: text().notNull(),
+    token: text().notNull().unique(),
+    invitedById: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    userId: uuid().references(() => users.id, { onDelete: 'cascade' }),
+    acceptedAt: timestamp({ withTimezone: true }),
+    ...timestamps(),
+  },
+  (t) => [uniqueIndex().on(t.eventId, t.userId), index().on(t.userId), index().on(t.invitedById)],
+);
+
+/**
  * INV-03 RSVPs. Guests without an account get an anonymous user (Better Auth),
  * so every RSVP has a user.
  */

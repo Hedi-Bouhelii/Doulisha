@@ -11,11 +11,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useErrorMessage } from '@/lib/errors';
 import { createQrReader } from '@/lib/read-qr';
+import { plainText } from '@/lib/plain-text';
 import { cn } from '@/lib/utils';
 import { useTRPC } from '@/trpc/client';
 import type { RouterOutputs } from '@/trpc/types';
 
-type Attendee = RouterOutputs['organizer']['attendees'][number];
+type Door = RouterOutputs['staff']['door'];
 
 type Result =
   | { tone: 'ok' | 'warn' | 'error'; text: string }
@@ -25,25 +26,12 @@ type Result =
 /** Several people may scan at the same door: the list follows them. */
 const REFRESH_MS = 20_000;
 
-/** Letters without accents or case, so "Helene" finds "Hélène". */
-const plain = (value: string) =>
-  value
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
-
 /**
  * Door check-in: the camera reads the QR, the code can be typed, and people
  * without their ticket are found by name (J5). Each result is shown big and
  * coloured so it reads at arm's length.
  */
-export function Scanner({
-  eventId,
-  initialAttendees,
-}: {
-  eventId: string;
-  initialAttendees: Attendee[];
-}) {
+export function Scanner({ eventId, initialDoor }: { eventId: string; initialDoor: Door }) {
   const t = useTranslations('Organizer');
   const locale = useLocale() as Locale;
   const trpc = useTRPC();
@@ -59,16 +47,16 @@ export function Scanner({
   const [cameraError, setCameraError] = useState(false);
 
   const list = useQuery({
-    ...trpc.organizer.attendees.queryOptions({ eventId }),
-    initialData: initialAttendees,
+    ...trpc.staff.door.queryOptions({ eventId }),
+    initialData: initialDoor,
     refetchInterval: REFRESH_MS,
   });
-  const expected = list.data.filter((a) => a.ticketCode && a.bookingStatus === 'confirmed');
+  const expected = list.data.people;
   const present = expected.filter((a) => a.checkedInAt).length;
   const total = expected.length;
-  const needle = plain(query.trim());
+  const needle = plainText(query.trim());
   const visible = needle
-    ? expected.filter((a) => plain(a.fullName).includes(needle) || a.phone?.includes(needle))
+    ? expected.filter((a) => plainText(a.fullName).includes(needle) || a.phone?.includes(needle))
     : expected;
 
   async function submit(value: string, collect = false) {
@@ -291,7 +279,7 @@ export function Scanner({
                     {a.fullName}
                   </span>
                   <span className="block truncate text-xs text-muted-foreground">
-                    {[a.ticketName, a.phone && `\u2066${a.phone}\u2069`]
+                    {[a.ticketName, a.meetingPoint, a.phone && `\u2066${a.phone}\u2069`]
                       .filter(Boolean)
                       .join(' · ')}
                   </span>
@@ -306,7 +294,7 @@ export function Scanner({
                     type="button"
                     variant="outline"
                     disabled={checkIn.isPending}
-                    onClick={() => void submit(a.ticketCode!)}
+                    onClick={() => void submit(a.ticketCode)}
                     aria-label={`${t('checkInButton')}: ${a.fullName}`}
                   >
                     {t('checkInShort')}

@@ -28,6 +28,8 @@ export interface ServiceDeps {
   notify?: (notice: BuyerNotice) => Promise<void>;
   /** SOC-01: e-mails a member the new trips of those they follow. Absent while e-mail is not set up. */
   sendNews?: (news: FollowNews) => Promise<void>;
+  /** PRT-06: invites a past participant by e-mail. Absent while e-mail is not set up. */
+  sendInvite?: (invite: TripInvite) => Promise<void>;
   /** WAP-02: WhatsApp messages to organizers. Absent while WHATSAPP_ENABLED is off. */
   whatsapp?:
     | {
@@ -66,6 +68,16 @@ export interface FollowNews {
   trips: { slug: string; title: string; startsAt: Date; city: string | null; organizer: string }[];
   /** New trips that did not fit. */
   more: number;
+}
+
+export interface TripInvite {
+  /** With the organizer, for the link that stops these e-mails. */
+  userId: string;
+  organizer: { id: string; name: string };
+  to: string;
+  locale: Locale;
+  trip: { slug: string; title: string; startsAt: Date; city: string | null };
+  note: string | null;
 }
 
 /** What just happened to an event, for the people who run it (WAP-02). */

@@ -217,6 +217,27 @@ export function createAuth({
             .update(schema.attendees)
             .set({ userId: memberId })
             .where(eq(schema.attendees.userId, guestId));
+          // What they agreed to as a guest, and what they were already sent.
+          const contacts = await db
+            .select()
+            .from(schema.organizerContacts)
+            .where(eq(schema.organizerContacts.userId, guestId));
+          if (contacts.length > 0) {
+            await db
+              .insert(schema.organizerContacts)
+              .values(contacts.map((row) => ({ ...row, userId: memberId })))
+              .onConflictDoNothing();
+          }
+          const invites = await db
+            .select()
+            .from(schema.tripInvites)
+            .where(eq(schema.tripInvites.userId, guestId));
+          if (invites.length > 0) {
+            await db
+              .insert(schema.tripInvites)
+              .values(invites.map((row) => ({ ...row, userId: memberId })))
+              .onConflictDoNothing();
+          }
           const existing = await db
             .select({ eventId: schema.rsvps.eventId })
             .from(schema.rsvps)

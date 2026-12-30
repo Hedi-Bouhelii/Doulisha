@@ -3,7 +3,7 @@
  * Layering: UI → router → service → Drizzle (docs/ARCHITECTURE.md).
  */
 export { createContext, type Context } from './context';
-export type { BuyerNotice, FollowNews, ServiceDeps, TrackedEvent } from './deps';
+export type { BuyerNotice, FollowNews, ServiceDeps, TrackedEvent, TripInvite } from './deps';
 export { publishProblems, type PublishProblem } from './domain/publish';
 export { quoteOrder } from './domain/pricing';
 export {
@@ -19,6 +19,7 @@ export {
   type WhatsAppEvent,
 } from './services/whatsapp-questions';
 export { setNewsEmails } from './services/follow-news';
+export { stopContact } from './services/past-people';
 export { getProofForViewer } from './services/tickets';
 export { loadProofMedia } from './services/media-refs';
 export { loadManagedEvent } from './services/event-editor';
