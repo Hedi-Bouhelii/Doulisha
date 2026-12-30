@@ -19,8 +19,8 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | P1-11 | J6: tell people about waitlist offers                                       | done   |
 | P1-12 | J2, J3, J7: remaining journey fixes, Arabic run                             | done   |
 | P1-13 | F-07: no repeated events, short sections hidden                             | done   |
-| P1-14 | F-08: support address from configuration                                    | todo   |
-| P1-15 | F-09: organizer terms and agreement at first publish                        | todo   |
+| P1-14 | F-08: support address from configuration                                    | done   |
+| P1-15 | F-09: organizer terms and agreement at first publish                        | done   |
 | P1-16 | F-10: feedback button (ORG-03)                                              | todo   |
 | P1-17 | F-12: city names in Arabic                                                  | todo   |
 | P1-18 | EVT-08: Planner metadata                                                    | todo   |
@@ -114,3 +114,15 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - Plan: one function chooses the events of every section. "Tonight" and "This weekend" choose first, "Trending" shows the most booked of the rest; a section with fewer than 3 events is hidden, and its events move to "Trending".
 - With only one or two events in all, they stay visible. With none, the page invites to create one.
 - Tests: `home-sections.test.ts`.
+
+### P1-14 Support address (F-08, done 2026-12-30)
+
+- `NEXT_PUBLIC_SUPPORT_EMAIL` replaces the founder's own address on the legal pages. It stays as it is until the variable is set.
+
+### P1-15 Terms and organizer agreement (F-09, done 2026-12-30)
+
+- Plan: complete the terms (organizer duties on data, refunds, private events, law 2004-63), a short agreement on its own page, accepted before the first publication.
+- The acceptance is kept per person and version (`organizer_agreements`), not on the organizer profile as the tech spec said: a free event can be published without a profile. Organizers who already published are asked at their next event.
+- The Privacy page now names Cloudinary, Resend, Sentry and PostHog, so their keys can be set. The texts are still marked as drafts until a lawyer has read them (founder action 10).
+- Migration `0010_organizer_agreements.sql`, additive. To undo: `drop table organizer_agreements;`.
+- Tests: `messages.int.test.ts` (refused, accepted, asked once); every browser journey that publishes goes through it.

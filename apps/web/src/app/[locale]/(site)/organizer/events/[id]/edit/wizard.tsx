@@ -322,6 +322,7 @@ export function Wizard({
               eventId={eventId}
               isDraft={isDraft}
               problems={problems}
+              needsAgreement={initial.needsAgreement}
               fields={initial.template.definition.fields}
               beforePublish={save}
               goTo={(index) => void goTo(index)}

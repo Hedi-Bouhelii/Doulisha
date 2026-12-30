@@ -4,12 +4,13 @@ import type { Locale } from '@doulisha/i18n';
  * Draft Privacy, Terms and data deletion texts (ADR 0019). Written from what
  * the app really stores and does; not legal advice. To be checked against
  * Tunisian personal-data law (organic law 2004-63) before a public launch.
- * Operator and contact decided by the founder on 2026-09-29.
+ * Operator and contact decided by the founder on 2026-09-29; the contact is
+ * replaced by NEXT_PUBLIC_SUPPORT_EMAIL when it is set (F-08).
  */
-export const LEGAL_CONTACT = 'bouhelii.hedi@gmail.com';
-export const LEGAL_UPDATED = new Date('2026-09-29T00:00:00+01:00');
+export const LEGAL_CONTACT = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || 'bouhelii.hedi@gmail.com';
+export const LEGAL_UPDATED = new Date('2026-12-30T00:00:00+01:00');
 
-export type LegalKind = 'privacy' | 'terms' | 'dataDeletion';
+export type LegalKind = 'privacy' | 'terms' | 'dataDeletion' | 'organizerAgreement';
 
 export interface LegalSection {
   heading: string;
@@ -66,13 +67,14 @@ const fr: Record<LegalKind, LegalDocument> = {
       {
         heading: 'Prestataires techniques',
         paragraphs: [
-          'Pour fonctionner, Doulisha utilise des prestataires qui traitent des données pour son compte : Neon (base de données), Vercel (hébergement du site), Google et Meta (Facebook) uniquement pour la connexion si vous la choisissez. Certains de ces serveurs se trouvent hors de Tunisie, notamment aux États-Unis. Des services d’envoi de SMS, d’e-mails et de stockage de fichiers seront ajoutés avant le lancement public ; cette page sera mise à jour.',
+          'Pour fonctionner, Doulisha utilise des prestataires qui traitent des données pour son compte : Neon (base de données), Vercel (hébergement du site), Google et Meta (Facebook) uniquement pour la connexion si vous la choisissez. Certains de ces serveurs se trouvent hors de Tunisie, notamment aux États-Unis. Un service d’envoi de SMS sera ajouté avant le lancement public ; cette page sera mise à jour.',
+          'S’y ajoutent, lorsque la fonction est active : Cloudinary (photos et reçus de paiement), Resend (envoi des e-mails), Sentry (rapports d’erreurs, dont nous retirons les noms, contacts et liens privés) et PostHog (statistiques d’utilisation, sans nom, contact ni adresse IP).',
         ],
       },
       {
         heading: 'Cookies',
         paragraphs: [
-          'Doulisha utilise uniquement les cookies nécessaires : garder votre session ouverte, retenir votre langue et permettre de réserver sans compte (session invitée). Aucun cookie publicitaire ni de suivi.',
+          'Doulisha utilise uniquement les cookies nécessaires : garder votre session ouverte, retenir votre langue et permettre de réserver sans compte (session invitée). Aucun cookie publicitaire ni de suivi. Pour nos statistiques, un numéro aléatoire reste dans l’onglet du navigateur et disparaît quand vous le fermez.',
         ],
       },
       {
@@ -118,7 +120,9 @@ const fr: Record<LegalKind, LegalDocument> = {
         items: [
           'L’organisateur est seul responsable de son événement : exactitude des informations, sécurité, autorisations, déroulement et remboursements selon la politique d’annulation affichée sur l’événement.',
           'Les paiements par D17, virement ou espèces sont versés directement à l’organisateur. Doulisha ne reçoit pas et ne garde pas cet argent.',
-          'L’organisateur n’utilise les données des participants que pour son événement.',
+          'L’organisateur n’utilise les données des participants que pour son événement. Il ne les revend pas, ne les publie pas et respecte la loi organique n° 2004-63 sur la protection des données personnelles.',
+          'Les remboursements sont dus et versés par l’organisateur, qui a reçu l’argent, selon la politique d’annulation affichée. S’il annule l’événement, il rembourse tout.',
+          'Avant de publier son premier événement, l’organisateur accepte l’accord organisateur.',
         ],
       },
       {
@@ -136,6 +140,14 @@ const fr: Record<LegalKind, LegalDocument> = {
         ],
       },
       {
+        heading: 'Événements privés',
+        items: [
+          'Une invitation privée n’est jamais listée ni proposée aux moteurs de recherche. Toute personne qui a le lien peut l’ouvrir : partagez-le avec soin.',
+          'La liste des invités n’est visible que par les hôtes et les invités, et l’hôte peut la masquer aux invités.',
+          'L’hôte n’utilise les réponses et les contacts de ses invités que pour cet événement.',
+        ],
+      },
+      {
         heading: 'Responsabilité',
         paragraphs: [
           'Doulisha met en relation participants et organisateurs mais n’organise pas les événements. Dans la limite permise par la loi, Doulisha n’est pas responsable du déroulement d’un événement ni des échanges d’argent entre participants et organisateurs.',
@@ -145,6 +157,44 @@ const fr: Record<LegalKind, LegalDocument> = {
         heading: 'Droit applicable et contact',
         paragraphs: [
           `Ces conditions sont régies par le droit tunisien. Pour toute question : ${LEGAL_CONTACT}. Elles peuvent évoluer ; la date de mise à jour figure en haut de la page.`,
+        ],
+      },
+    ],
+  },
+  organizerAgreement: {
+    intro:
+      'Cet accord s’applique à toute personne qui publie un événement sur Doulisha. Vous l’acceptez une fois, avant votre première publication, en plus des conditions d’utilisation.',
+    sections: [
+      {
+        heading: 'Votre événement',
+        items: [
+          'Vous êtes responsable de votre événement : informations exactes, sécurité des participants, encadrement, assurance et autorisations nécessaires.',
+          'Certaines activités sont réglementées en Tunisie, par exemple la vente de voyages organisés. Vérifiez que vous avez le droit de les proposer.',
+          'Doulisha est un intermédiaire : elle n’organise pas l’événement et ne le garantit pas.',
+        ],
+      },
+      {
+        heading: 'L’argent',
+        items: [
+          'Les participants vous paient directement (D17, virement, espèces). Doulisha ne reçoit pas cet argent et ne prend pas de commission.',
+          'Vous confirmez les paiements que vous avez vraiment reçus, et vous remboursez selon la politique d’annulation affichée.',
+          'Si vous annulez l’événement, vous remboursez entièrement les participants.',
+        ],
+      },
+      {
+        heading: 'Les données des participants',
+        items: [
+          'Vous voyez les noms, contacts, réponses et reçus des participants pour organiser cet événement, et pour rien d’autre.',
+          'Vous ne les vendez pas, ne les publiez pas et ne les ajoutez pas à une liste publicitaire sans leur accord.',
+          'Vous gardez en sécurité les listes exportées (Excel, PDF) et vous les supprimez quand elles ne servent plus. La loi organique n° 2004-63 s’applique à vous aussi.',
+        ],
+      },
+      {
+        heading: 'Contenus et respect',
+        items: [
+          'Vous avez le droit d’utiliser les textes et photos que vous publiez.',
+          'Les événements illégaux, trompeurs, haineux ou dangereux sont retirés, et le compte peut être suspendu.',
+          `Une question ou un problème : ${LEGAL_CONTACT}.`,
         ],
       },
     ],
@@ -231,13 +281,14 @@ const en: Record<LegalKind, LegalDocument> = {
       {
         heading: 'Technical providers',
         paragraphs: [
-          'To run, Doulisha uses providers that process data on its behalf: Neon (database), Vercel (website hosting), and Google and Meta (Facebook) only for sign-in if you choose it. Some of these servers are outside Tunisia, notably in the United States. SMS, email and file storage services will be added before the public launch; this page will be updated.',
+          'To run, Doulisha uses providers that process data on its behalf: Neon (database), Vercel (website hosting), and Google and Meta (Facebook) only for sign-in if you choose it. Some of these servers are outside Tunisia, notably in the United States. An SMS service will be added before the public launch; this page will be updated.',
+          'Also, when the feature is active: Cloudinary (photos and payment receipts), Resend (sending e-mails), Sentry (error reports, from which we remove names, contacts and private links) and PostHog (usage statistics, without names, contacts or IP addresses).',
         ],
       },
       {
         heading: 'Cookies',
         paragraphs: [
-          'Doulisha uses only necessary cookies: keeping you signed in, remembering your language and letting you book without an account (guest session). No advertising or tracking cookies.',
+          'Doulisha uses only necessary cookies: keeping you signed in, remembering your language and letting you book without an account (guest session). No advertising or tracking cookies. For our statistics, a random number stays in the browser tab and disappears when you close it.',
         ],
       },
       {
@@ -283,7 +334,9 @@ const en: Record<LegalKind, LegalDocument> = {
         items: [
           'The organizer alone is responsible for their event: accurate information, safety, permits, how it runs, and refunds under the cancellation policy shown on the event.',
           'Payments by D17, transfer or cash go directly to the organizer. Doulisha does not receive or hold that money.',
-          'Organizers use attendees’ data only for their event.',
+          'Organizers use attendees’ data only for their event. They do not sell or publish it, and they respect organic law 2004-63 on personal data.',
+          'Refunds are owed and paid by the organizer, who received the money, under the cancellation policy shown. If they cancel the event, they refund everything.',
+          'Before publishing a first event, organizers accept the organizer agreement.',
         ],
       },
       {
@@ -301,6 +354,14 @@ const en: Record<LegalKind, LegalDocument> = {
         ],
       },
       {
+        heading: 'Private events',
+        items: [
+          'A private invitation is never listed or offered to search engines. Anyone who has the link can open it: share it with care.',
+          'The guest list is visible only to hosts and guests, and the host can hide it from guests.',
+          'Hosts use their guests’ answers and contacts only for that event.',
+        ],
+      },
+      {
         heading: 'Liability',
         paragraphs: [
           'Doulisha connects participants and organizers but does not organize the events. To the extent permitted by law, Doulisha is not responsible for how an event runs or for money exchanged between participants and organizers.',
@@ -310,6 +371,44 @@ const en: Record<LegalKind, LegalDocument> = {
         heading: 'Governing law and contact',
         paragraphs: [
           `These terms are governed by Tunisian law. For any question: ${LEGAL_CONTACT}. They may change; the date of the last update is at the top of the page.`,
+        ],
+      },
+    ],
+  },
+  organizerAgreement: {
+    intro:
+      'This agreement applies to anyone who publishes an event on Doulisha. You accept it once, before your first event is published, in addition to the terms of use.',
+    sections: [
+      {
+        heading: 'Your event',
+        items: [
+          'You are responsible for your event: accurate information, participants’ safety, supervision, insurance and the permits it needs.',
+          'Some activities are regulated in Tunisia, for example selling organized travel. Check that you are allowed to offer them.',
+          'Doulisha is an intermediary: it does not organize or guarantee the event.',
+        ],
+      },
+      {
+        heading: 'Money',
+        items: [
+          'Participants pay you directly (D17, bank transfer, cash). Doulisha does not receive that money and takes no commission.',
+          'You confirm payments you really received, and you refund under the cancellation policy shown.',
+          'If you cancel the event, you refund participants in full.',
+        ],
+      },
+      {
+        heading: 'Participants’ data',
+        items: [
+          'You see participants’ names, contacts, answers and receipts to run this event, and for nothing else.',
+          'You do not sell or publish them, or add them to a marketing list without their consent.',
+          'You keep exported lists (Excel, PDF) safe and delete them when they are no longer needed. Organic law 2004-63 applies to you too.',
+        ],
+      },
+      {
+        heading: 'Content and respect',
+        items: [
+          'You have the right to use the texts and photos you publish.',
+          'Illegal, misleading, hateful or dangerous events are removed, and the account may be suspended.',
+          `A question or a problem: ${LEGAL_CONTACT}.`,
         ],
       },
     ],
@@ -395,13 +494,14 @@ const ar: Record<LegalKind, LegalDocument> = {
       {
         heading: 'مزوّدو الخدمات التقنية',
         paragraphs: [
-          'لكي تعمل، تستعين دوليشة بمزوّدين يعالجون البيانات لحسابها: Neon (قاعدة البيانات)، Vercel (استضافة الموقع)، وGoogle وMeta (Facebook) لتسجيل الدخول فقط إذا اخترته. بعض هذه الخوادم خارج تونس، خاصة في الولايات المتحدة. ستُضاف خدمات إرسال الرسائل القصيرة والبريد وتخزين الملفات قبل الإطلاق العام، وسنحدّث هذه الصفحة.',
+          'لكي تعمل، تستعين دوليشة بمزوّدين يعالجون البيانات لحسابها: Neon (قاعدة البيانات)، Vercel (استضافة الموقع)، وGoogle وMeta (Facebook) لتسجيل الدخول فقط إذا اخترته. بعض هذه الخوادم خارج تونس، خاصة في الولايات المتحدة. ستُضاف خدمة إرسال الرسائل القصيرة قبل الإطلاق العام، وسنحدّث هذه الصفحة.',
+          'وتُضاف إليها، عند تفعيل الخاصية: Cloudinary (الصور ووصولات الدفع)، Resend (إرسال البريد الإلكتروني)، Sentry (تقارير الأعطال، بعد حذف الأسماء ووسائل الاتصال والروابط الخاصة منها) وPostHog (إحصائيات الاستعمال، دون اسم ولا وسيلة اتصال ولا عنوان IP).',
         ],
       },
       {
         heading: 'ملفات تعريف الارتباط (الكوكيز)',
         paragraphs: [
-          'تستعمل دوليشة الكوكيز الضرورية فقط: إبقاء جلستك مفتوحة، تذكّر لغتك، والسماح بالحجز دون حساب (جلسة ضيف). لا كوكيز إعلانية ولا للتتبّع.',
+          'تستعمل دوليشة الكوكيز الضرورية فقط: إبقاء جلستك مفتوحة، تذكّر لغتك، والسماح بالحجز دون حساب (جلسة ضيف). لا كوكيز إعلانية ولا للتتبّع. ولإحصائياتنا، يبقى رقم عشوائي في نافذة المتصفّح ويختفي عند إغلاقها.',
         ],
       },
       {
@@ -446,6 +546,9 @@ const ar: Record<LegalKind, LegalDocument> = {
           'المنظّم وحده مسؤول عن فعاليته: صحة المعلومات، السلامة، التراخيص، سير الفعالية، والاسترداد حسب سياسة الإلغاء المعروضة في الفعالية.',
           'المدفوعات عبر D17 أو التحويل أو نقدًا تذهب مباشرة إلى المنظّم. دوليشة لا تستلم هذا المال ولا تحتفظ به.',
           'لا يستعمل المنظّم بيانات المشاركين إلا لفعاليته.',
+          'يلتزم المنظّم بالقانون الأساسي عدد 63 لسنة 2004 المتعلّق بحماية المعطيات الشخصية: لا يبيع بيانات المشاركين ولا ينشرها.',
+          'الاسترداد واجب على المنظّم، الذي استلم المال، حسب سياسة الإلغاء المعروضة. وإذا ألغى الفعالية يعيد المبلغ كاملًا.',
+          'قبل نشر أول فعالية، يوافق المنظّم على اتفاقية المنظّم.',
         ],
       },
       {
@@ -463,6 +566,14 @@ const ar: Record<LegalKind, LegalDocument> = {
         ],
       },
       {
+        heading: 'الفعاليات الخاصة',
+        items: [
+          'لا تُدرج الدعوة الخاصة أبدًا ولا تُعرض على محرّكات البحث. كل من لديه الرابط يمكنه فتحها: شاركه بحذر.',
+          'لا يرى قائمة الضيوف إلا المضيفون والضيوف، ويمكن للمضيف إخفاؤها عن الضيوف.',
+          'لا يستعمل المضيف أجوبة ضيوفه ووسائل الاتصال بهم إلا لهذه الفعالية.',
+        ],
+      },
+      {
         heading: 'المسؤولية',
         paragraphs: [
           'تربط دوليشة بين المشاركين والمنظّمين لكنها لا تنظّم الفعاليات. في الحدود التي يسمح بها القانون، لا تتحمّل دوليشة مسؤولية سير الفعالية ولا المبالغ المتبادلة بين المشاركين والمنظّمين.',
@@ -472,6 +583,45 @@ const ar: Record<LegalKind, LegalDocument> = {
         heading: 'القانون المطبّق والاتصال',
         paragraphs: [
           `تخضع هذه الشروط للقانون التونسي. لأي سؤال: ${LEGAL_CONTACT}. قد تتغيّر هذه الشروط، وتاريخ آخر تحديث مذكور أعلى الصفحة.`,
+        ],
+      },
+    ],
+  },
+  // TODO(i18n-review)
+  organizerAgreement: {
+    intro:
+      'تنطبق هذه الاتفاقية على كل من ينشر فعالية على دوليشة. توافق عليها مرة واحدة، قبل نشر فعاليتك الأولى، إضافةً إلى شروط الاستخدام.',
+    sections: [
+      {
+        heading: 'فعاليتك',
+        items: [
+          'أنت مسؤول عن فعاليتك: صحة المعلومات، سلامة المشاركين، التأطير، التأمين والتراخيص اللازمة.',
+          'بعض الأنشطة منظّمة بالقانون في تونس، مثل بيع الرحلات المنظّمة. تأكّد من أن لك الحق في تقديمها.',
+          'دوليشة وسيط: لا تنظّم الفعالية ولا تضمنها.',
+        ],
+      },
+      {
+        heading: 'المال',
+        items: [
+          'يدفع لك المشاركون مباشرة (D17، تحويل بنكي، نقدًا). لا تستلم دوليشة هذا المال ولا تأخذ عمولة.',
+          'تؤكّد المبالغ التي استلمتها فعلًا، وتعيد المال حسب سياسة الإلغاء المعروضة.',
+          'إذا ألغيت الفعالية تعيد للمشاركين المبلغ كاملًا.',
+        ],
+      },
+      {
+        heading: 'بيانات المشاركين',
+        items: [
+          'ترى أسماء المشاركين ووسائل الاتصال بهم وأجوبتهم ووصولاتهم لتنظيم هذه الفعالية فقط.',
+          'لا تبيعها ولا تنشرها ولا تضيفها إلى قائمة إعلانية دون موافقتهم.',
+          'تحفظ القوائم التي تصدّرها (Excel وPDF) بأمان وتحذفها عندما لا تعود لازمة. القانون الأساسي عدد 63 لسنة 2004 ينطبق عليك أيضًا.',
+        ],
+      },
+      {
+        heading: 'المحتوى والاحترام',
+        items: [
+          'لك الحق في استعمال النصوص والصور التي تنشرها.',
+          'تُحذف الفعاليات غير القانونية أو المضلّلة أو التي تحرّض على الكراهية أو الخطرة، وقد يُعلّق الحساب.',
+          `لأي سؤال أو مشكل: ${LEGAL_CONTACT}.`,
         ],
       },
     ],

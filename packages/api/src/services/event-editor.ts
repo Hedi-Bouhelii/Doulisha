@@ -22,6 +22,7 @@ import { makeSlug } from '../domain/slug';
 import type { ServiceDeps } from '../deps';
 import { AppError } from '../errors';
 import { assertCanManageEvent, type Actor } from '../permissions';
+import { acceptAgreement, needsAgreement } from './agreement';
 import { track } from './analytics';
 import { attachableMedia } from './media';
 import { loadMediaRefs, pickMedia } from './media-refs';
@@ -170,6 +171,8 @@ export async function getEditableEvent(db: Executor, actor: Actor | null, eventI
     /** The MED cover (ADR 0026); `event.coverUrl` is for older covers. */
     coverMedia: pickMedia(await loadMediaRefs(db, [event.coverMediaId]), event.coverMediaId),
     problems: publishProblems({ ...event, tickets }, template.definition),
+    /** The person has not accepted the organizer agreement yet (F-09). */
+    needsAgreement: actor ? await needsAgreement(db, actor) : false,
   };
 }
 
@@ -378,6 +381,7 @@ export async function publishEvent(
   deps: Pick<ServiceDeps, 'track'>,
   actor: Actor,
   eventId: string,
+  { agreement = false }: { agreement?: boolean } = {},
   now = new Date(),
 ): Promise<{ slug: string; problems: PublishProblem[] }> {
   const data = await getEditableEvent(db, actor, eventId);
@@ -389,6 +393,12 @@ export async function publishEvent(
   const problems = publishProblems({ ...event, tickets: data.tickets }, template.definition, now);
   if (!details.success && problems.length === 0) problems.push('details.invalid');
   if (problems.length > 0) return { slug: event.slug, problems };
+
+  // F-09: accepted once, by whoever publishes. Private invitations have their own path.
+  if (await needsAgreement(db, actor)) {
+    if (!agreement) throw new AppError('BAD_REQUEST', 'errors.agreementRequired');
+    await acceptAgreement(db, actor);
+  }
 
   if (event.model !== 'private' && data.tickets.filter((t) => t.isActive).length === 0) {
     await db.insert(schema.ticketTypes).values({

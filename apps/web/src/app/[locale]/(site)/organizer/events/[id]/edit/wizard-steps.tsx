@@ -1110,6 +1110,7 @@ export function PublishStep({
   eventId,
   isDraft,
   problems,
+  needsAgreement,
   fields,
   beforePublish,
   goTo,
@@ -1117,6 +1118,8 @@ export function PublishStep({
   eventId: string;
   isDraft: boolean;
   problems: string[];
+  /** First publication: the organizer agreement comes first (F-09). */
+  needsAgreement: boolean;
   fields: TemplateField[];
   beforePublish: () => Promise<boolean>;
   goTo: (step: number) => void;
@@ -1130,6 +1133,7 @@ export function PublishStep({
   const [current, setCurrent] = useState(problems);
   const [slug, setSlug] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [agreed, setAgreed] = useState(false);
   const list = current;
 
   function describe(problem: string) {
@@ -1143,9 +1147,13 @@ export function PublishStep({
 
   async function submit() {
     setError(null);
+    if (needsAgreement && !agreed) return setError(t('agreementRequired'));
     if (!(await beforePublish())) return;
     try {
-      const result = await publish.mutateAsync({ eventId });
+      const result = await publish.mutateAsync({
+        eventId,
+        ...(needsAgreement ? { agreement: true } : {}),
+      });
       if (result.problems.length > 0) setCurrent(result.problems);
       else setSlug(result.slug);
     } catch (e) {
@@ -1205,6 +1213,30 @@ export function PublishStep({
           {t('ready')}
         </p>
       )}
+      {needsAgreement ? (
+        <div className="flex items-start gap-3 rounded-2xl border border-border/70 bg-card p-4">
+          <Checkbox
+            id="agreement"
+            className="mt-0.5"
+            checked={agreed}
+            onCheckedChange={(checked) => setAgreed(checked === true)}
+            data-testid="accept-agreement"
+          />
+          <Label htmlFor="agreement" className="block text-sm leading-relaxed font-normal">
+            {t.rich('agreement', {
+              link: (chunks) => (
+                <Link
+                  href="/organizer-agreement"
+                  target="_blank"
+                  className="font-medium text-primary underline underline-offset-2"
+                >
+                  {chunks}
+                </Link>
+              ),
+            })}
+          </Label>
+        </div>
+      ) : null}
       {error ? (
         <p
           role="alert"

@@ -149,6 +149,13 @@ export async function createPublishedHike(
   await page.getByTestId('wizard-step-publish').click();
   await expect(page.getByTestId('publish-event')).toBeVisible();
   await expect(page.getByTestId('publish-problems')).toHaveCount(0);
+  // Asked once per person: the first publication of a fresh database (F-09).
+  const agreement = page.getByTestId('accept-agreement');
+  if (await agreement.count()) {
+    await page.getByTestId('publish-event').click();
+    await expect(page.getByTestId('wizard-published')).toHaveCount(0);
+    await agreement.click();
+  }
   await page.getByTestId('publish-event').click();
   await expect(page.getByTestId('wizard-published')).toBeVisible();
   await page.getByTestId('view-published').click();

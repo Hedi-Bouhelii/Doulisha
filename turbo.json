@@ -18,6 +18,7 @@
         "RESEND_API_KEY",
         "EMAIL_FROM",
         "CRON_SECRET",
+        "NEXT_PUBLIC_SUPPORT_EMAIL",
         "PAYMENT_PROVIDER",
         "ONLINE_PAYMENTS_ENABLED",
         "STORAGE_PROVIDER",

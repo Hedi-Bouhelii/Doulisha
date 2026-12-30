@@ -55,6 +55,7 @@ pnpm --filter @doulisha/db exec drizzle-kit check   # CI: migrations consistent 
 - `0007_media_cloudinary.sql` (MED, ADR 0026), additive only: `media` gains `provider`, `purpose`, `version`, `format`, `bytes`, `checksum_sha256` and `crop`; `events.cover_media_id`, `organizer_profiles.logo_media_id` and `cover_media_id`, `organizer_photos.media_id` (its `url` becomes optional, one of the two is required) and `payment_proofs.media_id`, each indexed.
 - `0008_messages.sql` (F-05, ADR 0028), additive only: table `notification_log` and `events.announced` (what participants were last told while the event differs).
 - `0009_broadcasts.sql` (COM-02), additive only: table `broadcasts` and `events.whatsapp_group_url`.
+- `0010_organizer_agreements.sql` (F-09), additive only: table `organizer_agreements`.
 - Never run `drizzle-kit push` against production.
 - **Production migrates itself** (ADR 0020): the web build starts with `pnpm --filter @doulisha/db db:deploy`, which, on a Vercel production deployment only, applies the migrations and adds missing categories and templates (`ensureReferenceData`, also used by the seed). Keep migrations backward compatible: the new schema is live a few minutes before the new code.
 
@@ -135,6 +136,7 @@ erDiagram
 | `profiles`                                | ACC-02 profile and ACC-06 privacy: visibility, who can invite me, who sees my attendance (default: friends).                                                                                                            |
 | `profile_sensitive`                       | Emergency contact and encrypted medical notes, apart from the profile with strict access (spec section 8).                                                                                                              |
 | `organizer_profiles`                      | ACC-03 clubs, associations, promoters; `verified_at` after ACC-04 approval.                                                                                                                                             |
+| `organizer_agreements`                    | F-09: who accepted which version of the organizer agreement, and when.                                                                                                                                                  |
 | `provider_profiles`                       | PRV-01/02 directory: venues, catering, DJs… with a price range.                                                                                                                                                         |
 | `verifications`                           | ACC-04 documents (ID, JORT, RNE, tourism licence) in the private bucket, reviewed by admins.                                                                                                                            |
 | `notification_preferences`                | COM-04 per type and channel (UI in V1).                                                                                                                                                                                 |

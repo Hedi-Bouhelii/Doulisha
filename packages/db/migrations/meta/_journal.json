@@ -71,6 +71,13 @@
       "when": 1798588990250,
       "tag": "0009_broadcasts",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798590571574,
+      "tag": "0010_organizer_agreements",
+      "breakpoints": true
     }
   ]
 }

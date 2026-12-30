@@ -285,7 +285,8 @@
     "tooManyComments": "Too many comments at once. Try again later.",
     "tooManyReports": "Too many reports today. Try again tomorrow.",
     "tooManyBroadcasts": "Five messages a day at most for one event. Try again tomorrow.",
-    "contactRequired": "Give your phone number or your email."
+    "contactRequired": "Give your phone number or your email.",
+    "agreementRequired": "Accept the organizer agreement to publish."
   },
   "Dev": {
     "outboxTitle": "Dev outbox",
@@ -760,7 +761,9 @@
     },
     "whatsappGroup": "Participants’ WhatsApp group (optional)",
     "whatsappGroupHint": "The group’s invitation link. Only people whose place is confirmed see it.",
-    "whatsappGroupInvalid": "Paste an invitation link that starts with chat.whatsapp.com."
+    "whatsappGroupInvalid": "Paste an invitation link that starts with chat.whatsapp.com.",
+    "agreement": "I have read and accept the <link>organizer agreement</link>: I am responsible for my event, for refunds and for participants’ data.",
+    "agreementRequired": "Accept the organizer agreement to publish."
   },
   "Host": {
     "newTitle": "Invite your friends",
@@ -840,7 +843,8 @@
     "draft": "Draft, written from how Doulisha really works. It will be reviewed before the public launch.",
     "updated": "Last updated: {date}",
     "dataDeletion": "Data deletion",
-    "onThisPage": "On this page"
+    "onThisPage": "On this page",
+    "organizerAgreement": "Organizer agreement"
   },
   "AdminTemplates": {
     "title": "Category templates",

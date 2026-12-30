@@ -200,6 +200,22 @@ export const organizerProfiles = pgTable(
   (t) => [index().on(t.ownerUserId), index().on(t.logoMediaId), index().on(t.coverMediaId)],
 );
 
+/**
+ * F-09: who accepted which version of the organizer agreement, and when. Kept
+ * per person, because a free event can be published without a profile.
+ */
+export const organizerAgreements = pgTable(
+  'organizer_agreements',
+  {
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    version: text().notNull(),
+    acceptedAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.version] })],
+);
+
 /** Photos of past events on an organizer's profile (founder decision, OPEN_QUESTIONS Q21). */
 export const organizerPhotos = pgTable(
   'organizer_photos',

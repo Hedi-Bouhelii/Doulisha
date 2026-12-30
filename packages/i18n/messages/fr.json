@@ -285,7 +285,8 @@
     "tooManyComments": "Trop de commentaires d’un coup. Réessayez plus tard.",
     "tooManyReports": "Trop de signalements aujourd’hui. Réessayez demain.",
     "tooManyBroadcasts": "Cinq messages par jour au plus pour un événement. Réessayez demain.",
-    "contactRequired": "Indiquez votre téléphone ou votre e-mail."
+    "contactRequired": "Indiquez votre téléphone ou votre e-mail.",
+    "agreementRequired": "Acceptez l’accord organisateur pour publier."
   },
   "Dev": {
     "outboxTitle": "Boîte d’envoi (développement)",
@@ -760,7 +761,9 @@
     },
     "whatsappGroup": "Groupe WhatsApp des participants (facultatif)",
     "whatsappGroupHint": "Le lien d’invitation du groupe. Seules les personnes dont la place est confirmée le voient.",
-    "whatsappGroupInvalid": "Collez un lien d’invitation qui commence par chat.whatsapp.com."
+    "whatsappGroupInvalid": "Collez un lien d’invitation qui commence par chat.whatsapp.com.",
+    "agreement": "J’ai lu et j’accepte l’<link>accord organisateur</link> : je suis responsable de mon événement, des remboursements et des données des participants.",
+    "agreementRequired": "Acceptez l’accord organisateur pour publier."
   },
   "Host": {
     "newTitle": "Invitez vos amis",
@@ -840,7 +843,8 @@
     "draft": "Version provisoire, rédigée d’après le fonctionnement réel de Doulisha. Elle sera relue avant le lancement public.",
     "updated": "Dernière mise à jour : {date}",
     "dataDeletion": "Suppression des données",
-    "onThisPage": "Sur cette page"
+    "onThisPage": "Sur cette page",
+    "organizerAgreement": "Accord organisateur"
   },
   "AdminTemplates": {
     "title": "Modèles de catégories",
