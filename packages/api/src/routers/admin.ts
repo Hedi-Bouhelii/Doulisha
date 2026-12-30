@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { REPORT_TARGETS } from '../domain/wall-rules';
 import { explorableTableNames, tableOverview, tableRows } from '../services/admin';
 import { listFeedback, setFeedbackDone } from '../services/feedback';
+import { pilotKpis } from '../services/kpis';
 import {
   adminQueues,
   answerReports,
@@ -42,6 +43,9 @@ export const adminRouter = router({
   setFeedbackDone: adminProcedure
     .input(z.object({ id: z.uuid(), done: z.boolean() }))
     .mutation(({ ctx, input }) => setFeedbackDone(ctx.db, ctx.actor, input)),
+
+  /** Admins only: the pilot's figures, month by month (ADM-02). */
+  kpis: adminProcedure.query(({ ctx }) => pilotKpis(ctx.db)),
 
   /** Admins only: how many reports, requests and messages wait for an answer. */
   queues: adminProcedure.query(({ ctx }) => adminQueues(ctx.db)),

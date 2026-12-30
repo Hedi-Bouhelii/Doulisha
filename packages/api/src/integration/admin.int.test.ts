@@ -21,6 +21,7 @@ import {
   setEventFeatured,
   setEventHidden,
 } from '../services/moderation';
+import { pilotKpis } from '../services/kpis';
 import { getOwnProfileDetail } from '../services/organizers';
 import { createReport } from '../services/reports';
 import { listVerifications, requestVerification, setVerified } from '../services/verification';
@@ -210,5 +211,50 @@ describe('featured trips (ADM-01)', () => {
     expect(await copy()).toMatchObject({ featuredAt: null });
     await setEventHidden(db, { eventId: event.id, hidden: true });
     expect(await copy()).toMatchObject({ hiddenAt: null });
+  });
+});
+
+describe('figures (ADM-02)', () => {
+  it('count a trip, its bookings and who made them, once each', async () => {
+    // A month of its own, far from the other data.
+    const at = new Date('2019-05-15T10:00:00Z');
+    const before = await pilotKpis(db, at);
+    await db.update(schema.events).set({ publishedAt: at }).where(eq(schema.events.id, event.id));
+    const book = async (source: 'online' | 'manual', status: 'confirmed' | 'cancelled') => {
+      const [order] = await db
+        .insert(schema.orders)
+        .values({
+          reference: `${run}-${Math.random()}`,
+          buyerId: member.userId,
+          eventId: event.id,
+          source,
+          totalMillimes: 0,
+          createdAt: at,
+        })
+        .returning();
+      // Two tickets in one order are one booking.
+      await db.insert(schema.bookings).values(
+        [1, 2].map(() => ({
+          orderId: order!.id,
+          eventId: event.id,
+          quantity: 1,
+          places: 1,
+          status,
+        })),
+      );
+    };
+    await book('online', 'confirmed');
+    await book('manual', 'confirmed');
+    await book('online', 'cancelled');
+    const kpis = await pilotKpis(db, at);
+    expect(kpis.months.at(-1)).toMatchObject({
+      month: '2019-05',
+      activeOrganizers: 1,
+      tripsPublished: 1,
+      bookings: 2,
+      onlineBookings: 1,
+    });
+    expect(kpis.totalBookings).toBeGreaterThanOrEqual(before.totalBookings + 2);
+    await db.delete(schema.orders).where(eq(schema.orders.eventId, event.id));
   });
 });

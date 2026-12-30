@@ -38,6 +38,9 @@ test('an organizer gets the verified badge', async ({ page, browser }, info) => 
   const { context, guest: admin } = await guestPage(browser, info);
   await signInWithPhone(admin, 'fr', '20000001');
   await admin.goto('/fr/admin');
+  await admin.getByRole('link', { name: 'Chiffres clés' }).click();
+  await expect(admin.getByTestId('kpi-bookings')).toContainText('150');
+  await admin.goto('/fr/admin');
   await admin.getByRole('link', { name: 'Vérification des organisateurs' }).click();
   const item = admin.getByTestId('verification-item').filter({ hasText: name });
   await expect(item).toContainText(`+216${digits}`);

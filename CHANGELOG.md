@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: key figures of the pilot (ADM-02, 2026-12-30)
+
+- `/admin/kpis` compares active organizers, trips published, bookings and the share made on Doulisha with the pilot's goals, month by month.
+
 ### Added: verification, moderation and featured trips (ACC-03, ADM-01, TRS-01, 2026-12-30)
 
 - Organizers ask for the verified badge from their profile; admins accept, refuse with a reason, or take it back at `/admin/organizers`.

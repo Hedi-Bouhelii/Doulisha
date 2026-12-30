@@ -12183,6 +12183,20 @@ interface ReportedItem {
     removable: boolean;
 }
 
+interface MonthKpis {
+    /** "2027-01", in Tunisia. */
+    month: string;
+    /** Organizers who published a trip or received a booking. */
+    activeOrganizers: number;
+    /** Public and unlisted trips published. */
+    tripsPublished: number;
+    /** Confirmed bookings, made on Doulisha or added by the organizer. */
+    bookings: number;
+    onlineBookings: number;
+    privateTrips: number;
+    newAccounts: number;
+}
+
 /**
  * Tables the admin data explorer may show. Secrets (sessions, accounts,
  * auth tokens) and sensitive data (emergency and medical info) are never listed.
@@ -18684,6 +18698,21 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
             output: {
                 id: string;
                 status: "open" | "done";
+            };
+            meta: object;
+        }>;
+        kpis: _trpc_server.TRPCQueryProcedure<{
+            input: void;
+            output: {
+                goals: {
+                    readonly activeOrganizers: 10;
+                    readonly tripsPublished: 15;
+                    readonly onlineShare: 0.5;
+                    readonly bookings: 150;
+                };
+                totalBookings: number;
+                catalogPlaces: number;
+                months: MonthKpis[];
             };
             meta: object;
         }>;

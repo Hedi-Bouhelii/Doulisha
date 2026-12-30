@@ -1,4 +1,4 @@
-import { BadgeCheck, Flag, Inbox, LayoutTemplate, Star } from 'lucide-react';
+import { BadgeCheck, ChartColumn, Flag, Inbox, LayoutTemplate, Star } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
 import { PageHeader } from '@/components/doulisha/page';
@@ -17,7 +17,9 @@ export default async function AdminPage({ params }: PageProps<'/[locale]/admin'>
   const tTemplates = await getTranslations('AdminTemplates');
   const tTools = await getTranslations('AdminTools');
   const queues = await (await api()).admin.queues();
+  const tKpis = await getTranslations('Kpis');
   const links = [
+    { href: '/admin/kpis', icon: ChartColumn, label: tKpis('title'), count: 0 },
     { href: '/admin/reports', icon: Flag, label: tTools('reports'), count: queues.reports },
     {
       href: '/admin/organizers',

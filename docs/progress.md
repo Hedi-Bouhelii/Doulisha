@@ -30,7 +30,7 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | P1-22 | STU-02: captions in three languages                                         | done   |
 | P1-23 | WAP-02: WhatsApp alerts behind `WHATSAPP_ENABLED`                           | done   |
 | P1-24 | ACC-03, ADM-01: verification, moderation, featured trips                    | done   |
-| P1-25 | ADM-02: KPI page                                                            | todo   |
+| P1-25 | ADM-02: KPI page                                                            | done   |
 
 ## Task notes
 
@@ -198,3 +198,10 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - Featured trips lead "Trending" on the home page, with a label. Reports about people are only marked as handled; there is no account suspension yet.
 - The question bank named in ADM-01 belongs to the Planner (phase 2).
 - Tests: `admin.int.test.ts`, `home-sections.test.ts`, `admin.spec.ts`.
+
+### P1-25 Key figures (ADM-02, done 2026-12-30)
+
+- Plan: one admin page with the pilot's four measurable goals (cahier 15.2) and a table of the last six months.
+- An order is one booking, whatever its number of tickets; only confirmed ones count. "Booked on Doulisha" is the share participants made themselves, against bookings the organizer added.
+- Not measured yet: organizers ready to pay (ask them), and the Planner's figures (phase 2). Numbers are too small for charts; the table is enough.
+- Tests: `kpis.test.ts`, `admin.int.test.ts`, `admin.spec.ts`.

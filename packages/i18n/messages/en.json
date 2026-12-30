@@ -1433,5 +1433,31 @@
     "pending": "Request sent. The team will call the number on your profile.",
     "refused": "The badge was not granted:",
     "ask": "Ask for verification"
+  },
+  "Kpis": {
+    "title": "Key figures",
+    "hint": "Where the pilot stands against its goals.",
+    "thisMonth": "This month",
+    "sinceStart": "Since the start",
+    "goal": "Goal: {goal}",
+    "goalReached": "Goal reached ({goal})",
+    "byMonth": "Month by month",
+    "month": "Month",
+    "definitions": "What these figures count",
+    "names": {
+      "activeOrganizers": "Active organizers",
+      "tripsPublished": "Trips published",
+      "bookings": "Bookings",
+      "onlineShare": "Booked on Doulisha",
+      "privateTrips": "Private events",
+      "newAccounts": "New accounts"
+    },
+    "explain": {
+      "activeOrganizers": ": published a trip or received a booking in the month.",
+      "bookings": ": confirmed, made on Doulisha or added by the organizer.",
+      "onlineShare": ": share of bookings made by participants themselves."
+    },
+    "places": "{count, plural, =0 {The places catalog is empty.} one {# place in the catalog.} other {# places in the catalog.}}",
+    "planner": "The Planner’s figures will come with it."
   }
 }
