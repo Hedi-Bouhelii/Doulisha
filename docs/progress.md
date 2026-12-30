@@ -19,12 +19,12 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | P1-11 | J6: tell people about waitlist offers                                       | done   |
 | P1-12 | J2, J3, J7: remaining journey fixes, Arabic run                             | done   |
 | P1-13 | F-07: no repeated events, short sections hidden                             | done   |
-| P1-14 | F-08: support address from configuration                                    | todo   |
-| P1-15 | F-09: organizer terms and agreement at first publish                        | todo   |
-| P1-16 | F-10: feedback button (ORG-03)                                              | todo   |
-| P1-17 | F-12: city names in Arabic                                                  | todo   |
-| P1-18 | EVT-08: Planner metadata                                                    | todo   |
-| P1-19 | PLC-01, PLC-03: places import, coverage report, attribution                 | todo   |
+| P1-14 | F-08: support address from configuration                                    | done   |
+| P1-15 | F-09: organizer terms and agreement at first publish                        | done   |
+| P1-16 | F-10: feedback button (ORG-03)                                              | done   |
+| P1-17 | F-12: city names in Arabic                                                  | done   |
+| P1-18 | EVT-08: Planner metadata                                                    | done   |
+| P1-19 | PLC-01, PLC-03: places import, coverage report, attribution                 | done   |
 | P1-20 | EVT-02: pick a catalog place, which gives the event coordinates             | todo   |
 | P1-21 | STU-01: poster and story templates, editable text                           | todo   |
 | P1-22 | STU-02: captions in three languages                                         | todo   |
@@ -114,3 +114,47 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - Plan: one function chooses the events of every section. "Tonight" and "This weekend" choose first, "Trending" shows the most booked of the rest; a section with fewer than 3 events is hidden, and its events move to "Trending".
 - With only one or two events in all, they stay visible. With none, the page invites to create one.
 - Tests: `home-sections.test.ts`.
+
+### P1-14 Support address (F-08, done 2026-12-30)
+
+- `NEXT_PUBLIC_SUPPORT_EMAIL` replaces the founder's own address on the legal pages. It stays as it is until the variable is set.
+
+### P1-15 Terms and organizer agreement (F-09, done 2026-12-30)
+
+- Plan: complete the terms (organizer duties on data, refunds, private events, law 2004-63), a short agreement on its own page, accepted before the first publication.
+- The acceptance is kept per person and version (`organizer_agreements`), not on the organizer profile as the tech spec said: a free event can be published without a profile. Organizers who already published are asked at their next event.
+- The Privacy page now names Cloudinary, Resend, Sentry and PostHog, so their keys can be set. The texts are still marked as drafts until a lawyer has read them (founder action 10).
+- Migration `0010_organizer_agreements.sql`, additive. To undo: `drop table organizer_agreements;`.
+- Tests: `messages.int.test.ts` (refused, accepted, asked once); every browser journey that publishes goes through it.
+
+### P1-16 Feedback button (F-10, ORG-03, done 2026-12-30)
+
+- Plan: a button on every organizer page (problem or idea, message, page kept without its query string), and a list for admins at `/admin/feedback` with "handled".
+- 10 messages a day per person. Admins see the author's e-mail and phone to answer.
+- Migration `0011_feedback.sql`, additive. To undo: `drop table feedback; drop type feedback_kind; drop type feedback_status;`.
+- Tests: `wall-safety.int.test.ts`, `feedback.spec.ts`.
+
+### P1-17 City names in Arabic (F-12, done 2026-12-30)
+
+- Plan: a list of governorates and main towns in three languages in `packages/i18n/src/cities.ts`; the database keeps what the organizer typed.
+- Shown in the reader's language on cards, event pages, tickets, PDF, share images, messages and organizer pages. A town we do not know stays as typed.
+- A search or city filter in one language finds the others ("سوسة" finds "Sousse"), and the city picker lists each town once. The wizard and the account page suggest the names.
+- Tests: `cities.test.ts`, `wall-safety.int.test.ts`, `feedback.spec.ts`.
+
+### P1-18 Planner metadata (EVT-08, done 2026-12-30)
+
+- Plan: one activity (from the Planner's question bank, cahier 3.4), one level and up to three moods per event, asked in the wizard's Details step.
+- The activity is pre-filled from the template when there is no doubt (hike, concert, workshop, padel) and required to publish a public event. A hike's difficulty or a class's own level sets it, so it is not asked twice.
+- Budget is not asked or stored: the Planner reads the lowest price.
+- New dependency link: `@doulisha/validators` uses `@doulisha/templates`, where the lists live.
+- Migration `0012_planner_metadata.sql`, additive; it fills the new columns of existing events. To undo: `alter table events drop column activity, drop column level, drop column moods;`.
+- Tests: `planner.test.ts`, `publish.test.ts`, `wizard-form.test.ts`, `messages.int.test.ts` (publishing).
+
+### P1-19 Places catalog (PLC-01, PLC-03, done 2026-12-30)
+
+- Plan: import script in `packages/db/src/places`, one Overpass request per governorate, saved in one transaction; weekly GitHub Action; coverage report (ADR 0029).
+- First import: 4,186 places in 24 governorates (`docs/places-coverage.md`). Strong: heritage, hotels, beaches. Weak: waterfalls, picnic sites, outdoor gyms, and no hiking route at all; the Planner needs organizers' trips there.
+- The attribution shows with the first screen that uses the catalog (P1-20).
+- Waiting for the founder: action 11b, to run it on production.
+- Migration `0013_places.sql`, additive. To undo: `drop table place_imports, places; drop type place_status, place_category, osm_type;`.
+- Tests: `osm.test.ts`, `places.int.test.ts` (rolled back), and two real imports, the second one with a restricted database role.

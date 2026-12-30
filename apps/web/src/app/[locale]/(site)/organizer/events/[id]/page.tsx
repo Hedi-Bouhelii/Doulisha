@@ -1,4 +1,4 @@
-import { formatEventDateTime, formatPercent } from '@doulisha/i18n';
+import { cityName, formatEventDateTime, formatPercent } from '@doulisha/i18n';
 import { TRPCError } from '@trpc/server';
 import {
   BarChart3,
@@ -106,7 +106,7 @@ export default async function ManageEventPage({
                 {event.city ? (
                   <span className="flex items-center gap-1.5">
                     <MapPin className="size-4 shrink-0 text-primary" aria-hidden="true" />
-                    {event.city}
+                    {cityName(event.city, locale)}
                   </span>
                 ) : null}
               </div>

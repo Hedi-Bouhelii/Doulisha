@@ -1,4 +1,5 @@
 import {
+  cityName,
   formatDate,
   formatPrice,
   formatTime,
@@ -66,7 +67,7 @@ export async function GET(
   const titleFont = ARABIC.test(order.event.title) ? 'Plex Arabic' : 'Playfair';
   const bodyFont = rtl ? 'Plex Arabic' : 'Inter';
   const align = rtl ? 'flex-end' : 'flex-start';
-  const place = [order.event.venueName, order.event.address, order.event.city]
+  const place = [order.event.venueName, order.event.address, cityName(order.event.city, locale)]
     .filter(Boolean)
     .join(' · ');
   const due = formatPrice(order.dueMillimes, locale);

@@ -46,3 +46,15 @@ export const paginationSchema = z.object({
 export function isPlaceholderEmail(email: string): boolean {
   return /@[a-z]+\.doulisha\.invalid$/i.test(email);
 }
+
+export const FEEDBACK_KINDS = ['problem', 'suggestion'] as const;
+export type FeedbackKind = (typeof FEEDBACK_KINDS)[number];
+export const FEEDBACK_MAX = 2000;
+
+/** F-10: a problem or a suggestion sent from the organizer dashboard. */
+export const feedbackSchema = z.object({
+  kind: z.enum(FEEDBACK_KINDS),
+  message: z.string().trim().min(5).max(FEEDBACK_MAX),
+  page: z.string().trim().startsWith('/').max(300).nullish(),
+});
+export type FeedbackInput = z.infer<typeof feedbackSchema>;

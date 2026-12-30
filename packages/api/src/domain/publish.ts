@@ -10,6 +10,7 @@ export type PublishProblem =
   | 'paidTickets'
   | 'organizer'
   | 'capacity'
+  | 'activity'
   | `details.${string}`;
 
 export interface PublishCheckInput {
@@ -23,6 +24,8 @@ export interface PublishCheckInput {
   organizerProfileId: string | null;
   capacity: number | null;
   minToConfirm: number | null;
+  visibility: 'public' | 'unlisted' | 'private';
+  activity: string | null;
   details: Record<string, unknown>;
   tickets: { priceMillimes: number; depositMillimes: number | null; isActive: boolean }[];
 }
@@ -50,6 +53,9 @@ export function publishProblems(
   ) {
     problems.push('capacity');
   }
+
+  // Listed events are recommended by the Planner, which needs to know what they are (EVT-08).
+  if (event.visibility === 'public' && !event.activity) problems.push('activity');
 
   for (const field of definition.fields) {
     const value = event.details[field.key];

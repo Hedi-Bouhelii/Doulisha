@@ -70,6 +70,7 @@ NEON_BRANCH=local-docker
 pnpm db:migrate   # apply migrations (extensions + tables)
 pnpm db:seed      # demo data in Arabic, French and English (wipes the branch first)
 pnpm db:sync-templates  # after changing a template in packages/templates: update the rows
+pnpm places:import      # refresh the places catalog from OpenStreetMap (about two minutes)
 ```
 
 ### 5. Run

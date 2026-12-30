@@ -1,5 +1,12 @@
 import type { EventDetailDto } from '@doulisha/api';
-import { formatDate, formatEventDateTime, formatTime, type Locale, locales } from '@doulisha/i18n';
+import {
+  cityName,
+  formatDate,
+  formatEventDateTime,
+  formatTime,
+  type Locale,
+  locales,
+} from '@doulisha/i18n';
 import { TRPCError } from '@trpc/server';
 import {
   ArrowLeft,
@@ -63,7 +70,7 @@ export async function generateMetadata({
   const event = await loadEvent(slug);
   const description = shareText(
     formatEventDateTime(event.startsAt, locale),
-    event.city,
+    cityName(event.city, locale),
     event.description,
   );
   const path = `/${locale}/events/${slug}`;
@@ -229,7 +236,7 @@ export default async function EventPage({ params }: PageProps<'/[locale]/events/
             {event.city || event.venueName ? (
               <span className="flex items-center gap-1.5">
                 <MapPin className="size-4" aria-hidden="true" />
-                {[event.venueName, event.city].filter(Boolean).join(' · ')}
+                {[event.venueName, cityName(event.city, locale)].filter(Boolean).join(' · ')}
               </span>
             ) : null}
             {event.organizer ? (

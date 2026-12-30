@@ -1,6 +1,6 @@
 import type { Db } from '@doulisha/db';
 import { schema } from '@doulisha/db';
-import type { Locale } from '@doulisha/i18n';
+import { citiesMatching, cityName, citySpellings, type Locale } from '@doulisha/i18n';
 import type { MediaRef } from '@doulisha/storage';
 import {
   and,
@@ -128,7 +128,9 @@ export async function listEventCities(db: Db, now = new Date()): Promise<string[
     .from(schema.events)
     .where(and(...publicListingConditions(now)))
     .orderBy(asc(schema.events.city));
-  return rows.flatMap((r) => (r.city ? [r.city] : []));
+  // One entry per town, whichever language or spelling its organizers typed.
+  const towns = new Map(rows.flatMap((r) => (r.city ? [[cityName(r.city, 'fr'), r.city]] : [])));
+  return [...towns.values()];
 }
 
 /** Escapes LIKE wildcards so user input is matched literally. */
@@ -136,13 +138,25 @@ export function escapeLike(value: string): string {
   return value.replace(/[\\%_]/g, (c) => `\\${c}`);
 }
 
+/** The event's city is one of these names, ignoring case and accents. */
+function inAnySpelling(names: string[]): SQL {
+  const list = sql.join(
+    names.map((name) => sql`immutable_unaccent(lower(${name}))`),
+    sql`, `,
+  );
+  return sql`immutable_unaccent(lower(${schema.events.city})) in (${list})`;
+}
+
 /** Accent- and case-insensitive match on title or city (uses the trigram index). */
 export function textSearchCondition(query: string): SQL {
   const pattern = `%${escapeLike(query.trim())}%`;
   const needle = sql`immutable_unaccent(lower(${pattern}))`;
+  // "سوسة" also finds an event saved in "Sousse" (F-12).
+  const towns = citiesMatching(query);
   return or(
     sql`immutable_unaccent(lower(${schema.events.title})) like ${needle}`,
     sql`immutable_unaccent(lower(coalesce(${schema.events.city}, ''))) like ${needle}`,
+    towns.length > 0 ? inAnySpelling(towns) : undefined,
   )!;
 }
 
@@ -158,9 +172,7 @@ export async function listUpcomingPublicEvents(
   if (input.categorySlug) conditions.push(eq(schema.categories.slug, input.categorySlug));
   if (input.query?.trim()) conditions.push(textSearchCondition(input.query));
   if (input.city) {
-    conditions.push(
-      sql`immutable_unaccent(lower(${e.city})) = immutable_unaccent(lower(${input.city}))`,
-    );
+    conditions.push(inAnySpelling(citySpellings(input.city)));
   }
   conditions.push(...filterConditions(input, now));
   if (input.organizerProfileId) {

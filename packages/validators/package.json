@@ -13,6 +13,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@doulisha/templates": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {

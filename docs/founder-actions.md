@@ -4,14 +4,14 @@ Things only the founder can do. Until then, each feature runs on a mock or stays
 
 ## Blocking the pilot
 
-| #   | Action                                                                                                                                                           | Unblocks                                                             |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| 1   | Review `develop` on its Vercel preview, then merge it into `main`                                                                                                | Every fix reaches the live site                                      |
-| 2   | Buy the domain (F-08)                                                                                                                                            | Sending e-mail, final links                                          |
-| 3   | Create a Resend account, add its DNS records (SPF, DKIM) to the domain, set `RESEND_API_KEY` and `EMAIL_FROM`; name Resend in the Privacy page first (action 10) | Sign-in codes by e-mail, booking confirmations (J1, J3, F-05), ready |
-| 3b  | Set `CRON_SECRET` (`openssl rand -base64 32`) for Production, and check that the project's Root Directory on Vercel is `apps/web`                                | Reminders the day before, expired reservations (F-05), ready         |
-| 4   | Choose an SMS provider for Tunisia                                                                                                                               | Sign-in codes by phone (J1)                                          |
-| 5   | Test J1 to J7 on an Android phone and an iPhone                                                                                                                  | F-03                                                                 |
+| #   | Action                                                                                                                            | Unblocks                                                             |
+| --- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| 1   | Review `develop` on its Vercel preview, then merge it into `main`                                                                 | Every fix reaches the live site                                      |
+| 2   | Buy the domain (F-08)                                                                                                             | Sending e-mail, final links                                          |
+| 3   | Create a Resend account, add its DNS records (SPF, DKIM) to the domain, set `RESEND_API_KEY` and `EMAIL_FROM`                     | Sign-in codes by e-mail, booking confirmations (J1, J3, F-05), ready |
+| 3b  | Set `CRON_SECRET` (`openssl rand -base64 32`) for Production, and check that the project's Root Directory on Vercel is `apps/web` | Reminders the day before, expired reservations (F-05), ready         |
+| 4   | Choose an SMS provider for Tunisia                                                                                                | Sign-in codes by phone (J1)                                          |
+| 5   | Test J1 to J7 on an Android phone and an iPhone                                                                                   | F-03                                                                 |
 
 ### Check the place counts once, after merging
 
@@ -30,11 +30,25 @@ having e.places_taken <> coalesce(sum(b.places) filter (where b.status in ('held
 | #   | Action                                                                                                                                        | Unblocks                                                |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | 6   | Confirm the three Cloudinary keys and `CLOUDINARY_UPLOAD_FOLDER` are set for Production and Preview; share dev keys in the local `.env.local` | Media tests T1, T2, T10                                 |
-| 7   | Create a Sentry project (region EU), set its address as `NEXT_PUBLIC_SENTRY_DSN`; first name Sentry in the Privacy page (action 10)           | Error tracking (F-04), ready                            |
-| 8   | Create a PostHog project (region EU), set its key as `NEXT_PUBLIC_POSTHOG_KEY`; first name PostHog in the Privacy page (action 10)            | Funnels (F-04), ready                                   |
-| 9   | Create contact@ and support@ addresses                                                                                                        | Replaces the personal address in the legal pages (F-08) |
+| 7   | Create a Sentry project (region EU), set its address as `NEXT_PUBLIC_SENTRY_DSN`                                                              | Error tracking (F-04), ready                            |
+| 8   | Create a PostHog project (region EU), set its key as `NEXT_PUBLIC_POSTHOG_KEY`                                                                | Funnels (F-04), ready                                   |
+| 9   | Create contact@ and support@ addresses, then set `NEXT_PUBLIC_SUPPORT_EMAIL`                                                                  | Replaces the personal address in the legal pages (F-08) |
 | 10  | Have a lawyer review the Terms, the Privacy page and the organizer agreement (law 2004-63, INPDP declaration, travel-agency licence question) | F-09                                                    |
 | 11  | Have a native speaker read the Arabic texts                                                                                                   | Launch quality                                          |
+| 11b | Turn on the weekly places import (steps below), after merging into `main`                                                                     | Places in the wizard and the Planner (PLC-01), ready    |
+
+### Turn on the places import
+
+1. In the Neon SQL editor, on the `production` branch and the `Doulisha` database, create a role that can only touch the catalog (choose your own password):
+
+   ```sql
+   create role places_import login password 'CHOOSE_A_LONG_PASSWORD';
+   grant usage on schema public to places_import;
+   grant select, insert, update on places, place_imports to places_import;
+   ```
+
+2. On GitHub, Settings → Secrets and variables → Actions: add the secret `PLACES_DATABASE_URL` (the production connection string with this role and password) and the variable `PLACES_IMPORT` with the value `on`.
+3. Actions → Refresh the places catalog → Run workflow, once. It then runs every Monday.
 
 ## For WhatsApp alerts
 

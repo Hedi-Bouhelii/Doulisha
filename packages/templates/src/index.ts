@@ -6,4 +6,5 @@ export * from './categories';
 export * from './definition-schema';
 export * from './definitions';
 export * from './details-schema';
+export * from './planner';
 export type * from './types';

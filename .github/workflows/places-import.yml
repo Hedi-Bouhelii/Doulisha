@@ -1,0 +1,33 @@
+name: Refresh the places catalog
+
+# PLC-01: once a week, copies Tunisian places from OpenStreetMap into the
+# production database. Off until the repository has the PLACES_IMPORT variable
+# ("on") and the PLACES_DATABASE_URL secret (docs/founder-actions.md).
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: places-import
+
+jobs:
+  import:
+    if: vars.PLACES_IMPORT == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Import
+        run: pnpm places:import --production --report "$GITHUB_STEP_SUMMARY"
+        env:
+          DATABASE_URL: ${{ secrets.PLACES_DATABASE_URL }}

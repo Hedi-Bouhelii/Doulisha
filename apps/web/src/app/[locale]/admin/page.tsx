@@ -1,4 +1,4 @@
-import { ArrowRight, LayoutTemplate } from 'lucide-react';
+import { ArrowRight, Inbox, LayoutTemplate } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
 import { PageHeader } from '@/components/doulisha/page';
@@ -12,6 +12,7 @@ import { DataExplorer } from './data-explorer';
 export default async function AdminPage({ params }: PageProps<'/[locale]/admin'>) {
   await resolveLocale(params);
   const t = await getTranslations('Admin');
+  const tFeedback = await getTranslations('Feedback');
   const tTemplates = await getTranslations('AdminTemplates');
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
@@ -19,13 +20,21 @@ export default async function AdminPage({ params }: PageProps<'/[locale]/admin'>
         title={t('title')}
         description={t('dataExplorer')}
         actions={
-          <Button asChild variant="outline">
-            <Link href="/admin/templates">
-              <LayoutTemplate aria-hidden="true" />
-              {tTemplates('title')}
-              <ArrowRight className="rtl:rotate-180" aria-hidden="true" />
-            </Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline">
+              <Link href="/admin/feedback">
+                <Inbox aria-hidden="true" />
+                {tFeedback('adminTitle')}
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/admin/templates">
+                <LayoutTemplate aria-hidden="true" />
+                {tTemplates('title')}
+                <ArrowRight className="rtl:rotate-180" aria-hidden="true" />
+              </Link>
+            </Button>
+          </div>
         }
       />
       <DataExplorer />

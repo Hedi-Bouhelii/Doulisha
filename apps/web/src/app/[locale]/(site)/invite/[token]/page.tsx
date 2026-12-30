@@ -1,4 +1,4 @@
-import { formatEventDateTime } from '@doulisha/i18n';
+import { cityName, formatEventDateTime } from '@doulisha/i18n';
 import { TRPCError } from '@trpc/server';
 import { CalendarDays, MapPin, PartyPopper, Sparkles, Users } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -64,7 +64,7 @@ export default async function InvitationPage({ params }: PageProps<'/[locale]/in
   const t = await getTranslations('Invite');
   const past = invitation.startsAt < new Date();
   const cancelled = invitation.status === 'cancelled';
-  const place = [invitation.venueName, invitation.address, invitation.city]
+  const place = [invitation.venueName, invitation.address, cityName(invitation.city, locale)]
     .filter(Boolean)
     .join(' · ');
 

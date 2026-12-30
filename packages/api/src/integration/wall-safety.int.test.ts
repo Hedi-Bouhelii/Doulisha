@@ -7,13 +7,19 @@
  */
 import { createHttpDb, schema } from '@doulisha/db';
 import { loadRootEnv, requireEnv } from '@doulisha/db/load-env';
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import type { ServiceDeps } from '../deps';
 import type { Actor } from '../permissions';
 import { blockUser, unblockUser } from '../services/blocks';
 import { getThread, openOrganizerThread, sendMessage } from '../services/chat';
+import {
+  FEEDBACK_PER_DAY,
+  listFeedback,
+  sendFeedback,
+  setFeedbackDone,
+} from '../services/feedback';
 import { listSitemapEvents, listUpcomingPublicEvents } from '../services/events';
 import { followOrganizer, getFeed } from '../services/follows';
 import { getMemberProfile, updatePrivacy } from '../services/members';
@@ -263,5 +269,54 @@ describe('privacy', () => {
     expect(sitemap).toContain(`${run}-public`);
     expect(sitemap).not.toContain(`${run}-private`);
     expect(sitemap).not.toContain(`${run}-unlisted`);
+  });
+});
+
+describe('towns in three languages (F-12)', () => {
+  it('finds an event saved in one language from another', async () => {
+    const titles = async (input: { query?: string; city?: string }) =>
+      (await listUpcomingPublicEvents(db, 'ar', { limit: 100, ...input })).map((e) => e.id);
+    const [saved] = await db
+      .select({ id: schema.events.id, city: schema.events.city })
+      .from(schema.events)
+      .where(
+        and(
+          eq(schema.events.organizerProfileId, profileId),
+          eq(schema.events.visibility, 'public'),
+        ),
+      )
+      .limit(1);
+    await db.update(schema.events).set({ city: 'Béja' }).where(eq(schema.events.id, saved!.id));
+    for (const input of [
+      { query: 'باجة' },
+      { query: 'beja' },
+      { city: 'باجة' },
+      { city: 'Beja' },
+    ]) {
+      expect(await titles(input)).toContain(saved!.id);
+    }
+    expect(await titles({ city: 'سوسة' })).not.toContain(saved!.id);
+    await db
+      .update(schema.events)
+      .set({ city: saved!.city })
+      .where(eq(schema.events.id, saved!.id));
+  });
+});
+
+describe('messages to the team (F-10)', () => {
+  it('keeps the message without the query string, lists it, closes it and limits a day', async () => {
+    const send = () =>
+      sendFeedback(db, amel, {
+        kind: 'problem',
+        message: `${run} the button does nothing`,
+        page: '/organizer/events/1?token=secret',
+      });
+    const { id } = await send();
+    const mine = async () => (await listFeedback(db)).find((f) => f.id === id);
+    expect(await mine()).toMatchObject({ page: '/organizer/events/1', status: 'open' });
+    await setFeedbackDone(db, karim, { id, done: true });
+    expect(await mine()).toMatchObject({ status: 'done' });
+    for (let i = 1; i < FEEDBACK_PER_DAY; i++) await send();
+    await expect(send()).rejects.toMatchObject({ messageKey: 'errors.tooManyFeedback' });
   });
 });

@@ -4,6 +4,25 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: places catalog from OpenStreetMap (PLC-01, ADR 0029, 2026-12-30)
+
+- `pnpm places:import` copies about 4,200 Tunisian places into the database, and a weekly GitHub Action refreshes them once it is turned on. Migration `0013_places.sql`, additive. Coverage in `docs/places-coverage.md`.
+
+### Added: activity, level and mood on events (EVT-08, 2026-12-30)
+
+- The wizard asks for the activity (required for public events), the level and the mood, so the Planner can recommend the trip. Migration `0012_planner_metadata.sql`, additive.
+
+### Added: feedback button and town names in three languages (F-10, F-12, 2026-12-30)
+
+- Organizers can report a problem or suggest an idea from any page of their space; admins read them at `/admin/feedback`. Migration `0011_feedback.sql`, additive.
+- Tunisian towns are shown in Arabic, French or English, and a search in one language finds the others.
+
+### Added: organizer agreement and complete terms (F-09, 2026-12-30)
+
+- Organizers accept a short agreement (`/organizer-agreement`) before their first publication. The terms cover participants' data (law 2004-63), refunds and private events; the privacy page names every provider.
+- `NEXT_PUBLIC_SUPPORT_EMAIL` sets the contact of the legal pages (F-08).
+- Migration `0010_organizer_agreements.sql`, additive.
+
 ### Changed: the home page never repeats an event (F-07, 2026-12-30)
 
 - "Trending" shows the most booked events instead of the next ones, and sections with fewer than 3 events are hidden.

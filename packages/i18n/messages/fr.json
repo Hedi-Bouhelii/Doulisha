@@ -285,7 +285,9 @@
     "tooManyComments": "Trop de commentaires d’un coup. Réessayez plus tard.",
     "tooManyReports": "Trop de signalements aujourd’hui. Réessayez demain.",
     "tooManyBroadcasts": "Cinq messages par jour au plus pour un événement. Réessayez demain.",
-    "contactRequired": "Indiquez votre téléphone ou votre e-mail."
+    "contactRequired": "Indiquez votre téléphone ou votre e-mail.",
+    "agreementRequired": "Acceptez l’accord organisateur pour publier.",
+    "tooManyFeedback": "Vous avez déjà envoyé plusieurs messages aujourd’hui. Réessayez demain."
   },
   "Dev": {
     "outboxTitle": "Boîte d’envoi (développement)",
@@ -737,7 +739,8 @@
       "organizer": "Vendre des billets nécessite un profil organisateur : choisissez-le à la première étape.",
       "capacity": "Le minimum pour confirmer dépasse la capacité.",
       "details": "À compléter : {field}.",
-      "invalid": "Certains détails ne sont pas valides."
+      "invalid": "Certains détails ne sont pas valides.",
+      "activity": "Choisissez l’activité (étape Détails)."
     },
     "yes": "Oui",
     "no": "Non",
@@ -760,7 +763,15 @@
     },
     "whatsappGroup": "Groupe WhatsApp des participants (facultatif)",
     "whatsappGroupHint": "Le lien d’invitation du groupe. Seules les personnes dont la place est confirmée le voient.",
-    "whatsappGroupInvalid": "Collez un lien d’invitation qui commence par chat.whatsapp.com."
+    "whatsappGroupInvalid": "Collez un lien d’invitation qui commence par chat.whatsapp.com.",
+    "agreement": "J’ai lu et j’accepte l’<link>accord organisateur</link> : je suis responsable de mon événement, des remboursements et des données des participants.",
+    "agreementRequired": "Acceptez l’accord organisateur pour publier.",
+    "activity": "Activité",
+    "activityHint": "Doulisha s’en sert pour recommander votre sortie.",
+    "chooseActivity": "Choisir…",
+    "level": "Niveau (facultatif)",
+    "noLevel": "Non précisé",
+    "moods": "Ambiance (facultatif, {max} au plus)"
   },
   "Host": {
     "newTitle": "Invitez vos amis",
@@ -840,7 +851,8 @@
     "draft": "Version provisoire, rédigée d’après le fonctionnement réel de Doulisha. Elle sera relue avant le lancement public.",
     "updated": "Dernière mise à jour : {date}",
     "dataDeletion": "Suppression des données",
-    "onThisPage": "Sur cette page"
+    "onThisPage": "Sur cette page",
+    "organizerAgreement": "Accord organisateur"
   },
   "AdminTemplates": {
     "title": "Modèles de catégories",
@@ -860,7 +872,8 @@
     "about": "Doulisha réunit les gens autour d’expériences en Tunisie : sorties, ateliers, fêtes et voyages.",
     "discover": "Découvrir",
     "organize": "Organiser",
-    "copyright": "© {year} Doulisha"
+    "copyright": "© {year} Doulisha",
+    "organizerAgreement": "Accord organisateur"
   },
   "OrganizerProfile": {
     "about": "À propos",
@@ -1173,5 +1186,87 @@
     "zoomLimit": "Cette image est trop petite pour zoomer sans la rendre floue.",
     "cropReset": "Réinitialiser",
     "cropSave": "Enregistrer le cadrage"
+  },
+  "Feedback": {
+    "open": "Un problème ? Une idée ?",
+    "title": "Écrire à l’équipe Doulisha",
+    "hint": "Dites-nous ce qui ne marche pas ou ce qui vous manque. L’équipe lit chaque message.",
+    "kinds": {
+      "problem": "Signaler un problème",
+      "suggestion": "Proposer une idée"
+    },
+    "message": "Votre message",
+    "messageHint": "Pour un problème : ce que vous faisiez et ce qui s’est passé.",
+    "send": "Envoyer",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "sent": "Merci, c’est bien reçu",
+    "sentHint": "L’équipe peut vous répondre par e-mail ou par téléphone.",
+    "adminTitle": "Messages des organisateurs",
+    "adminHint": "Problèmes et idées envoyés depuis l’espace organisateur.",
+    "none": "Aucun message pour l’instant.",
+    "kind": {
+      "problem": "Problème",
+      "suggestion": "Idée"
+    },
+    "done": "Marquer comme traité",
+    "reopen": "Rouvrir",
+    "handled": "Traité"
+  },
+  "Planner": {
+    "intents": {
+      "sport": "Sport",
+      "nature": "Nature",
+      "food": "Gourmandise",
+      "culture": "Culture",
+      "relax": "Détente",
+      "night": "Sortie du soir",
+      "kids": "Avec des enfants"
+    },
+    "activities": {
+      "running": "Course à pied",
+      "workout": "Sport en plein air",
+      "cycling": "Vélo",
+      "ball_sports": "Padel, football, volley",
+      "swimming": "Natation",
+      "climbing": "Escalade",
+      "water_sports": "Sports nautiques",
+      "hiking": "Randonnée",
+      "beach": "Plage",
+      "forest_walk": "Balade en forêt",
+      "camping": "Camping",
+      "waterfall": "Cascade",
+      "viewpoint": "Point de vue",
+      "cooking_class": "Cours de cuisine",
+      "food_tour": "Balade gourmande",
+      "brunch": "Brunch",
+      "picnic": "Pique-nique",
+      "museum": "Musée",
+      "medina_walk": "Balade en médina",
+      "heritage_site": "Site historique",
+      "workshop": "Atelier",
+      "wellness": "Spa, hammam, yoga",
+      "quiet_beach": "Plage tranquille",
+      "guest_house": "Maison d’hôtes",
+      "concert": "Concert",
+      "party": "Soirée",
+      "show": "Spectacle",
+      "park": "Parc",
+      "animals": "Animaux",
+      "kids_activity": "Activité pour enfants"
+    },
+    "levels": {
+      "easy": "Facile",
+      "moderate": "Modéré",
+      "challenging": "Exigeant"
+    },
+    "moods": {
+      "calm": "Calme",
+      "adventure": "Aventure",
+      "festive": "Festif",
+      "social": "Rencontres",
+      "romantic": "Romantique",
+      "discovery": "Découverte"
+    }
   }
 }

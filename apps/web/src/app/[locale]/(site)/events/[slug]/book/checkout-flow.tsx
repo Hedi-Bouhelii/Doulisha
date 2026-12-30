@@ -1,6 +1,12 @@
 'use client';
 
-import { formatEventDateTime, formatPrice, formatTime, type Locale } from '@doulisha/i18n';
+import {
+  cityName,
+  formatEventDateTime,
+  formatPrice,
+  formatTime,
+  type Locale,
+} from '@doulisha/i18n';
 import type { MediaRef } from '@doulisha/storage/delivery';
 import { useMutation } from '@tanstack/react-query';
 import {
@@ -298,7 +304,7 @@ export function CheckoutFlow({
             </p>
             <p className="truncate text-sm text-muted-foreground">
               {when}
-              {event.city ? ` · ${event.city}` : ''}
+              {event.city ? ` · ${cityName(event.city, locale)}` : ''}
             </p>
           </div>
         </div>
@@ -775,7 +781,7 @@ export function CheckoutFlow({
                 </p>
                 <p className="text-sm text-muted-foreground">
                   {when}
-                  {event.city ? ` · ${event.city}` : ''}
+                  {event.city ? ` · ${cityName(event.city, locale)}` : ''}
                 </p>
               </div>
               {summary('checkout-total')}

@@ -3,7 +3,9 @@ import { schema } from '@doulisha/db';
 import type { Locale } from '@doulisha/i18n';
 import {
   buildDetailsSchema,
+  levelFromDetails,
   localizeBrief,
+  templateActivity,
   type TemplateDefinitionData,
 } from '@doulisha/templates';
 import type {
@@ -22,6 +24,7 @@ import { makeSlug } from '../domain/slug';
 import type { ServiceDeps } from '../deps';
 import { AppError } from '../errors';
 import { assertCanManageEvent, type Actor } from '../permissions';
+import { acceptAgreement, needsAgreement } from './agreement';
 import { track } from './analytics';
 import { attachableMedia } from './media';
 import { loadMediaRefs, pickMedia } from './media-refs';
@@ -109,6 +112,7 @@ export async function createDraft(
       registrationType: def.registrationTypes[0] ?? 'free_rsvp',
       cancellationPolicy: def.cancellationPolicy,
       brief: localizeBrief(def.defaultBrief, input.language),
+      activity: templateActivity[template.key] ?? null,
     })
     .returning({ id: schema.events.id });
   // One ticket type is ready from the start: the organizer only sets its price.
@@ -170,6 +174,8 @@ export async function getEditableEvent(db: Executor, actor: Actor | null, eventI
     /** The MED cover (ADR 0026); `event.coverUrl` is for older covers. */
     coverMedia: pickMedia(await loadMediaRefs(db, [event.coverMediaId]), event.coverMediaId),
     problems: publishProblems({ ...event, tickets }, template.definition),
+    /** The person has not accepted the organizer agreement yet (F-09). */
+    needsAgreement: actor ? await needsAgreement(db, actor) : false,
   };
 }
 
@@ -205,6 +211,8 @@ export async function updateEvent(
     const template = await loadTemplate(db, event.templateId);
     details = validateDetails(template.definition, { ...event.details, ...patch.details });
   }
+  // A hike's difficulty or a class's level says it: the organizer is not asked twice (EVT-08).
+  const level = levelFromDetails(details);
   const { details: _ignored, coverMediaId: newCover, ...rest } = patch;
   const coverMediaId = await attachableMedia(db, actor, newCover, 'cover');
   // A new cover (or none) replaces any cover uploaded before MED.
@@ -217,7 +225,13 @@ export async function updateEvent(
   });
   await db
     .update(schema.events)
-    .set({ ...rest, ...cover, details, ...(announced === undefined ? {} : { announced }) })
+    .set({
+      ...rest,
+      ...cover,
+      details,
+      ...(level ? { level } : {}),
+      ...(announced === undefined ? {} : { announced }),
+    })
     .where(eq(schema.events.id, eventId));
   if (coverMediaId) {
     await db.update(schema.media).set({ eventId }).where(eq(schema.media.id, coverMediaId));
@@ -378,6 +392,7 @@ export async function publishEvent(
   deps: Pick<ServiceDeps, 'track'>,
   actor: Actor,
   eventId: string,
+  { agreement = false }: { agreement?: boolean } = {},
   now = new Date(),
 ): Promise<{ slug: string; problems: PublishProblem[] }> {
   const data = await getEditableEvent(db, actor, eventId);
@@ -389,6 +404,12 @@ export async function publishEvent(
   const problems = publishProblems({ ...event, tickets: data.tickets }, template.definition, now);
   if (!details.success && problems.length === 0) problems.push('details.invalid');
   if (problems.length > 0) return { slug: event.slug, problems };
+
+  // F-09: accepted once, by whoever publishes. Private invitations have their own path.
+  if (await needsAgreement(db, actor)) {
+    if (!agreement) throw new AppError('BAD_REQUEST', 'errors.agreementRequired');
+    await acceptAgreement(db, actor);
+  }
 
   if (event.model !== 'private' && data.tickets.filter((t) => t.isActive).length === 0) {
     await db.insert(schema.ticketTypes).values({

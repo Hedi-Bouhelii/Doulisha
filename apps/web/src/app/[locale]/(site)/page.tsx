@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   Wallet,
 } from 'lucide-react';
+import { cityName } from '@doulisha/i18n';
 import type { EventCardDto } from '@doulisha/api';
 import { getTranslations } from 'next-intl/server';
 import Image from 'next/image';
@@ -93,7 +94,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
                 <option value="">{t('anyCity')}</option>
                 {cities.map((city) => (
                   <option key={city} value={city}>
-                    {city}
+                    {cityName(city, locale)}
                   </option>
                 ))}
               </select>

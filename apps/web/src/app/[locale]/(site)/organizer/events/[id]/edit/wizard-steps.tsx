@@ -1,8 +1,18 @@
 'use client';
 
-import type { Locale } from '@doulisha/i18n';
+import { cityNames, type Locale } from '@doulisha/i18n';
 import type { MediaRef } from '@doulisha/storage/delivery';
-import type { TemplateField } from '@doulisha/templates';
+import {
+  type Activity,
+  INTENT_ACTIVITIES,
+  INTENTS,
+  type Level,
+  LEVEL_FIELDS,
+  LEVELS,
+  MAX_MOODS,
+  MOODS,
+  type TemplateField,
+} from '@doulisha/templates';
 import { useMutation } from '@tanstack/react-query';
 import {
   AlertCircle,
@@ -330,6 +340,7 @@ function CoverUpload({
 
 /** Step 2: dates (Tunisia time) and place. */
 export function PlaceStep({ form, patchForm }: StepProps) {
+  const locale = useLocale() as Locale;
   const t = useTranslations('Wizard');
   return (
     <div className="space-y-5">
@@ -378,12 +389,18 @@ export function PlaceStep({ form, patchForm }: StepProps) {
         <Field id="city" label={t('city')}>
           <Input
             id="city"
+            list="city-options"
             value={form.city}
             onChange={(e) => patchForm({ city: e.target.value })}
             maxLength={80}
             className={inputClass}
             data-testid="wizard-city"
           />
+          <datalist id="city-options">
+            {cityNames(locale).map((name) => (
+              <option key={name} value={name} />
+            ))}
+          </datalist>
         </Field>
       </div>
       <SwitchRow
@@ -419,6 +436,7 @@ export function PlaceStep({ form, patchForm }: StepProps) {
 export function DetailsStep({ form, patchForm, fields }: StepProps & { fields: TemplateField[] }) {
   const t = useTranslations('Wizard');
   const tExplore = useTranslations('Explore');
+  const tPlanner = useTranslations('Planner');
   const locale = useLocale() as Locale;
   const setDetail = (key: string, value: unknown) =>
     patchForm({ details: { ...form.details, [key]: value } });
@@ -459,6 +477,66 @@ export function DetailsStep({ form, patchForm, fields }: StepProps & { fields: T
                 }
               />
               <Label htmlFor={`aud-${a}`}>{tExplore(`audience.${a}`)}</Label>
+            </div>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field id="activity" label={t('activity')} hint={t('activityHint')}>
+          <NativeSelect
+            id="activity"
+            value={form.activity}
+            onChange={(e) => patchForm({ activity: e.target.value as Activity | '' })}
+            data-testid="wizard-activity"
+          >
+            <option value="">{t('chooseActivity')}</option>
+            {INTENTS.map((intent) => (
+              <optgroup key={intent} label={tPlanner(`intents.${intent}`)}>
+                {INTENT_ACTIVITIES[intent].map((a: Activity) => (
+                  <option key={a} value={a}>
+                    {tPlanner(`activities.${a}`)}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </NativeSelect>
+        </Field>
+        {/* A template with its own difficulty or level sets this one from it. */}
+        {fields.some((field) => LEVEL_FIELDS.includes(field.key)) ? null : (
+          <Field id="level" label={t('level')}>
+            <NativeSelect
+              id="level"
+              value={form.level}
+              onChange={(e) => patchForm({ level: e.target.value as Level | '' })}
+            >
+              <option value="">{t('noLevel')}</option>
+              {LEVELS.map((level) => (
+                <option key={level} value={level}>
+                  {tPlanner(`levels.${level}`)}
+                </option>
+              ))}
+            </NativeSelect>
+          </Field>
+        )}
+      </div>
+
+      <fieldset>
+        <legend className="mb-2 text-sm font-medium">{t('moods', { max: MAX_MOODS })}</legend>
+        <div className="flex flex-wrap gap-x-5 gap-y-1">
+          {MOODS.map((mood) => (
+            <div key={mood} className="flex min-h-11 items-center gap-2">
+              <Checkbox
+                id={`mood-${mood}`}
+                checked={form.moods.includes(mood)}
+                disabled={!form.moods.includes(mood) && form.moods.length >= MAX_MOODS}
+                onCheckedChange={(checked) =>
+                  patchForm({
+                    moods: checked ? [...form.moods, mood] : form.moods.filter((x) => x !== mood),
+                  })
+                }
+              />
+              <Label htmlFor={`mood-${mood}`}>{tPlanner(`moods.${mood}`)}</Label>
             </div>
           ))}
         </div>
@@ -1110,6 +1188,7 @@ export function PublishStep({
   eventId,
   isDraft,
   problems,
+  needsAgreement,
   fields,
   beforePublish,
   goTo,
@@ -1117,6 +1196,8 @@ export function PublishStep({
   eventId: string;
   isDraft: boolean;
   problems: string[];
+  /** First publication: the organizer agreement comes first (F-09). */
+  needsAgreement: boolean;
   fields: TemplateField[];
   beforePublish: () => Promise<boolean>;
   goTo: (step: number) => void;
@@ -1130,6 +1211,7 @@ export function PublishStep({
   const [current, setCurrent] = useState(problems);
   const [slug, setSlug] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [agreed, setAgreed] = useState(false);
   const list = current;
 
   function describe(problem: string) {
@@ -1143,9 +1225,13 @@ export function PublishStep({
 
   async function submit() {
     setError(null);
+    if (needsAgreement && !agreed) return setError(t('agreementRequired'));
     if (!(await beforePublish())) return;
     try {
-      const result = await publish.mutateAsync({ eventId });
+      const result = await publish.mutateAsync({
+        eventId,
+        ...(needsAgreement ? { agreement: true } : {}),
+      });
       if (result.problems.length > 0) setCurrent(result.problems);
       else setSlug(result.slug);
     } catch (e) {
@@ -1205,6 +1291,30 @@ export function PublishStep({
           {t('ready')}
         </p>
       )}
+      {needsAgreement ? (
+        <div className="flex items-start gap-3 rounded-2xl border border-border/70 bg-card p-4">
+          <Checkbox
+            id="agreement"
+            className="mt-0.5"
+            checked={agreed}
+            onCheckedChange={(checked) => setAgreed(checked === true)}
+            data-testid="accept-agreement"
+          />
+          <Label htmlFor="agreement" className="block text-sm leading-relaxed font-normal">
+            {t.rich('agreement', {
+              link: (chunks) => (
+                <Link
+                  href="/organizer-agreement"
+                  target="_blank"
+                  className="font-medium text-primary underline underline-offset-2"
+                >
+                  {chunks}
+                </Link>
+              ),
+            })}
+          </Label>
+        </div>
+      ) : null}
       {error ? (
         <p
           role="alert"

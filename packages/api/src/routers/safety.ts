@@ -1,7 +1,9 @@
+import { feedbackSchema } from '@doulisha/validators';
 import { z } from 'zod';
 
 import { REPORT_REASONS, REPORT_TARGETS } from '../domain/wall-rules';
 import { blockUser, listBlocked, unblockUser } from '../services/blocks';
+import { sendFeedback } from '../services/feedback';
 import { createReport } from '../services/reports';
 import { protectedProcedure, router } from '../trpc';
 
@@ -20,6 +22,11 @@ export const safetyRouter = router({
       }),
     )
     .mutation(({ ctx, input }) => createReport(ctx.db, ctx.actor, input)),
+
+  /** F-10: a problem or a suggestion for the Doulisha team. */
+  feedback: protectedProcedure
+    .input(feedbackSchema)
+    .mutation(({ ctx, input }) => sendFeedback(ctx.db, ctx.actor, input)),
 
   block: protectedProcedure
     .input(userInput)

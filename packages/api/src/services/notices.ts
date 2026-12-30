@@ -1,3 +1,4 @@
+import { cityName } from '@doulisha/i18n';
 import type { Executor } from '@doulisha/db';
 import { schema } from '@doulisha/db';
 import { isPlaceholderEmail } from '@doulisha/validators';
@@ -53,6 +54,7 @@ export async function buyerContact(db: Executor, orderId: string) {
   const { event } = row;
   // An address hidden until booking is for confirmed places only.
   const exact = !event.hidden || people.some((p) => p.status === 'confirmed');
+  const city = cityName(event.city, row.locale);
   return {
     locale: row.locale,
     reference: row.reference,
@@ -60,9 +62,7 @@ export async function buyerContact(db: Executor, orderId: string) {
     name: self?.fullName ?? people[0]?.fullName ?? row.reference,
     eventTitle: event.title,
     startsAt: event.startsAt,
-    place: (exact ? [event.venueName, event.address, event.city] : [event.city])
-      .filter(Boolean)
-      .join(', '),
+    place: (exact ? [event.venueName, event.address, city] : [city]).filter(Boolean).join(', '),
     // A code opens the door: only confirmed places have one to show (ADR 0018).
     tickets: people.flatMap((p) =>
       p.status === 'confirmed' && p.ticketCode

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { explorableTableNames, tableOverview, tableRows } from '../services/admin';
+import { listFeedback, setFeedbackDone } from '../services/feedback';
 import { listTemplates, updateTemplate } from '../services/templates-admin';
 import { roleProcedure, router } from '../trpc';
 
@@ -21,6 +22,14 @@ export const adminRouter = router({
     .query(({ ctx, input }) =>
       tableRows(ctx.db, input.table as (typeof explorableTableNames)[number], input.limit),
     ),
+
+  /** Admins only: problems and suggestions sent by organizers (F-10). */
+  feedback: adminProcedure.query(({ ctx }) => listFeedback(ctx.db)),
+
+  /** Admins only: marks a message as handled, or opens it again. */
+  setFeedbackDone: adminProcedure
+    .input(z.object({ id: z.uuid(), done: z.boolean() }))
+    .mutation(({ ctx, input }) => setFeedbackDone(ctx.db, ctx.actor, input)),
 
   /** Admins only: every template, active or not (EVT-09). */
   templates: adminProcedure.query(({ ctx }) => listTemplates(ctx.db, ctx.locale, false)),

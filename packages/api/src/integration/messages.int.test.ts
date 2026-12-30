@@ -16,7 +16,8 @@ import type { Actor } from '../permissions';
 import { createBooking } from '../services/booking';
 import { BROADCASTS_PER_DAY, listBroadcasts, sendBroadcast } from '../services/broadcasts';
 import { announceChange } from '../services/changes';
-import { duplicateEvent, updateEvent } from '../services/event-editor';
+import { needsAgreement } from '../services/agreement';
+import { duplicateEvent, publishEvent, updateEvent } from '../services/event-editor';
 import { addManualAttendee, checkIn } from '../services/organizer-tools';
 import { getMyOrder } from '../services/tickets';
 import { runDailyJob, tomorrowInTunis } from '../services/jobs';
@@ -410,4 +411,18 @@ it('lets a ticket in once, even when two phones scan it together (J5)', async ()
   const scan = () => checkIn(db, deps, organizer, event.id, tickets[0]!.ticketCode);
   const results = await Promise.all([scan(), scan(), scan()]);
   expect(results.map((r) => r.status).sort()).toEqual(['already', 'already', 'checked_in']);
+});
+
+it('publishes only once the organizer agreement is accepted, and asks once (F-09)', async () => {
+  const draft = () =>
+    createEvent(0, { status: 'draft', activity: 'hiking', details: { difficulty: 2 } });
+  const publish = async (agreement?: boolean) => {
+    const { id } = await draft();
+    return publishEvent(db, deps, organizer, id, agreement === undefined ? {} : { agreement });
+  };
+  expect(await needsAgreement(db, organizer)).toBe(true);
+  await expect(publish()).rejects.toMatchObject({ messageKey: 'errors.agreementRequired' });
+  expect((await publish(true)).problems).toEqual([]);
+  expect(await needsAgreement(db, organizer)).toBe(false);
+  expect((await publish()).problems).toEqual([]);
 });

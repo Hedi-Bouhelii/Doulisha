@@ -1,0 +1,186 @@
+import type { Locale } from './locales';
+
+/**
+ * F-12: names of Tunisian governorates and main towns. French first, then
+ * Arabic; English is the French name without accents unless written third.
+ */
+const CITIES: readonly (readonly [fr: string, ar: string, en?: string])[] = [
+  // Governorates
+  ['Tunis', 'تونس'],
+  ['Ariana', 'أريانة'],
+  ['Ben Arous', 'بن عروس'],
+  ['La Manouba', 'منوبة', 'Manouba'],
+  ['Nabeul', 'نابل'],
+  ['Zaghouan', 'زغوان'],
+  ['Bizerte', 'بنزرت'],
+  ['Béja', 'باجة'],
+  ['Jendouba', 'جندوبة'],
+  ['Le Kef', 'الكاف', 'El Kef'],
+  ['Siliana', 'سليانة'],
+  ['Sousse', 'سوسة'],
+  ['Monastir', 'المنستير'],
+  ['Mahdia', 'المهدية'],
+  ['Sfax', 'صفاقس'],
+  ['Kairouan', 'القيروان'],
+  ['Kasserine', 'القصرين'],
+  ['Sidi Bouzid', 'سيدي بوزيد'],
+  ['Gabès', 'قابس'],
+  ['Médenine', 'مدنين'],
+  ['Tataouine', 'تطاوين'],
+  ['Gafsa', 'قفصة'],
+  ['Tozeur', 'توزر'],
+  ['Kébili', 'قبلي'],
+  // Greater Tunis
+  ['La Marsa', 'المرسى'],
+  ['Carthage', 'قرطاج'],
+  ['Sidi Bou Saïd', 'سيدي بوسعيد'],
+  ['Gammarth', 'قمرت'],
+  ['La Goulette', 'حلق الوادي'],
+  ['Le Bardo', 'باردو', 'Bardo'],
+  ['La Soukra', 'سكرة'],
+  ['Raoued', 'رواد'],
+  ['Radès', 'رادس'],
+  ['Ezzahra', 'الزهراء'],
+  ['Hammam Lif', 'حمام الأنف'],
+  ['Hammam Chott', 'حمام الشط'],
+  ['Mornag', 'مرناق'],
+  // North and Cap Bon
+  ['Hammamet', 'الحمامات'],
+  ['Kélibia', 'قليبية'],
+  ['Korba', 'قربة'],
+  ['Korbous', 'قربص'],
+  ['El Haouaria', 'الهوارية'],
+  ['Grombalia', 'قرمبالية'],
+  ['Soliman', 'سليمان'],
+  ['Menzel Temime', 'منزل تميم'],
+  ['Beni Khiar', 'بني خيار'],
+  ['Rtiba', 'الرتيبة'], // TODO(i18n-review)
+  ['Ras Jebel', 'رأس الجبل'],
+  ['Ghar El Melh', 'غار الملح'],
+  ['Rafraf', 'رفراف'],
+  ['Menzel Bourguiba', 'منزل بورقيبة'],
+  ['Mateur', 'ماطر'],
+  ['Sejnane', 'سجنان'],
+  ['Tabarka', 'طبرقة'],
+  ['Aïn Draham', 'عين دراهم'],
+  ['Bulla Regia', 'بلاريجيا'],
+  ['Testour', 'تستور'],
+  ['Téboursouk', 'تبرسق'],
+  ['Dougga', 'دقة'],
+  ['Nefza', 'نفزة'],
+  ['El Fahs', 'الفحص'],
+  ['Zriba', 'الزريبة'],
+  ['Makthar', 'مكثر'],
+  ['Kesra', 'كسرى'],
+  // Centre
+  ['Port El Kantaoui', 'القنطاوي'],
+  ['Hergla', 'هرقلة'],
+  ['Enfidha', 'النفيضة'],
+  ['Ksar Hellal', 'قصر هلال'],
+  ['Moknine', 'المكنين'],
+  ['El Jem', 'الجم'],
+  ['Chebba', 'الشابة'],
+  ['Kerkennah', 'قرقنة'],
+  ['Sbeïtla', 'سبيطلة'],
+  ['Haïdra', 'حيدرة'],
+  // South
+  ['Djerba', 'جربة'],
+  ['Houmt Souk', 'حومة السوق'],
+  ['Midoun', 'ميدون'],
+  ['Zarzis', 'جرجيس'],
+  ['Ben Gardane', 'بن قردان'],
+  ['Matmata', 'مطماطة'],
+  ['Tamezret', 'تمزرط'],
+  ['Toujane', 'توجان'],
+  ['Chenini', 'شنني'],
+  ['Ksar Ghilane', 'قصر غيلان'],
+  ['Douz', 'دوز'],
+  ['Nefta', 'نفطة'],
+  ['Tamerza', 'تمغزة'],
+  ['Chebika', 'الشبيكة'],
+  ['Métlaoui', 'المتلوي'],
+  ['Skhira', 'الصخيرة'],
+];
+
+/** Governorates by ISO 3166-2 code, with the name `cityName` translates. */
+export const GOVERNORATES: Readonly<Record<string, string>> = {
+  'TN-11': 'Tunis',
+  'TN-12': 'Ariana',
+  'TN-13': 'Ben Arous',
+  'TN-14': 'La Manouba',
+  'TN-21': 'Nabeul',
+  'TN-22': 'Zaghouan',
+  'TN-23': 'Bizerte',
+  'TN-31': 'Béja',
+  'TN-32': 'Jendouba',
+  'TN-33': 'Le Kef',
+  'TN-34': 'Siliana',
+  'TN-41': 'Kairouan',
+  'TN-42': 'Kasserine',
+  'TN-43': 'Sidi Bouzid',
+  'TN-51': 'Sousse',
+  'TN-52': 'Monastir',
+  'TN-53': 'Mahdia',
+  'TN-61': 'Sfax',
+  'TN-71': 'Gafsa',
+  'TN-72': 'Tozeur',
+  'TN-73': 'Kébili',
+  'TN-81': 'Gabès',
+  'TN-82': 'Médenine',
+  'TN-83': 'Tataouine',
+};
+
+const stripAccents = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+/** Same key for spellings people mix up: accents, hyphens, hamza, taa marbuta, vowels. */
+function key(value: string): string {
+  return stripAccents(value.replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا'))
+    .replace(/[\u0653-\u0655]/g, '')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .toLowerCase()
+    .replace(/[\s\-_'’]+/g, ' ')
+    .trim();
+}
+
+interface City {
+  fr: string;
+  ar: string;
+  en: string;
+}
+const cities: City[] = CITIES.map(([fr, ar, en]) => ({ fr, ar, en: en ?? stripAccents(fr) }));
+const byKey = new Map(
+  cities.flatMap((city) => [city.fr, city.en, city.ar].map((name) => [key(name), city] as const)),
+);
+
+/** A town's name in the reader's language; a name we do not know is shown as typed. */
+export function cityName(city: string, locale: Locale): string;
+export function cityName(city: string | null | undefined, locale: Locale): string | null;
+export function cityName(city: string | null | undefined, locale: Locale): string | null {
+  if (!city) return city ?? null;
+  return byKey.get(key(city))?.[locale] ?? city;
+}
+
+/** Every known name in one language, for suggestion lists. */
+export function cityNames(locale: Locale): string[] {
+  return cities.map((city) => city[locale]);
+}
+
+/** Every spelling of one town, so a search in one language finds the others. */
+export function citySpellings(city: string): string[] {
+  const known = byKey.get(key(city));
+  return known ? [...new Set([known.fr, known.en, known.ar, city])] : [city];
+}
+
+/** Every spelling of the towns whose name contains the text (at least 2 letters). */
+export function citiesMatching(text: string): string[] {
+  const needle = key(text);
+  if (needle.length < 2) return [];
+  return [
+    ...new Set(
+      cities
+        .filter((city) => [city.fr, city.en, city.ar].some((name) => key(name).includes(needle)))
+        .flatMap((city) => [city.fr, city.en, city.ar]),
+    ),
+  ];
+}

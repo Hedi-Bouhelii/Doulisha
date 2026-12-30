@@ -7,6 +7,7 @@ import { resolveLocale } from '@/i18n/locale';
 import { getSession } from '@/server/auth';
 import { api } from '@/trpc/server';
 
+import { FeedbackButton } from './feedback-button';
 import { OrganizerNav } from './organizer-nav';
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -32,10 +33,13 @@ export default async function OrganizerLayout({
       {/* Organizer space band (founder mockup): label and tabs under the main header. */}
       <div className="border-b border-border/60 bg-secondary/35 print:hidden">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <p className="flex items-center gap-2 pt-4 text-sm font-semibold text-primary">
-            <UsersRound className="size-4" aria-hidden="true" />
-            {t('title')}
-          </p>
+          <div className="flex items-center justify-between gap-2 pt-2">
+            <p className="flex items-center gap-2 text-sm font-semibold text-primary">
+              <UsersRound className="size-4" aria-hidden="true" />
+              {t('title')}
+            </p>
+            <FeedbackButton />
+          </div>
           <OrganizerNav
             links={[
               { href: '/organizer', label: t('dashboard') },

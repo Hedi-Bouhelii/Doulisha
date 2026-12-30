@@ -82,10 +82,17 @@ export const editorRouter = router({
     .input(eventId.extend({ questions: z.array(bookingQuestionInputSchema).max(10) }))
     .mutation(({ ctx, input }) => setQuestions(ctx.db, ctx.actor, input.eventId, input.questions)),
 
-  /** Publishes the draft, or returns what is missing. */
+  /**
+   * Publishes the draft, or returns what is missing. The first time, `agreement`
+   * says that the person accepts the organizer agreement (F-09).
+   */
   publish: protectedProcedure
-    .input(eventId)
-    .mutation(({ ctx, input }) => publishEvent(ctx.db, ctx.deps, ctx.actor, input.eventId)),
+    .input(eventId.extend({ agreement: z.boolean().optional() }))
+    .mutation(({ ctx, input }) =>
+      publishEvent(ctx.db, ctx.deps, ctx.actor, input.eventId, {
+        agreement: input.agreement ?? false,
+      }),
+    ),
 
   /** Copies an event as a new draft (EVT-08). */
   duplicate: protectedProcedure

@@ -676,6 +676,9 @@ importers:
 
   packages/validators:
     dependencies:
+      '@doulisha/templates':
+        specifier: workspace:*
+        version: link:../templates
       zod:
         specifier: 'catalog:'
         version: 4.6.5

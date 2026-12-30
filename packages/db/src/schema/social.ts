@@ -15,6 +15,8 @@ import {
 import { createdAt, deletedAt, id, timestamps } from './columns';
 import {
   conversationKind,
+  feedbackKind,
+  feedbackStatus,
   followTarget,
   friendshipStatus,
   mediaKind,
@@ -194,6 +196,30 @@ export const reports = pgTable(
     index().on(t.handledBy),
     index().on(t.status, t.createdAt),
     index().on(t.targetType, t.targetId),
+  ],
+);
+
+/** F-10, ORG-03: problems and suggestions organizers send to the team. */
+export const feedback = pgTable(
+  'feedback',
+  {
+    id: id(),
+    authorId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    kind: feedbackKind().notNull(),
+    message: text().notNull(),
+    /** Page the person was on, without its query string. */
+    page: text(),
+    status: feedbackStatus().notNull().default('open'),
+    handledBy: uuid().references(() => users.id, { onDelete: 'set null' }),
+    handledAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index().on(t.authorId, t.createdAt),
+    index().on(t.handledBy),
+    index().on(t.status, t.createdAt),
   ],
 );
 

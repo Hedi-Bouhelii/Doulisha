@@ -86,3 +86,4 @@ To undo, put the `dev` values back and redeploy. Do this before inviting any rea
 - `NEXT_PUBLIC_APP_URL` must be the public origin: it builds share links, `sitemap.xml`, canonical URLs and share-image URLs.
 - Payments are offline (decision D1). The simulated gateway (`/checkout/mock-pay` and its webhook) returns 404 unless `ONLINE_PAYMENTS_ENABLED=true`, and always in production.
 - Auth rate limiting turns on automatically in production (in-memory; a shared store is needed with several instances).
+- **Places catalog (ADR 0029):** `.github/workflows/places-import.yml` refreshes it every Monday once the repository has the `PLACES_IMPORT` variable and the `PLACES_DATABASE_URL` secret (founder action 11b). GitHub only runs scheduled workflows from `main`.
