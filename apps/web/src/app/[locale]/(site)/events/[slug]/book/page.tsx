@@ -1,3 +1,4 @@
+import { isPlaceholderEmail } from '@doulisha/validators';
 import { TRPCError } from '@trpc/server';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
@@ -8,6 +9,8 @@ import { TrackVisit } from '@/components/doulisha/track-visit';
 import { Button } from '@/components/ui/button';
 import { resolveLocale } from '@/i18n/locale';
 import { Link } from '@/i18n/navigation';
+import { getSession } from '@/server/auth';
+import { getSenders } from '@/server/messages';
 import { api } from '@/trpc/server';
 
 import { CheckoutFlow } from './checkout-flow';
@@ -46,6 +49,7 @@ export default async function BookPage({ params }: PageProps<'/[locale]/events/[
     );
   }
 
+  const account = (await getSession())?.user.email;
   return (
     <>
       <TrackVisit name="booking_started" eventId={event.id} />
@@ -61,7 +65,16 @@ export default async function BookPage({ params }: PageProps<'/[locale]/events/[
           cancellationPolicy: event.cancellationPolicy,
         }}
         options={options}
-        buyer={me && !me.isAnonymous ? { name: me.name, phone: me.phoneNumber } : null}
+        buyer={
+          me && !me.isAnonymous
+            ? {
+                name: me.name,
+                phone: me.phoneNumber,
+                email: account && !isPlaceholderEmail(account) ? account : null,
+              }
+            : null
+        }
+        emailWorks={getSenders().delivers.email}
       />
     </>
   );

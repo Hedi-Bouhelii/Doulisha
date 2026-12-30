@@ -188,6 +188,27 @@ describe('a booking is confirmed by message', () => {
     expect(kinds(event.title)).toEqual(['booking_confirmed', 'booking_waitlisted']);
   });
 
+  it('asks a visitor without an account for a way to reach them', async () => {
+    const event = await createEvent(0);
+    const visitor = { ...buyer, isAnonymous: true };
+    const input = (phone: string | null) => ({
+      eventId: event.id,
+      lines: [{ ticketTypeId: event.ticketId, quantity: 1 }],
+      attendees: [{ fullName: 'Buyer', phone }],
+      answers: {},
+      payment: null,
+      payDeposit: false,
+      idempotencyKey: `${run}-${Math.random()}`,
+      utm: {},
+    });
+    await expect(createBooking(db, deps, visitor, input(null), 'fr')).rejects.toMatchObject({
+      messageKey: 'errors.contactRequired',
+    });
+    await expect(
+      createBooking(db, deps, visitor, input('+21655123456'), 'fr'),
+    ).resolves.toMatchObject({ status: 'confirmed' });
+  });
+
   it('keeps the booking when the message fails', async () => {
     const event = await createEvent(0);
     broken = true;

@@ -102,6 +102,12 @@ export async function createBooking(
     return { reference: existing.reference, status: summarizeStatus(existing.status) };
   }
 
+  // Without an account, the contact typed here is the only way to reach the buyer.
+  const [self] = input.attendees;
+  if (actor.isAnonymous && !self?.phone && !self?.email) {
+    throw new AppError('BAD_REQUEST', 'errors.contactRequired');
+  }
+
   const created = await deps.transaction((tx) =>
     bookInTransaction(tx, actor, input, locale, now, onlineEnabled(deps)),
   );

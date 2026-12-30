@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Changed: a booking needs a contact (J3, 2026-12-30)
+
+- Visitors without an account give a phone number or an e-mail, so the organizer and our messages can reach them.
+
 ### Added: waitlist offers are announced (PRT-04, 2026-12-30)
 
 - When a place frees up, the next person on the waitlist is told, with the deadline to confirm. The organizer sees who has an offer.

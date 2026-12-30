@@ -17,7 +17,7 @@ Work happens on `develop`. Newest session first. Statuses: todo · doing · done
 | P1-09 | J4: message to all attendees, WhatsApp group link (COM-02)                  | done   |
 | P1-10 | J5: QR scanning on iPhone, check-in by name                                 | done   |
 | P1-11 | J6: tell people about waitlist offers                                       | done   |
-| P1-12 | J2, J3, J7: remaining journey fixes, Arabic run                             | todo   |
+| P1-12 | J2, J3, J7: remaining journey fixes, Arabic run                             | done   |
 | P1-13 | F-07: no repeated events, short sections hidden                             | todo   |
 | P1-14 | F-08: support address from configuration                                    | todo   |
 | P1-15 | F-09: organizer terms and agreement at first publish                        | todo   |
@@ -102,3 +102,9 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - Plan: after anything that can free a place, tell the people now offered one; the message log of P1-06 keeps it to one message per offer, and the daily job retries failures.
 - The organizer's waitlist shows who has an offer and until when, with a WhatsApp button for people we cannot reach.
 - Tests: `messages.int.test.ts` (next person only, once, retry).
+
+### P1-12 Remaining journey fixes (J2, J3, J7, done 2026-12-30)
+
+- J3: a visitor without an account could book without any contact. A phone number or an e-mail is now required, on the screen and on the server. The e-mail field says that the ticket arrives there, where e-mail works.
+- J2: a place from the catalog, with coordinates, is P1-20. J7 had nothing left to fix.
+- The Arabic run of the main journey is `phase2.spec.ts` (ar), on desktop and mobile.

@@ -61,6 +61,7 @@ export function CheckoutFlow({
   event,
   options,
   buyer,
+  emailWorks,
 }: {
   event: {
     id: string;
@@ -73,7 +74,9 @@ export function CheckoutFlow({
     cancellationPolicy: 'flexible' | 'moderate' | 'strict';
   };
   options: Options;
-  buyer: { name: string; phone: string | null } | null;
+  buyer: { name: string; phone: string | null; email: string | null } | null;
+  /** The confirmation and the QR code reach people by e-mail (F-05). */
+  emailWorks: boolean;
 }) {
   const t = useTranslations('Checkout');
   const tEvent = useTranslations('Event');
@@ -125,7 +128,7 @@ export function CheckoutFlow({
         (_, i) =>
           current[i] ??
           (i === 0 && buyer
-            ? { fullName: buyer.name, phone: buyer.phone ?? '', email: '' }
+            ? { fullName: buyer.name, phone: buyer.phone ?? '', email: buyer.email ?? '' }
             : { fullName: '', phone: '', email: '' }),
       ),
     );
@@ -151,6 +154,12 @@ export function CheckoutFlow({
         missing.push({ field: `name-${i}`, message: t('missingName', { n: i + 1 }) });
       }
     });
+    const [self] = people;
+    if (self && !self.phone.trim() && !self.email.trim()) {
+      missing.push({ field: 'phone-0', message: t('missingContact') });
+    } else if (self?.email.trim() && !/^\S+@\S+\.\S+$/.test(self.email.trim())) {
+      missing.push({ field: 'email-0', message: t('invalidEmail') });
+    }
     if (options.meetingPoints.length > 0 && !meetingPointId) {
       missing.push({ field: 'meeting-point', message: t('missingMeetingPoint') });
     }
@@ -503,6 +512,7 @@ export function CheckoutFlow({
                         autoComplete="tel"
                         value={people[0].phone}
                         onChange={(e) => updatePerson(0, { phone: e.target.value })}
+                        aria-invalid={invalid('phone-0')}
                         className="h-11 text-start"
                       />
                     </div>
@@ -515,8 +525,15 @@ export function CheckoutFlow({
                         autoComplete="email"
                         value={people[0].email}
                         onChange={(e) => updatePerson(0, { email: e.target.value })}
+                        aria-invalid={invalid('email-0')}
+                        aria-describedby={emailWorks ? 'email-0-hint' : undefined}
                         className="h-11 text-start"
                       />
+                      {emailWorks ? (
+                        <p id="email-0-hint" className="text-xs text-muted-foreground">
+                          {t('emailHint')}
+                        </p>
+                      ) : null}
                     </div>
                   </div>
                   <p className="text-xs text-muted-foreground">{t('contactHint')}</p>

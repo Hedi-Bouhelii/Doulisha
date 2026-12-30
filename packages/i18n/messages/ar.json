@@ -284,7 +284,8 @@
     "commentLength": "يجب أن يكون التعليق بين 1 و1000 حرف.",
     "tooManyComments": "تعليقات كثيرة في وقت قصير. حاول لاحقًا.",
     "tooManyReports": "بلاغات كثيرة اليوم. حاول غدًا.",
-    "tooManyBroadcasts": "خمس رسائل في اليوم على الأكثر لكل فعالية. حاول مجدّدًا غدًا."
+    "tooManyBroadcasts": "خمس رسائل في اليوم على الأكثر لكل فعالية. حاول مجدّدًا غدًا.",
+    "contactRequired": "أدخل رقم هاتفك أو بريدك الإلكتروني."
   },
   "Dev": {
     "outboxTitle": "صندوق الرسائل التجريبي",
@@ -383,7 +384,10 @@
     "missingName": "أدخل اسم الشخص {n}.",
     "missingMeetingPoint": "اختر نقطة الالتقاء.",
     "missingAnswer": "أجب عن: {question}",
-    "missingPayment": "اختر طريقة الدفع."
+    "missingPayment": "اختر طريقة الدفع.",
+    "emailHint": "تصلك فيه تذكرتك ورمز QR.",
+    "missingContact": "أدخل رقم هاتفك أو بريدك الإلكتروني.",
+    "invalidEmail": "تحقّق من بريدك الإلكتروني."
   },
   "MockPay": {
     "title": "صفحة دفع تجريبية",
