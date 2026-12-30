@@ -1,23 +1,16 @@
-import {
-  ArrowRight,
-  CalendarPlus,
-  MapPin,
-  PartyPopper,
-  QrCode,
-  Search,
-  ShieldCheck,
-  Wallet,
-} from 'lucide-react';
+import { ArrowRight, CalendarPlus, PartyPopper, QrCode, ShieldCheck, Wallet } from 'lucide-react';
 import { cityName } from '@doulisha/i18n';
 import type { EventCardDto } from '@doulisha/api';
+import { PLANNER_INTENTS } from '@doulisha/templates';
 import { getTranslations } from 'next-intl/server';
 import Image from 'next/image';
 import { type ReactNode, Suspense } from 'react';
 
-import { CategoryTile } from '@/components/doulisha/category-tile';
 import { LeafSprig } from '@/components/doulisha/decor';
 import { EmptyState } from '@/components/doulisha/empty-state';
 import { EventCard, EventCardSkeleton } from '@/components/doulisha/event-card';
+import { HomeSearch } from '@/components/doulisha/home-search';
+import { IntentTile, intentGrid, intentTileClass } from '@/components/doulisha/intent-tile';
 import { NearMeRail } from '@/components/doulisha/near-me';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
@@ -28,18 +21,12 @@ import { resolveLocale } from '@/i18n/locale';
 
 import heroImage from '../../../../public/images/hero.webp';
 
-/** Categories shown as tiles; the rest are behind "More" (template: 5 tiles + More). */
-const TILE_CATEGORIES = ['outdoor', 'sports', 'entertainment', 'learning', 'kids'];
-
 export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const locale = await resolveLocale(params);
   const t = await getTranslations('Home');
+  const tPlanner = await getTranslations('Planner');
   const caller = await api();
-  const [categories, cities] = await Promise.all([
-    caller.catalog.categories(),
-    caller.catalog.cities(),
-  ]);
-  const tiles = TILE_CATEGORIES.flatMap((slug) => categories.filter((c) => c.slug === slug));
+  const cities = await caller.catalog.cities();
 
   return (
     <>
@@ -56,7 +43,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
         />
         <div className="absolute inset-0 -z-10 bg-linear-to-r from-black/75 via-black/45 to-black/5 rtl:bg-linear-to-l" />
         <div className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-linear-to-t from-black/40 to-transparent" />
-        <div className="mx-auto max-w-7xl px-4 pt-14 pb-28 sm:px-6 sm:pt-24 sm:pb-36">
+        <div className="mx-auto max-w-7xl px-4 pt-10 pb-24 sm:px-6 sm:pt-20 sm:pb-32">
           <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-white backdrop-blur-sm">
             <span aria-hidden="true" className="size-1.5 rounded-full bg-highlight" />
             {t('heroEyebrow')}
@@ -68,84 +55,52 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
           </h1>
           <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/90">{t('heroSubtitle')}</p>
 
-          <form
+          <HomeSearch
             action={`/${locale}/explore`}
-            role="search"
-            className="mt-8 flex max-w-2xl items-center gap-1 rounded-full border border-white/40 bg-card p-1.5 shadow-overlay"
-          >
-            <label className="flex min-w-0 flex-1 items-center gap-2 ps-4">
-              <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <span className="sr-only">{t('searchPlaceholder')}</span>
-              <input
-                name="q"
-                type="search"
-                placeholder={t('searchPlaceholder')}
-                className="h-11 w-full min-w-0 bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
-              />
-            </label>
-            <label className="hidden items-center gap-1.5 border-s border-border ps-3 sm:flex">
-              <MapPin className="size-4 text-muted-foreground" aria-hidden="true" />
-              <span className="sr-only">{t('searchCity')}</span>
-              <select
-                name="city"
-                defaultValue=""
-                className="h-11 max-w-40 bg-transparent pe-2 text-sm text-foreground outline-none"
-              >
-                <option value="">{t('anyCity')}</option>
-                {cities.map((city) => (
-                  <option key={city} value={city}>
-                    {cityName(city, locale)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button
-              type="submit"
-              aria-label={t('searchPlaceholder')}
-              className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:px-5"
-            >
-              <Search className="size-5" aria-hidden="true" />
-              <span className="hidden sm:inline">{t('searchButton')}</span>
-            </button>
-          </form>
-
-          <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-white/90">
-            <li className="flex items-center gap-2">
-              <ShieldCheck className="size-4 text-white" aria-hidden="true" />
-              {t('trustSecure')}
-            </li>
-            <li className="flex items-center gap-2">
-              <Wallet className="size-4 text-white" aria-hidden="true" />
-              {t('trustPayments')}
-            </li>
-            <li className="flex items-center gap-2">
-              <QrCode className="size-4 text-white" aria-hidden="true" />
-              {t('trustTickets')}
-            </li>
-          </ul>
+            cities={cities.map((city) => ({ value: city, label: cityName(city, locale) }))}
+          />
         </div>
       </section>
 
-      {/* Category tiles overlapping the hero edge (template). */}
+      {/* The Planner comes first (DSC-02): its tiles overlap the hero edge. */}
       <section
-        aria-labelledby="categories"
-        className="relative z-10 mx-auto -mt-14 w-full max-w-7xl px-4 sm:px-6"
+        aria-labelledby="planner"
+        className="relative z-10 mx-auto -mt-16 w-full max-w-7xl px-4 sm:px-6"
       >
-        <h2 id="categories" className="sr-only">
-          {t('categoriesTitle')}
+        <h2 id="planner" className="sr-only">
+          {tPlanner('flow.title')}
         </h2>
-        <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
-          {tiles.map((c) => (
-            <CategoryTile
-              key={c.slug}
-              href={`/explore?category=${c.slug}`}
-              label={c.name}
-              icon={c.icon}
-              accent={c.accent}
-            />
+        <ul className={intentGrid}>
+          {PLANNER_INTENTS.map((intent, i) => (
+            <li key={intent}>
+              <Link
+                href={`/plan?do=${intent}`}
+                className={intentTileClass(intent)}
+                data-testid={`intent-${intent}`}
+              >
+                <IntentTile
+                  intent={intent}
+                  label={tPlanner(`intents.${intent}`)}
+                  priority={i < 2}
+                />
+              </Link>
+            </li>
           ))}
-          <CategoryTile href="/explore" label={t('more')} />
-        </div>
+        </ul>
+        <ul className="mt-5 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-medium text-muted-foreground">
+          <li className="flex items-center gap-2">
+            <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
+            {t('trustSecure')}
+          </li>
+          <li className="flex items-center gap-2">
+            <Wallet className="size-4 text-primary" aria-hidden="true" />
+            {t('trustPayments')}
+          </li>
+          <li className="flex items-center gap-2">
+            <QrCode className="size-4 text-primary" aria-hidden="true" />
+            {t('trustTickets')}
+          </li>
+        </ul>
       </section>
 
       <Suspense
@@ -157,10 +112,6 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
       >
         <EventSections />
       </Suspense>
-
-      <Rail id="near-me" title={t('nearMe')}>
-        <NearMeRail />
-      </Rail>
 
       {/* Organize: public event (organizer wizard) or private invitation (INV-01). */}
       <section aria-labelledby="organize" className="mx-auto w-full max-w-7xl px-4 pt-16 sm:px-6">
@@ -244,7 +195,7 @@ async function SeeAll({ href }: { href: string }) {
   );
 }
 
-/** Trending, tonight and this weekend (DSC-04), in Tunisia time, without repeats (F-07). */
+/** Tonight, this weekend, near you, then popular trips (DSC-02), in Tunisia time, without repeats (F-07). */
 async function EventSections() {
   const t = await getTranslations('Home');
   const tStates = await getTranslations('States');
@@ -281,16 +232,6 @@ async function EventSections() {
   }
   return (
     <>
-      {trending.length > 0 ? (
-        <Rail
-          id="trending"
-          eyebrow={t('trendingEyebrow')}
-          title={t('trendingTitle')}
-          href="/explore"
-        >
-          <EventGrid events={trending} priority />
-        </Rail>
-      ) : null}
       {tonight.length > 0 ? (
         <Rail id="tonight" title={t('tonight')} href="/explore?when=tonight">
           <EventGrid events={tonight} />
@@ -301,15 +242,28 @@ async function EventSections() {
           <EventGrid events={weekend} />
         </Rail>
       ) : null}
+      <Rail id="near-me" title={t('nearMe')}>
+        <NearMeRail />
+      </Rail>
+      {trending.length > 0 ? (
+        <Rail
+          id="trending"
+          eyebrow={t('trendingEyebrow')}
+          title={t('trendingTitle')}
+          href="/explore"
+        >
+          <EventGrid events={trending} />
+        </Rail>
+      ) : null}
     </>
   );
 }
 
-function EventGrid({ events, priority = false }: { events: EventCardDto[]; priority?: boolean }) {
+function EventGrid({ events }: { events: EventCardDto[] }) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {events.map((event, i) => (
-        <EventCard key={event.id} event={event} priority={priority && i < 2} />
+      {events.map((event) => (
+        <EventCard key={event.id} event={event} />
       ))}
     </div>
   );

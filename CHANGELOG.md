@@ -4,6 +4,11 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Changed: the home page starts with the Planner (DSC-02, 2026-12-30)
+
+- The Planner's picture tiles come first, then tonight, this weekend, near you and popular trips. The search bar takes a sentence ("rando samedi près de Tunis") and opens the Planner with its answers; other words still search the trips. "Find an idea" is in the menu. Categories stay on the Explore page.
+- Privacy: "near me" on the home and Explore pages sends an area of about 10 km instead of the exact position, because these filters travel in the page's address.
+
 ### Added: AI gateway (AI-01, 2026-12-30)
 
 - With an AI key, the Planner understands sentences its word lists miss, and the studio suggests an opening line for captions. Without one, nothing changes and nothing fails. Answers are checked before use: no invented town, number or price. A daily limit per feature, 1 USD by default.

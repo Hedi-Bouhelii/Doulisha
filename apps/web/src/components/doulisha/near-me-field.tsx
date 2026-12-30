@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 
-import { locate } from './near-me';
+import { locate, roughArea } from './near-me';
 
 /**
  * "Near me" in the explore filters (DSC-02): ticking it asks for the position
@@ -26,7 +26,7 @@ export function NearMeField({ initial }: { initial: { lat: number; lng: number }
     setStatus('locating');
     const found = await locate();
     setStatus(found ? 'idle' : 'denied');
-    setPosition(found);
+    setPosition(found && roughArea(found));
   }
 
   return (
@@ -45,8 +45,8 @@ export function NearMeField({ initial }: { initial: { lat: number; lng: number }
       </div>
       {position ? (
         <>
-          <input type="hidden" name="lat" value={position.lat.toFixed(4)} />
-          <input type="hidden" name="lng" value={position.lng.toFixed(4)} />
+          <input type="hidden" name="lat" value={position.lat} />
+          <input type="hidden" name="lng" value={position.lng} />
         </>
       ) : null}
       {status === 'denied' ? (
