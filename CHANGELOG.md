@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Fixed: Arabic inside tabs (2026-12-30)
+
+- On trip pages, on an event's organizer page and in the payments inbox, everything inside the tabs was laid out left to right in Arabic, dates included. The whole site now tells its components the reading direction.
+
 ### Added: followers hear about new trips (SOC-01, 2026-12-30)
 
 - Members who follow an organizer get an e-mail with their new public trips: one a day at most, each trip once, only at an address they proved. A switch in "My account", a link in each e-mail and the mail app's own button stop them, without signing in.
