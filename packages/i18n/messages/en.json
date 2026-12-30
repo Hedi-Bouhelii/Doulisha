@@ -29,7 +29,8 @@
     "logoLabel": "Doulisha home",
     "mySpace": "My space",
     "signUpShort": "Sign up",
-    "plans": "My plans"
+    "plans": "My plans",
+    "favorites": "Favorites"
   },
   "Home": {
     "heroLine1": "Discover",
@@ -1771,5 +1772,21 @@
     "see": "See the page",
     "osm": "See on OpenStreetMap",
     "badFee": "The price must be a number between 0 and 1,000."
+  },
+  "Favorites": {
+    "title": "My favorites",
+    "none": "No favorites yet",
+    "noneHint": "Tap the heart on a trip, a place or a plan to find it here.",
+    "trips": "Trips",
+    "places": "Places",
+    "plans": "Plans",
+    "states": {
+      "past": "Already past",
+      "cancelled": "Cancelled"
+    },
+    "add": "Add to favorites",
+    "remove": "Remove from favorites",
+    "added": "Added to favorites",
+    "removed": "Removed from favorites"
   }
 }

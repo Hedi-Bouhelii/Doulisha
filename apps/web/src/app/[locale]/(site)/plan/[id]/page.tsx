@@ -7,6 +7,7 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
 import { EventCard } from '@/components/doulisha/event-card';
+import { FavoriteButton } from '@/components/doulisha/favorite-button';
 import { OsmAttribution } from '@/components/doulisha/osm-attribution';
 import { BackLink, Container, PageHeader } from '@/components/doulisha/page';
 import { PlanStops } from '@/components/doulisha/plan-stops';
@@ -17,6 +18,7 @@ import { myTripHref } from '@/lib/plan-stops';
 import { planTitle } from '@/lib/planner-text';
 import { sharePreview, shareText } from '@/lib/share-metadata';
 import { absoluteUrl } from '@/lib/site';
+import { getSession } from '@/server/auth';
 import { api } from '@/trpc/server';
 
 import { planHref } from '../plan-href';
@@ -70,6 +72,10 @@ export default async function PlanByLinkPage({ params }: PageProps<'/[locale]/pl
   const plan = await loadPlan(id);
   const t = await getTranslations('Planner');
   const title = planTitle(t, locale, plan.answers);
+  const session = await getSession();
+  const signedIn = Boolean(session && !session.user.isAnonymous);
+  const favorite =
+    signedIn && !plan.isOwner && (await (await api()).favorites.has({ kind: 'plan', id: plan.id }));
   const { trip, stops } = plan;
   // The same wish, for the reader's own day and place.
   const { intent, activity, who, level, budget } = plan.answers;
@@ -140,6 +146,15 @@ export default async function PlanByLinkPage({ params }: PageProps<'/[locale]/pl
             {t('plan.similar')}
           </Link>
         </Button>
+        {plan.isOwner ? null : (
+          <FavoriteButton
+            target={{ kind: 'plan', id: plan.id }}
+            saved={favorite}
+            signedIn={signedIn}
+            returnPath={`/plan/${plan.id}`}
+            className="w-full sm:w-auto"
+          />
+        )}
       </div>
     </Container>
   );

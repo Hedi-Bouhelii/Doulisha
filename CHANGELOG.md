@@ -4,6 +4,11 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: favorites (DSC-06, 2026-12-30)
+
+- A heart on trips, places and shared plans; "Favorites" in the account menu. A visitor signs in when they tap it, and it is kept when they come back. What is hidden, private or no longer shared is not shown.
+- Migration `0023_favorites.sql`, additive: table `favorites`.
+
 ### Added: a page for each place (DSC-04, PLC-02, 2026-12-30)
 
 - `/places/<id>-<name>`: what the place is, practical information, photos, directions, trips and other places nearby. Only what is known is shown. Pages with neither a photo nor a description are not indexed.

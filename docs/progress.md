@@ -49,7 +49,7 @@ Design in [tech-spec/phase-2.md](tech-spec/phase-2.md).
 | P2-09 | DSC-02: Planner first on the home page                                         | done   |
 | P2-10 | REC-07: funnel, no-supply report, question bank editor                         | done   |
 | P2-11 | DSC-04, PLC-02: place pages, enrichment, photos, reports                       | done   |
-| P2-12 | DSC-06: favorites                                                              | todo   |
+| P2-12 | DSC-06: favorites                                                              | done   |
 | P2-13 | WAP-01, WAP-03, WAP-06: questions on WhatsApp, read only                       | todo   |
 | P2-14 | TRS-02: reviews by people who were there                                       | todo   |
 | P2-15 | SOC-01: followers hear about new trips                                         | todo   |
@@ -231,6 +231,12 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - An order is one booking, whatever its number of tickets; only confirmed ones count. "Booked on Doulisha" is the share participants made themselves, against bookings the organizer added.
 - Not measured yet: organizers ready to pay (ask them), and the Planner's figures (phase 2). Numbers are too small for charts; the table is enough.
 - Tests: `kpis.test.ts`, `admin.int.test.ts`, `admin.spec.ts`.
+
+### P2-12 Favorites (DSC-06, done 2026-12-30)
+
+- Plan: one table with a real reference to each kind, so a favorite disappears with what it points at; one button for the three pages; one list read from today's data.
+- Your own plans are in "My plans"; the heart is for plans someone shared with you. Hearts are on pages, not on cards: a card is one link.
+- Tests: `favorites.int.test.ts` (private trips, unshared plans, hidden places), `favorites.spec.ts` (a visitor signing in on the way).
 
 ### P2-11 Place pages (DSC-04, PLC-02, done 2026-12-30)
 

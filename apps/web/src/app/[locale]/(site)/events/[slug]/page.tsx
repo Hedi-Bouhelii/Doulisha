@@ -29,6 +29,7 @@ import { notFound } from 'next/navigation';
 import { cache, type ReactNode } from 'react';
 
 import { accentOf, CategoryIcon } from '@/components/doulisha/category-icon';
+import { FavoriteButton } from '@/components/doulisha/favorite-button';
 import { DirectionsLink } from '@/components/doulisha/directions-link';
 import { EmptyState } from '@/components/doulisha/empty-state';
 import { FriendsGoing } from '@/components/doulisha/friends-going';
@@ -144,6 +145,7 @@ export default async function EventPage({ params }: PageProps<'/[locale]/events/
   const event = await loadEvent(slug);
   const session = await getSession();
   const signedIn = Boolean(session && !session.user.isAnonymous);
+  const favorite = signedIn && (await (await api()).favorites.has({ kind: 'trip', id: event.id }));
   // COM-05: participants reach the organizer here instead of hunting for their social pages.
   const ask = event.canManage ? null : (
     <AskOrganizerButton
@@ -208,6 +210,16 @@ export default async function EventPage({ params }: PageProps<'/[locale]/events/
                 <ArrowLeft className="size-5 rtl:rotate-180" />
               </Link>
             </Button>
+            {event.visibility === 'public' && !event.canManage ? (
+              <FavoriteButton
+                target={{ kind: 'trip', id: event.id }}
+                saved={favorite}
+                signedIn={signedIn}
+                returnPath={`/events/${event.slug}`}
+                iconOnly
+                className="bg-card/90 shadow-xs backdrop-blur-sm hover:bg-card"
+              />
+            ) : null}
             {event.canManage ? (
               <Button
                 asChild
