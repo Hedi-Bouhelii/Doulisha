@@ -64,6 +64,7 @@ Design in [tech-spec/phase-2.md](tech-spec/phase-2.md).
 | P2-15 | SOC-01: followers hear about new trips                                         | done   |
 | P2-16 | PRT-06: past attendees and re-invite; staff who check in                       | done   |
 | P2-20 | D12: Google Maps, split Planner, places by activity, autofill, organizer role  | done   |
+| P2-21 | D13: Travel Advisor as a source of places in the Where step, behind a flag     | done   |
 | P2-17 | EVT-04, EVT-06, EVT-07: minimum to confirm, GPX, weekly classes                | parked |
 | P2-18 | ORG-04: plans and trial, paid offline, off until prices are set                | todo   |
 | P2-19 | STU-03, STU-04: photo library, backgrounds                                     | todo   |
@@ -241,6 +242,14 @@ The seed erased any database when `NEON_BRANCH` was missing, and production with
 - An order is one booking, whatever its number of tickets; only confirmed ones count. "Booked on Doulisha" is the share participants made themselves, against bookings the organizer added.
 - Not measured yet: organizers ready to pay (ask them), and the Planner's figures (phase 2). Numbers are too small for charts; the table is enough.
 - Tests: `kpis.test.ts`, `admin.int.test.ts`, `admin.spec.ts`.
+
+### P2-21 Travel Advisor (D13, ADR 0034, done 2026-12-31)
+
+- Plan approved by the founder: a typed client, a monthly count of requests, the mapping in `activity-places.ts`, places without a position listed without a pin.
+- Found in live answers: a `type` filter narrows a category (beaches, bowling, cinemas), so no label is compared; "nearby" gives a place its own position; places the service cannot locate all sit on one default spot, refused.
+- 14 live requests: 9 to learn the answers, 5 through the app (restaurants of Tunis in French, one restaurant, one cinema in Arabic at 390 px).
+- Tests: `travel-advisor.test.ts`, `tripadvisor.int.test.ts`, `activity-places.test.ts`, `discovery.spec.ts`. None calls the service.
+- Left out: reviews, the place search of the event form, keeping such a place in a private trip.
 
 ### P2-20 Founder's test feedback (D12, done 2026-12-30)
 

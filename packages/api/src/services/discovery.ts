@@ -8,11 +8,13 @@ import type { ServiceDeps } from '../deps';
 import { distanceKm, findPlaces, type Point } from '../domain/planner-rank';
 import { AppError } from '../errors';
 import type { GoogleMaps, GooglePlace } from '../google-maps';
+import type { TripadvisorPlace } from '../travel-advisor';
 import { askGoogle } from './google-calls';
 import { loadMediaRefs } from './media-refs';
 import { publicFacts } from './place-page';
 import { placeLocation, searchPlaces, toPlannerPlace } from './places';
 import { placeFacts, readPlaces, roughly, withReadyPlan } from './planner';
+import { searchTripadvisor } from './tripadvisor';
 
 const LIMIT = 15;
 /** Read for ranking, the nearest ones. */
@@ -22,29 +24,36 @@ const RADII_KM = [15, 50];
 /** Further than this from every town we know, the visitor is not in Tunisia. */
 const NOT_HERE_KM = 80;
 
+/** Fewer than this from Tripadvisor, and our own catalog may do better. */
+const ENOUGH = 3;
+
 type Google = Pick<ServiceDeps, 'google'>;
 
-/** A place to look at before choosing, from Google Maps or from our own catalog. */
+/** A place to look at before choosing, from Google Maps, Tripadvisor or our own catalog. */
 export interface DiscoveredPlace {
-  /** What the answers keep: `google:…` or `place:…`. */
+  /** What the answers keep: `google:…`, `tripadvisor:…` or `place:…`. */
   ref: string;
   /** Null when OpenStreetMap has no name: show its kind. */
   name: string | null;
-  /** A kind of our catalog, translated by the site; null for Google. */
+  /** A kind of our catalog, translated by the site; null for the others. */
   kind: string | null;
-  /** What Google calls it, already in the reader's language. */
+  /** What Google or Tripadvisor calls it, already in the reader's language. */
   kindText: string | null;
   address: string | null;
-  point: Point;
+  /** Null when Tripadvisor does not know it: said on screen, never guessed. */
+  point: Point | null;
   km: number | null;
-  /** Reviews of Google Maps; null when unknown. */
+  /** Reviews of Google Maps or Tripadvisor; null when unknown. */
   rating: number | null;
   ratings: number;
   phone: string | null;
   website: string | null;
   mapsUrl: string | null;
+  /** Its page on Tripadvisor, due wherever it shows. */
+  tripadvisorUrl: string | null;
   photo:
     | { from: 'google'; url: string; authors: { name: string; url: string | null }[] }
+    | { from: 'tripadvisor'; url: string }
     | { from: 'team'; media: MediaRef; credit: string | null }
     | null;
   /** There are things to see around it: we can propose a plan that starts there. */
@@ -53,7 +62,7 @@ export interface DiscoveredPlace {
 
 export interface Discovery {
   /** Decides the map and the credits: Google's places may only be drawn on theirs. */
-  source: 'google' | 'catalog';
+  source: 'google' | 'tripadvisor' | 'catalog';
   center: Point | null;
   places: DiscoveredPlace[];
   /** Nothing of this kind close by: these are the closest. */
@@ -74,17 +83,17 @@ function centerOf(near: string | undefined, position: Point | undefined): Point 
  */
 export async function discoverPlaces(
   db: Executor,
-  deps: Google,
+  deps: Google & Pick<ServiceDeps, 'tripadvisor'>,
   locale: Locale,
   input: { answers: PlannerAnswers; position?: Point | undefined },
 ): Promise<Discovery> {
   const { answers } = input;
   const center = centerOf(answers.near, input.position);
   const fromGoogle = await searchGoogle(db, deps, locale, answers, center);
-  const found = fromGoogle ?? (await searchCatalog(db, locale, answers, center));
+  const found = fromGoogle ?? (await searchWithoutGoogle(db, deps, locale, answers, center));
   const plans = await withReadyPlan(
     db,
-    found.places.map(({ ref, kind, point }) => ({ ref, kind, point })),
+    found.places.flatMap(({ ref, kind, point }) => (point ? [{ ref, kind, point }] : [])),
   );
   return {
     center,
@@ -115,12 +124,65 @@ export function fromGoogle(
     phone: place.phone,
     website: place.website,
     mapsUrl: place.mapsUrl,
+    tripadvisorUrl: null,
     photo: place.photo && {
       from: 'google',
       url: maps.photoUrl(place.photo.name),
       authors: place.photo.authors,
     },
   };
+}
+
+export function fromTripadvisor(
+  place: TripadvisorPlace,
+  center: Point | null,
+): Omit<DiscoveredPlace, 'readyPlan'> {
+  const { name, point, address, rating, ratings, phone, website, photo, url } = place;
+  return {
+    ref: anchorArea('tripadvisor', place.id),
+    name,
+    kind: null,
+    kindText: place.kind,
+    address,
+    point,
+    km: center && point && rounded(distanceKm(center, point)),
+    rating,
+    ratings,
+    phone,
+    website,
+    mapsUrl: null,
+    tripadvisorUrl: url,
+    photo: photo ? { from: 'tripadvisor', url: photo } : null,
+  };
+}
+
+/**
+ * Tripadvisor when it is on and finds something close, else our catalog. A
+ * list has one source: the credits, and the map it may be drawn on, depend on it.
+ */
+async function searchWithoutGoogle(
+  db: Executor,
+  { tripadvisor }: Pick<ServiceDeps, 'tripadvisor'>,
+  locale: Locale,
+  answers: PlannerAnswers,
+  center: Point | null,
+): Promise<Found> {
+  // Around nothing, 30 places of the whole country would cost as much and say little.
+  const theirs = center
+    ? await searchTripadvisor(db, tripadvisor, locale, placesFor(answers).tripadvisor ?? [], {
+        center,
+        radiusKm: RADII_KM[0]!,
+      })
+    : null;
+  const found: Found = {
+    source: 'tripadvisor',
+    widened: false,
+    places: (theirs ?? []).slice(0, LIMIT).map((place) => fromTripadvisor(place, center)),
+  };
+  if (found.places.length >= ENOUGH) return found;
+  const own = await searchCatalog(db, locale, answers, center);
+  const ownIsBetter = !own.widened && own.places.length >= found.places.length;
+  return found.places.length === 0 || ownIsBetter ? own : found;
 }
 
 /** Null when Google cannot answer: no key, budget spent, or a failure. */
@@ -187,6 +249,7 @@ async function searchCatalog(
         phone,
         website,
         mapsUrl: null,
+        tripadvisorUrl: null,
         photo: photo
           ? {
               from: 'team',
@@ -250,7 +313,7 @@ export async function suggestPlaces(
   { google }: Google,
   locale: Locale,
   query: string,
-): Promise<{ source: Discovery['source']; places: PlaceSuggestion[] }> {
+): Promise<{ source: 'google' | 'catalog'; places: PlaceSuggestion[] }> {
   const text = query.trim();
   // Each request is billed: two letters say too little.
   const found =

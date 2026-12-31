@@ -1,5 +1,5 @@
 import { formatNumber, type Locale } from '@doulisha/i18n';
-import { Navigation } from 'lucide-react';
+import { Navigation, Phone } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
@@ -10,6 +10,7 @@ import type { RouterOutputs } from '@/trpc/types';
 import { GoogleSource } from './google-source';
 import { PlaceIcon } from './planner-icons';
 import { RatingLine } from './rating';
+import { TripadvisorLink, TripadvisorSource } from './tripadvisor-source';
 
 type Stop = RouterOutputs['planner']['plan']['stops'][number];
 
@@ -34,10 +35,10 @@ export function PlanStops({ stops }: { stops: Stop[] }) {
   );
 }
 
-type GooglePlace = NonNullable<RouterOutputs['planner']['results']['chosen']>;
+type OutsidePlace = NonNullable<RouterOutputs['planner']['results']['chosen']>;
 
-/** A place of Google Maps, read again each time it shows. */
-export function GooglePlaceLine({ place }: { place: GooglePlace }) {
+/** A place of Google Maps or Tripadvisor, read again each time it shows. */
+export function OutsidePlaceLine({ place }: { place: OutsidePlace }) {
   const t = useTranslations('Places');
   return (
     <div className="flex items-start gap-3">
@@ -54,16 +55,36 @@ export function GooglePlaceLine({ place }: { place: GooglePlace }) {
         {place.rating !== null ? (
           <RatingLine rating={{ average: place.rating, count: place.ratings }} />
         ) : null}
-        <Directions
-          href={`https://www.google.com/maps/dir/?${new URLSearchParams({
-            api: '1',
-            destination: place.name ?? `${place.point.lat},${place.point.lng}`,
-            destination_place_id: place.ref.slice('google:'.length),
-          })}`}
-        >
-          {t('directions')}
-        </Directions>
-        <GoogleSource />
+        {place.tripadvisorUrl ? (
+          <>
+            <div className="flex flex-wrap gap-x-4">
+              {place.phone ? (
+                <a
+                  href={`tel:${place.phone.replace(/[^\d+]/g, '')}`}
+                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  <Phone className="size-4" aria-hidden="true" />
+                  <span dir="ltr">{place.phone}</span>
+                </a>
+              ) : null}
+              <TripadvisorLink url={place.tripadvisorUrl} />
+            </div>
+            <TripadvisorSource />
+          </>
+        ) : (
+          <>
+            <Directions
+              href={`https://www.google.com/maps/dir/?${new URLSearchParams({
+                api: '1',
+                destination: place.name ?? `${place.point?.lat},${place.point?.lng}`,
+                destination_place_id: place.ref.slice('google:'.length),
+              })}`}
+            >
+              {t('directions')}
+            </Directions>
+            <GoogleSource />
+          </>
+        )}
       </div>
     </div>
   );

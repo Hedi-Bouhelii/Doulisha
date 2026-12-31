@@ -58,7 +58,9 @@ export function PlannerFlow({
   const [position, setPosition] = useState(lastPosition);
   const [preview, setPreview] = useState<Preview | null>(null);
   const answers = answersFromQuery(Object.fromEntries(params));
-  const anchored = anchorOf(answers.area) !== null;
+  const anchorKind = anchorOf(answers.area)?.kind;
+  // Reading a place of Tripadvisor spends a small quota: the results do it, once.
+  const anchored = anchorKind !== undefined && anchorKind !== 'tripadvisor';
   const anchor = useQuery({
     ...useTRPC().planner.anchor.queryOptions({ area: answers.area ?? '' }),
     enabled: anchored,

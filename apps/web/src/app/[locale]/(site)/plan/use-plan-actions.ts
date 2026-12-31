@@ -18,6 +18,7 @@ type Action =
       answers: PlannerAnswers;
       placeIds: string[];
       googlePlaceId: string | null;
+      tripadvisorPlaceId: string | null;
       eventId: string | null;
       share: boolean;
     }

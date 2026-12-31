@@ -39,6 +39,8 @@ export const plans = pgTable(
       .default(sql`'{}'::uuid[]`),
     /** The place of Google Maps the plan starts from: its id, all their terms let us keep. */
     googlePlaceId: text(),
+    /** The same for a place of Tripadvisor: `restaurant-123`. */
+    tripadvisorPlaceId: text(),
     /** The organizer's trip that leads the plan. */
     eventId: uuid().references(() => events.id, { onDelete: 'set null' }),
     /** Set when its owner shares it; before, only they can open it. */

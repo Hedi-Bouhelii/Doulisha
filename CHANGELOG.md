@@ -4,6 +4,12 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added: places of Tripadvisor in the Planner, as a test (D13, 2026-12-31)
+
+- With `TRAVEL_ADVISOR_ENABLED` and `RAPIDAPI_KEY`, the Where step shows places of Tripadvisor with photos and ratings, after Google and before our catalog. Off by default; keep it off on the live site for now (ADR 0034).
+- A monthly count stops it before the quota. Places whose position is unknown are listed without a pin, and the page says so.
+- Migration `0030_travel_advisor.sql`, additive.
+
 ### Changed: places on a map, events that fill themselves in, organizer access (D12, 2026-12-30)
 
 - **Planner.** The questions share the screen with a picture that follows the choices, the dates and the trips that match. The Where step shows the places of the chosen activity as a list and on a map that light each other up; the position is asked for on arrival and fills the town in. "How far?" is gone.

@@ -1408,7 +1408,9 @@
       "aroundPlace": "Around this place",
       "planAroundTrip": "What to do around this trip?",
       "anchorGone": "This starting point is no longer available: here is what there is all over Tunisia.",
-      "chosen": "The place you chose"
+      "chosen": "The place you chose",
+      "noPosition": "We do not know exactly where this place is: the plan starts from the area you were searching.",
+      "tripadvisorGone": "This place cannot be read from Tripadvisor right now. Here is what is around the area you were searching."
     },
     "map": {
       "label": "Map of the results",
@@ -1476,7 +1478,8 @@
         "none": "No reviews to show.",
         "order": "Most relevant reviews first",
         "all": "All reviews on Google Maps"
-      }
+      },
+      "noPosition": "Exact position unknown: this place is not on the map."
     },
     "visual": {
       "label": "About your choice",
@@ -1609,7 +1612,8 @@
       "yes": "Shaded",
       "some": "Some shade",
       "no": "No shade"
-    }
+    },
+    "onTripadvisor": "See on Tripadvisor"
   },
   "Studio": {
     "title": "Posters and captions",

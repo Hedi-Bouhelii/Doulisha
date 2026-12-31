@@ -1408,7 +1408,9 @@
       "aroundPlace": "Autour de ce lieu",
       "planAroundTrip": "Que faire autour de cette sortie ?",
       "anchorGone": "Ce point de départ n’est plus disponible : voici ce qu’il y a dans toute la Tunisie.",
-      "chosen": "Le lieu que vous avez choisi"
+      "chosen": "Le lieu que vous avez choisi",
+      "noPosition": "Nous ne connaissons pas la position exacte de ce lieu : le plan part de l’endroit autour duquel vous cherchiez.",
+      "tripadvisorGone": "Impossible de lire ce lieu sur Tripadvisor pour le moment. Voici ce qu’il y a autour de l’endroit où vous cherchiez."
     },
     "map": {
       "label": "Carte des résultats",
@@ -1476,7 +1478,8 @@
         "none": "Aucun avis à afficher.",
         "order": "Avis les plus pertinents d’abord",
         "all": "Tous les avis sur Google Maps"
-      }
+      },
+      "noPosition": "Position exacte non connue : ce lieu n’est pas sur la carte."
     },
     "visual": {
       "label": "À propos de votre choix",
@@ -1609,7 +1612,8 @@
       "yes": "Ombragé",
       "some": "Un peu d’ombre",
       "no": "Sans ombre"
-    }
+    },
+    "onTripadvisor": "Voir sur Tripadvisor"
   },
   "Studio": {
     "title": "Affiches et textes",

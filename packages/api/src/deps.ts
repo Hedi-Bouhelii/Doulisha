@@ -7,6 +7,7 @@ import type { PlannerStepName } from '@doulisha/templates';
 
 import type { GoogleMaps } from './google-maps';
 import type { WhatsAppAnswer } from './services/whatsapp-questions';
+import type { TravelAdvisor } from './travel-advisor';
 
 /**
  * Infrastructure the services need, injected by the app so the API package
@@ -55,6 +56,8 @@ export interface ServiceDeps {
   ai?: AiOptions | undefined;
   /** Places, addresses and towns from Google Maps. Absent without a key: our catalog answers. */
   google?: GoogleMaps | undefined;
+  /** Places of Tripadvisor, when Google does not answer (ADR 0034). Absent while it is off. */
+  tripadvisor?: TravelAdvisor | undefined;
   /** Channels that really reach people. Absent: both. */
   channels?: { sms: boolean; email: boolean };
   /** Runs long work (telling every participant) after the answer. Absent: it runs at once. */

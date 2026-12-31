@@ -113,6 +113,7 @@ export const plannerRouter = router({
         answers,
         placeIds: z.array(z.uuid()).max(10),
         googlePlaceId: z.string().max(300).nullish(),
+        tripadvisorPlaceId: z.string().max(30).nullish(),
         eventId: z.uuid().nullish(),
         share: z.boolean().default(false),
       }),

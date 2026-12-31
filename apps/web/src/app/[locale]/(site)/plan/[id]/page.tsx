@@ -10,7 +10,7 @@ import { EventCard } from '@/components/doulisha/event-card';
 import { FavoriteButton } from '@/components/doulisha/favorite-button';
 import { OsmAttribution } from '@/components/doulisha/osm-attribution';
 import { BackLink, Container, PageHeader } from '@/components/doulisha/page';
-import { GooglePlaceLine, PlanStops } from '@/components/doulisha/plan-stops';
+import { OutsidePlaceLine, PlanStops } from '@/components/doulisha/plan-stops';
 import { Button } from '@/components/ui/button';
 import { resolveLocale } from '@/i18n/locale';
 import { Link } from '@/i18n/navigation';
@@ -115,7 +115,7 @@ export default async function PlanByLinkPage({ params }: PageProps<'/[locale]/pl
           <ol className="space-y-3" data-testid="plan-stops">
             {start ? (
               <li className="rounded-2xl border border-border/70 bg-card p-4">
-                <GooglePlaceLine place={start} />
+                <OutsidePlaceLine place={start} />
               </li>
             ) : null}
             <PlanStops stops={stops} />
