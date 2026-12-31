@@ -65,6 +65,15 @@ Everything works without it, with our own catalog. With it, places have photos, 
 7. Try the Where step of the Planner and the place of a new event. No real call to Google has been made before this.
 8. Have two points confirmed: keeping the address Google gives for an event's venue, and the new sentence of the privacy page.
 
+## For Travel Advisor (a test)
+
+Off unless you turn it on. Without it, everything works with our own catalog.
+
+1. **Do not turn it on for the live site** before question 8 in [questions-for-founder.md](questions-for-founder.md) is answered.
+2. To test on your computer, put `TRAVEL_ADVISOR_ENABLED=true` and `RAPIDAPI_KEY` in `.env.local`, then restart the app. `RAPIDAPI_HOST` can stay out.
+3. `TRAVEL_ADVISOR_MONTHLY_LIMIT` is 400 by default. A visit costs 3 to 6 requests, so this is about 80 to 130 visits a month. Your demo uses the same quota.
+4. Apply for Tripadvisor's official Content API if you want these places for the public.
+
 ## For WhatsApp alerts
 
 | #   | Action                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Unblocks       |

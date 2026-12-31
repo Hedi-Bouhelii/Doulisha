@@ -19,7 +19,7 @@ import { EventCard, EventCardSkeleton } from '@/components/doulisha/event-card';
 import { locate } from '@/components/doulisha/near-me';
 import { OsmAttribution } from '@/components/doulisha/osm-attribution';
 import { SectionHeading } from '@/components/doulisha/page';
-import { GooglePlaceLine, PlaceLine, PlanStops } from '@/components/doulisha/plan-stops';
+import { OutsidePlaceLine, PlaceLine, PlanStops } from '@/components/doulisha/plan-stops';
 import type { MapPin } from '@/components/doulisha/map-pins';
 import { ResultsMap } from '@/components/doulisha/results-map';
 import { Button } from '@/components/ui/button';
@@ -80,20 +80,32 @@ export function PlannerResults({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once each time a position is missing
   }, [needsPosition]);
 
+  // A place of Tripadvisor without a position: around the visitor, if that is where it was found.
+  const around =
+    answers.area === HERE ||
+    (answers.near === HERE && anchorOf(answers.area)?.kind === 'tripadvisor')
+      ? position
+      : null;
   const results = useQuery({
-    queryKey: ['planner', locale, answersToQuery(answers), answers.area === HERE ? position : null],
+    queryKey: ['planner', locale, answersToQuery(answers), around],
     queryFn: () =>
       client.planner.results.mutate({
         answers: { ...answers },
-        position: answers.area === HERE ? (position ?? undefined) : undefined,
+        position: around ?? undefined,
       }),
     enabled: !needsPosition,
     placeholderData: keepPreviousData,
+    // Reading a place of Tripadvisor again spends a small quota.
+    ...(anchorOf(answers.area)?.kind === 'tripadvisor' && {
+      staleTime: 10 * 60_000,
+      refetchOnWindowFocus: false,
+    }),
   });
 
   const tKinds = useTranslations('Places.kinds');
   const tPlan = useTranslations('Planner.plan');
   const { data } = results;
+  const outside = anchorOf(answers.area)?.kind;
   const pins = useMemo((): MapPin[] => {
     if (!data) return [];
     const cards = [
@@ -176,7 +188,11 @@ export function PlannerResults({
   }
 
   const { trips, tripsWidened, places, placesWidened, chosen, plan } = results.data;
-  const googleId = chosen && (anchorOf(chosen.ref)?.id ?? null);
+  const chosenId = (kind: 'google' | 'tripadvisor') => {
+    const anchor = anchorOf(chosen?.ref);
+    return anchor?.kind === kind ? anchor.id : null;
+  };
+  const googleId = chosenId('google');
   const nothing = trips.length === 0 && places.length === 0 && !chosen;
   return (
     <div
@@ -195,10 +211,19 @@ export function PlannerResults({
           center={results.data.center}
           selectedId={selected}
           onSelect={showCard}
-          fromGoogle={chosen !== null}
+          only={googleId ? 'google' : chosen ? 'free' : undefined}
         />
       ) : null}
 
+      {outside === 'tripadvisor' && !chosen ? (
+        <p
+          role="status"
+          className="rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning"
+          data-testid="tripadvisor-gone"
+        >
+          {t('tripadvisorGone')}
+        </p>
+      ) : null}
       {chosen ? (
         <section aria-labelledby="planner-chosen">
           <SectionHeading id="planner-chosen" title={t('chosen')} />
@@ -211,17 +236,27 @@ export function PlannerResults({
             )}
             data-testid="planner-chosen"
           >
-            <PinNumber
-              number={trips.length + places.length + 1}
-              className="absolute end-3 top-3 bg-highlight"
-            />
-            <GooglePlaceLine place={chosen} />
-            <Button asChild>
-              <Link href={myTripHref(answers, [], googleId)} onClick={makingTrip}>
-                <PartyPopper aria-hidden="true" />
-                {t('makeMine')}
-              </Link>
-            </Button>
+            {chosen.point ? (
+              <PinNumber
+                number={trips.length + places.length + 1}
+                className="absolute end-3 top-3 bg-highlight"
+              />
+            ) : null}
+            <OutsidePlaceLine place={chosen} />
+            {chosen.point ? null : (
+              <p className="text-sm text-muted-foreground" data-testid="chosen-no-position">
+                {t('noPosition')}
+              </p>
+            )}
+            {/* A trip would keep the name and address of a place of Tripadvisor, which we may not. */}
+            {googleId ? (
+              <Button asChild>
+                <Link href={myTripHref(answers, [], googleId)} onClick={makingTrip}>
+                  <PartyPopper aria-hidden="true" />
+                  {t('makeMine')}
+                </Link>
+              </Button>
+            ) : null}
           </div>
         </section>
       ) : null}
@@ -336,7 +371,7 @@ export function PlannerResults({
             ) : null}
             {chosen ? (
               <li className="rounded-2xl border border-border/70 bg-card p-4">
-                <GooglePlaceLine place={chosen} />
+                <OutsidePlaceLine place={chosen} />
               </li>
             ) : null}
             <PlanStops stops={plan.stops} />
@@ -374,6 +409,7 @@ export function PlannerResults({
                     answers,
                     placeIds: plan.stops.map(({ id }) => id),
                     googlePlaceId: googleId,
+                    tripadvisorPlaceId: chosenId('tripadvisor'),
                     eventId: plan.trip?.id ?? null,
                     share: action === 'share',
                   })

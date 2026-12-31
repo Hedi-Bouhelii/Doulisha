@@ -91,6 +91,28 @@ const schema = z
       (v) => v || undefined,
       z.coerce.number().min(0).default(5),
     ),
+    /**
+     * Places of Tripadvisor through Travel Advisor, a third party on RapidAPI
+     * (ADR 0034). Off in production until the founder has the right to use them
+     * (docs/questions-for-founder.md). Both the switch and the key are needed.
+     */
+    TRAVEL_ADVISOR_ENABLED: z.preprocess(
+      (v) => v || undefined,
+      z.enum(['true', 'false']).default('false'),
+    ),
+    RAPIDAPI_KEY: optional,
+    RAPIDAPI_HOST: z.preprocess(
+      (v) => v || undefined,
+      z
+        .string()
+        .regex(/^[a-z0-9.-]+$/i, 'A host name only, without https://.')
+        .default('travel-advisor.p.rapidapi.com'),
+    ),
+    /** Requests a month; past it, the catalog answers. Keep it under the plan's quota. */
+    TRAVEL_ADVISOR_MONTHLY_LIMIT: z.preprocess(
+      (v) => v || undefined,
+      z.coerce.number().int().min(0).default(400),
+    ),
     /** Style of the maps (ADR 0031). Defaults to OpenFreeMap. */
     NEXT_PUBLIC_MAP_STYLE_URL: optional.pipe(z.url().optional()),
     /** Public contact of the legal pages (F-08), e.g. support@ the final domain. */

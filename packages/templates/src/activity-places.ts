@@ -6,7 +6,7 @@ import type { PlannerAnswers, PlannerIntent } from './planner-answers';
  * whichever source answers. `kinds` are those of our catalog (OpenStreetMap,
  * PLC-01). `types` are categories of the Google Places API (Table A);
  * `query` is searched as text where Google has no category for it, or where
- * no town is chosen.
+ * no town is chosen. `tripadvisor` are lists of Travel Advisor (ADR 0034).
  */
 export interface ActivityPlaces {
   /** Empty when only an event can offer it: no place is then proposed. */
@@ -14,7 +14,38 @@ export interface ActivityPlaces {
   types: readonly string[];
   /** In French, the language most places of Tunisia are written in. */
   query: string;
+  /**
+   * Each list is one request of a small monthly quota. Left out where
+   * Tripadvisor has no category of its own for the activity.
+   */
+  tripadvisor?: readonly TripadvisorList[];
 }
+
+/** Filters of Travel Advisor: only one value of each is applied, and a `type` needs its category. */
+export type TripadvisorList =
+  { of: 'attraction'; category: string; type?: string } | { of: 'restaurant'; meal?: string };
+
+/** Seen in live answers for Tunis and Hammamet (December 2026). */
+const TRIPADVISOR = {
+  sights: { of: 'attraction', category: '47' },
+  museums: { of: 'attraction', category: '49' },
+  beaches: { of: 'attraction', category: '57', type: '52' },
+  forests: { of: 'attraction', category: '57', type: '57' },
+  parks: { of: 'attraction', category: '57', type: '70' },
+  trails: { of: 'attraction', category: '57', type: '87' },
+  waterSports: { of: 'attraction', category: '55' },
+  spas: { of: 'attraction', category: '40' },
+  nightlife: { of: 'attraction', category: '20' },
+  waterParks: { of: 'attraction', category: '52' },
+  zoos: { of: 'attraction', category: '48' },
+  cinemas: { of: 'attraction', category: '56', type: '97' },
+  playCentres: { of: 'attraction', category: '56', type: '110' },
+  bowling: { of: 'attraction', category: '56', type: '128' },
+  cookingClasses: { of: 'attraction', category: '41', type: '203' },
+  potteryStudios: { of: 'attraction', category: '41', type: '272' },
+  restaurants: { of: 'restaurant' },
+  brunch: { of: 'restaurant', meal: '10606' },
+} as const satisfies Record<string, TripadvisorList>;
 
 export const ACTIVITY_PLACES: Record<Activity, ActivityPlaces> = {
   running: {
@@ -51,18 +82,26 @@ export const ACTIVITY_PLACES: Record<Activity, ActivityPlaces> = {
     kinds: ['marina', 'beach'],
     types: ['marina', 'adventure_sports_center', 'beach'],
     query: 'centre nautique plongée kayak',
+    tripadvisor: [TRIPADVISOR.waterSports],
   },
-  bowling: { kinds: ['bowling'], types: ['bowling_alley'], query: 'bowling' },
+  bowling: {
+    kinds: ['bowling'],
+    types: ['bowling_alley'],
+    query: 'bowling',
+    tripadvisor: [TRIPADVISOR.bowling],
+  },
   hiking: {
     kinds: ['hiking_route', 'peak', 'forest', 'nature_reserve'],
     types: ['hiking_area', 'national_park', 'nature_preserve', 'mountain_peak', 'woods'],
     query: 'sentier de randonnée',
+    tripadvisor: [TRIPADVISOR.trails],
   },
-  beach: { kinds: ['beach'], types: ['beach'], query: 'plage' },
+  beach: { kinds: ['beach'], types: ['beach'], query: 'plage', tripadvisor: [TRIPADVISOR.beaches] },
   forest_walk: {
     kinds: ['forest', 'nature_reserve'],
     types: ['woods', 'nature_preserve', 'national_park', 'hiking_area'],
     query: 'forêt',
+    tripadvisor: [TRIPADVISOR.forests],
   },
   camping: {
     kinds: ['camp_site'],
@@ -75,8 +114,18 @@ export const ACTIVITY_PLACES: Record<Activity, ActivityPlaces> = {
     types: ['scenic_spot', 'observation_deck', 'mountain_peak'],
     query: 'point de vue panoramique',
   },
-  restaurant: { kinds: ['restaurant'], types: ['restaurant'], query: 'restaurant' },
-  cooking_class: { kinds: [], types: [], query: 'cours de cuisine' },
+  restaurant: {
+    kinds: ['restaurant'],
+    types: ['restaurant'],
+    query: 'restaurant',
+    tripadvisor: [TRIPADVISOR.restaurants],
+  },
+  cooking_class: {
+    kinds: [],
+    types: [],
+    query: 'cours de cuisine',
+    tripadvisor: [TRIPADVISOR.cookingClasses],
+  },
   food_tour: {
     kinds: ['market', 'restaurant'],
     types: ['market', 'restaurant'],
@@ -86,6 +135,7 @@ export const ACTIVITY_PLACES: Record<Activity, ActivityPlaces> = {
     kinds: ['cafe'],
     types: ['brunch_restaurant', 'breakfast_restaurant', 'cafe'],
     query: 'brunch',
+    tripadvisor: [TRIPADVISOR.brunch],
   },
   picnic: {
     kinds: ['picnic_site', 'park', 'forest'],
@@ -96,28 +146,38 @@ export const ACTIVITY_PLACES: Record<Activity, ActivityPlaces> = {
     kinds: ['museum', 'gallery'],
     types: ['museum', 'history_museum', 'art_museum', 'art_gallery'],
     query: 'musée',
+    tripadvisor: [TRIPADVISOR.museums],
   },
   medina_walk: {
     kinds: ['historic_site', 'attraction', 'market'],
     types: [],
     query: 'médina souk',
+    tripadvisor: [TRIPADVISOR.sights],
   },
   heritage_site: {
     kinds: ['archaeological_site', 'historic_site'],
     types: ['historical_place', 'historical_landmark', 'cultural_landmark', 'monument'],
     query: 'site archéologique',
+    tripadvisor: [TRIPADVISOR.sights],
   },
   workshop: {
     kinds: ['arts_centre'],
     types: ['art_studio', 'cultural_center'],
     query: 'atelier poterie artisanat',
+    tripadvisor: [TRIPADVISOR.potteryStudios],
   },
   wellness: {
     kinds: ['public_bath', 'spa'],
     types: ['spa', 'public_bath', 'sauna', 'wellness_center', 'yoga_studio'],
     query: 'hammam spa',
+    tripadvisor: [TRIPADVISOR.spas],
   },
-  quiet_beach: { kinds: ['beach'], types: ['beach'], query: 'plage' },
+  quiet_beach: {
+    kinds: ['beach'],
+    types: ['beach'],
+    query: 'plage',
+    tripadvisor: [TRIPADVISOR.beaches],
+  },
   guest_house: {
     kinds: ['guest_house', 'chalet'],
     types: ['guest_house', 'bed_and_breakfast', 'cottage', 'farmstay'],
@@ -128,27 +188,40 @@ export const ACTIVITY_PLACES: Record<Activity, ActivityPlaces> = {
     types: ['concert_hall', 'live_music_venue', 'amphitheatre', 'opera_house'],
     query: 'salle de concert',
   },
-  party: { kinds: ['nightclub'], types: ['night_club'], query: 'discothèque' },
+  party: {
+    kinds: ['nightclub'],
+    types: ['night_club'],
+    query: 'discothèque',
+    tripadvisor: [TRIPADVISOR.nightlife],
+  },
   show: {
     kinds: ['theatre', 'arts_centre'],
     types: ['performing_arts_theater', 'comedy_club', 'opera_house'],
     query: 'théâtre',
   },
-  cinema: { kinds: ['cinema'], types: ['movie_theater'], query: 'cinéma' },
+  cinema: {
+    kinds: ['cinema'],
+    types: ['movie_theater'],
+    query: 'cinéma',
+    tripadvisor: [TRIPADVISOR.cinemas],
+  },
   park: {
     kinds: ['park', 'playground'],
     types: ['park', 'city_park', 'garden', 'botanical_garden'],
     query: 'parc',
+    tripadvisor: [TRIPADVISOR.parks],
   },
   animals: {
     kinds: ['zoo', 'aquarium'],
     types: ['zoo', 'aquarium', 'wildlife_park'],
     query: 'zoo',
+    tripadvisor: [TRIPADVISOR.zoos],
   },
   kids_activity: {
     kinds: ['playground', 'theme_park', 'water_park'],
     types: ['playground', 'indoor_playground', 'amusement_park', 'amusement_center', 'water_park'],
     query: 'parc de jeux pour enfants',
+    tripadvisor: [TRIPADVISOR.waterParks, TRIPADVISOR.playCentres],
   },
 };
 
@@ -169,7 +242,10 @@ const SURPRISE: ActivityPlaces = {
   kinds: ['beach', 'viewpoint', 'museum', 'archaeological_site', 'waterfall', 'park'],
   types: ['beach', 'scenic_spot', 'museum', 'historical_landmark', 'national_park'],
   query: INTENT_QUERY.surprise,
+  tripadvisor: [TRIPADVISOR.sights, TRIPADVISOR.beaches, TRIPADVISOR.museums],
 };
+/** A wish without an activity has many lists: only the first ones are worth a request. */
+const MOST_TRIPADVISOR_LISTS = 3;
 
 /**
  * Places for these answers. A precise activity gives its own places and no
@@ -181,7 +257,13 @@ export function placesFor({ intent, activity }: PlannerAnswers): ActivityPlaces 
   if (!intent || intent === 'surprise') return SURPRISE;
   const own = INTENT_ACTIVITIES[intent].map((each: Activity) => ACTIVITY_PLACES[each]);
   const all = (field: 'kinds' | 'types') => [...new Set(own.flatMap((places) => places[field]))];
-  return { kinds: all('kinds'), types: all('types'), query: INTENT_QUERY[intent] };
+  const lists = [...new Set(own.flatMap((places) => places.tripadvisor ?? []))];
+  return {
+    kinds: all('kinds'),
+    types: all('types'),
+    query: INTENT_QUERY[intent],
+    tripadvisor: lists.slice(0, MOST_TRIPADVISOR_LISTS),
+  };
 }
 
 /** Kinds of our catalog for these answers. */

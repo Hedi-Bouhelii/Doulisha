@@ -262,7 +262,7 @@ describe('planning around a place', () => {
 
   it('uses the town of a trip whose address is given after booking', async () => {
     const anchor = await findAnchor(db, {}, 'fr', anchorArea('trip', hiddenTrip));
-    expect(anchor?.point.lat).toBeLessThan(37.5);
+    expect(anchor?.point?.lat).toBeLessThan(37.5);
     expect(await findAnchor(db, {}, 'fr', anchorArea('trip', place))).toBeNull();
   });
 

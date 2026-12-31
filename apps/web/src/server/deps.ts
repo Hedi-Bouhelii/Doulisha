@@ -3,7 +3,7 @@ import 'server-only';
 import { createHmac } from 'node:crypto';
 
 import { createModel } from '@doulisha/ai';
-import { createGoogleMaps, type ServiceDeps } from '@doulisha/api';
+import { createGoogleMaps, createTravelAdvisor, type ServiceDeps } from '@doulisha/api';
 import { withTransaction } from '@doulisha/db';
 import { after } from 'next/server';
 import { createMockProvider, manualProvider } from '@doulisha/payments';
@@ -66,6 +66,14 @@ export function getServiceDeps(): ServiceDeps {
           photoUrl: (name) => googlePhotoUrl(name, derivedSecret('google-photos')),
         })
       : undefined,
+    tripadvisor:
+      env.TRAVEL_ADVISOR_ENABLED === 'true' && env.RAPIDAPI_KEY
+        ? createTravelAdvisor({
+            apiKey: env.RAPIDAPI_KEY,
+            host: env.RAPIDAPI_HOST,
+            monthlyLimit: env.TRAVEL_ADVISOR_MONTHLY_LIMIT,
+          })
+        : undefined,
   };
   // While nothing can deliver, changes wait and no message passes for sent.
   if (delivers.sms || delivers.email) {

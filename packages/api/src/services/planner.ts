@@ -11,6 +11,7 @@ import {
   questionBank,
   readPlannerAnswers,
   wantedActivities,
+  TRIPADVISOR_ID,
   type AnchorKind,
   type PlannerAnswers,
   type PlannerQuestion,
@@ -35,11 +36,12 @@ import {
 import type { ServiceDeps } from '../deps';
 import type { Actor } from '../permissions';
 import { AppError } from '../errors';
-import { fromGoogle, type DiscoveredPlace } from './discovery';
+import { fromGoogle, fromTripadvisor, type DiscoveredPlace } from './discovery';
 import { getTripCard, listPlannerTrips, type EventCardDto } from './events';
 import { askGoogle } from './google-calls';
 import { invitationToken } from './invitations';
 import { placesByIds, proposablePlace, toPlannerPlace, type PlannerPlace } from './places';
+import { readTripadvisorPlace } from './tripadvisor';
 
 const TRIPS = 6;
 const PLACES = 9;
@@ -76,7 +78,7 @@ export interface PlannerResults {
   tripsWidened: Widened | null;
   places: (PlannerPlace & { reasons: Reason[] })[];
   placesWidened: Widened | null;
-  /** The place chosen on the map, when Google Maps knows it and our catalog does not. */
+  /** The place chosen on the map, when Google Maps or Tripadvisor knows it and not our catalog. */
   chosen: Omit<DiscoveredPlace, 'readyPlan'> | null;
   /** One combination to start from: the first choice, then things close to it. */
   plan: {
@@ -86,6 +88,9 @@ export interface PlannerResults {
 }
 
 type PlaceRow = typeof schema.places.$inferSelect;
+
+/** Where a place that is not ours is read again. */
+type Outside = Pick<ServiceDeps, 'google' | 'tripadvisor'>;
 
 export async function readPlaces(
   db: Executor,
@@ -140,7 +145,7 @@ export const placeFacts = (row: PlaceRow): PlaceFacts => ({
  */
 export async function plannerResults(
   db: Executor,
-  deps: Pick<ServiceDeps, 'google'>,
+  deps: Outside,
   locale: Locale,
   input: { answers: PlannerAnswers; position?: Point | undefined },
   now = new Date(),
@@ -150,7 +155,12 @@ export async function plannerResults(
   const center =
     answers.area === HERE
       ? (input.position ?? null)
-      : (anchor?.point ?? (answers.area ? cityPosition(answers.area) : null));
+      : (anchor?.point ??
+        (anchorOf(answers.area)?.kind === 'tripadvisor'
+          ? lookedAround()
+          : answers.area
+            ? cityPosition(answers.area)
+            : null));
   const kinds = placeKinds(answers);
   if (answers.refine.includes('indoor')) kinds.push(...INDOOR_KINDS);
 
@@ -180,6 +190,14 @@ export async function plannerResults(
     PLACES,
   );
 
+  /** Tripadvisor does not know where all its places are: the town being looked at then does. */
+  function lookedAround(): Point | null {
+    if (answers.near === HERE) return input.position ?? null;
+    return answers.near ? cityPosition(answers.near) : null;
+  }
+
+  /** Its card stands beside the stops, which are all of our catalog. */
+  const outside = anchor?.place !== undefined;
   const plan = await readyPlan();
   return {
     center,
@@ -202,8 +220,10 @@ export async function plannerResults(
     // A trip that needed no widening leads the plan; else the first named place.
     const trip = found.widened === null ? found.trips.find(({ item }) => item.point) : undefined;
     const place = around.places.find(({ item }) => item.name)?.item;
+    const start = anchor && (anchor.point ?? center);
+    if (anchor && !start) return null;
     const first = anchor
-      ? { id: anchor.id, kind: anchor.placeKind, point: anchor.point }
+      ? { id: anchor.id, kind: anchor.placeKind, point: start! }
       : trip
         ? { id: trip.item.id, kind: null, point: trip.item.point! }
         : place && { id: place.id, kind: place.kind, point: place.point };
@@ -215,7 +235,7 @@ export async function plannerResults(
     const byId = new Map(nearby.map((row) => [row.id, row]));
     // The same place may be in our catalog too: it is not a stop after itself.
     const others = nearby.filter(
-      (row) => anchor?.kind !== 'google' || distanceKm(first.point, row.location) > SAME_PLACE_KM,
+      (row) => !outside || distanceKm(first.point, row.location) > SAME_PLACE_KM,
     );
     const next = planStops(first, others.map(placeFacts)).map((stop) => byId.get(stop.id)!);
     if (next.length === 0) return null;
@@ -227,7 +247,7 @@ export async function plannerResults(
           ? undefined
           : trip && cards.get(trip.item.id);
     const stops = next.map((row) => toPlannerPlace(row, locale));
-    if (!card && anchor?.kind !== 'google') {
+    if (!card && !outside) {
       const own = rows.get(first.id);
       const [opening] = own
         ? [toPlannerPlace(own, locale)]
@@ -236,7 +256,8 @@ export async function plannerResults(
     }
     return {
       trip: card ? { id: card.id, title: card.title, slug: card.slug } : null,
-      stops: withDistances(stops, card || anchor?.kind === 'google' ? first.point : null),
+      // No distance from a place whose position nobody knows.
+      stops: withDistances(stops, outside ? anchor.point : card ? first.point : null),
     };
   }
 }
@@ -324,14 +345,18 @@ function withDistances(places: PlannerPlace[], start: Point | null): PlanStop[] 
  */
 async function keptAnswers(
   db: Executor,
-  deps: Pick<ServiceDeps, 'google'>,
+  deps: Outside,
   locale: Locale,
   answers: PlannerAnswers,
 ): Promise<PlannerAnswers> {
-  const { near: _near, ...own } = answers;
+  const { near, ...own } = answers;
   const anchor = anchorOf(own.area);
   if (own.area !== HERE && !anchor) return own;
   const { area: _area, radiusKm, ...rest } = own;
+  // The town it was found in is known: no need to spend a request on it.
+  if (anchor?.kind === 'tripadvisor') {
+    return near && near !== HERE ? { ...rest, area: near, radiusKm } : rest;
+  }
   const point = anchor && (await findAnchor(db, deps, locale, answers.area))?.point;
   return point ? { ...rest, area: nearestCity(point), radiusKm } : rest;
 }
@@ -342,15 +367,16 @@ export interface Anchor {
   /** Null for a place without a name: show its kind. */
   name: string | null;
   placeKind: string | null;
-  point: Point;
-  /** For a place of Google Maps, all that its card shows. */
+  /** Null for some places of Tripadvisor. */
+  point: Point | null;
+  /** For a place of Google Maps or Tripadvisor, all that its card shows. */
   place?: Omit<DiscoveredPlace, 'readyPlan'>;
 }
 
 /** What "plan around this" points at, when anyone may see it. */
 export async function findAnchor(
   db: Executor,
-  deps: Pick<ServiceDeps, 'google'>,
+  deps: Outside,
   locale: Locale,
   area: string | undefined,
 ): Promise<Anchor | null> {
@@ -362,6 +388,12 @@ export async function findAnchor(
       return found && fromGoogle(maps, found, null);
     });
     return place && { ...anchor, name: place.name, placeKind: null, point: place.point, place };
+  }
+  if (anchor.kind === 'tripadvisor') {
+    const found = await readTripadvisorPlace(db, deps.tripadvisor, locale, anchor.id);
+    if (!found) return null;
+    const place = fromTripadvisor(found, null);
+    return { ...anchor, name: place.name, placeKind: null, point: place.point, place };
   }
   if (anchor.kind === 'place') {
     const [place] = await placesByIds(db, locale, [anchor.id]);
@@ -380,12 +412,13 @@ const MAX_PLANS = 100;
 /** REC-06: saves a plan of the results; shared at once when asked. */
 export async function savePlan(
   db: Executor,
-  deps: Pick<ServiceDeps, 'google'>,
+  deps: Outside,
   actor: Actor,
   input: {
     answers: PlannerAnswers;
     placeIds: string[];
     googlePlaceId?: string | null | undefined;
+    tripadvisorPlaceId?: string | null | undefined;
     eventId?: string | null | undefined;
     share: boolean;
   },
@@ -397,7 +430,10 @@ export async function savePlan(
     db.$count(schema.plans, eq(schema.plans.userId, actor.userId)),
   ]);
   const googlePlaceId = GOOGLE_ID.test(input.googlePlaceId ?? '') ? input.googlePlaceId! : null;
-  if (places.length === 0 && !trip && !googlePlaceId)
+  const tripadvisorPlaceId = TRIPADVISOR_ID.test(input.tripadvisorPlaceId ?? '')
+    ? input.tripadvisorPlaceId!
+    : null;
+  if (places.length === 0 && !trip && !googlePlaceId && !tripadvisorPlaceId)
     throw new AppError('BAD_REQUEST', 'errors.notFound');
   if (saved >= MAX_PLANS) throw new AppError('TOO_MANY_REQUESTS', 'errors.tooManyPlans');
   const [plan] = await db
@@ -408,6 +444,7 @@ export async function savePlan(
       answers: await keptAnswers(db, deps, locale, input.answers),
       placeIds: places.map((place) => place.id),
       googlePlaceId,
+      tripadvisorPlaceId,
       eventId: trip?.event.id ?? null,
       sharedAt: input.share ? new Date() : null,
     })
@@ -418,7 +455,7 @@ export async function savePlan(
 /** A plan by its link, read from today's data. Only its owner opens it until it is shared. */
 export async function getPlan(
   db: Executor,
-  deps: Pick<ServiceDeps, 'google'>,
+  deps: Outside,
   locale: Locale,
   actor: Actor | null,
   id: string,
@@ -431,7 +468,9 @@ export async function getPlan(
     plan.eventId ? getTripCard(db, locale, plan.eventId) : null,
     plan.googlePlaceId
       ? findAnchor(db, deps, locale, anchorArea('google', plan.googlePlaceId))
-      : null,
+      : plan.tripadvisorPlaceId
+        ? findAnchor(db, deps, locale, anchorArea('tripadvisor', plan.tripadvisorPlaceId))
+        : null,
   ]);
   return {
     id: plan.publicId,
@@ -440,7 +479,7 @@ export async function getPlan(
     // Read again: an answer the code no longer knows is left out.
     answers: readPlannerAnswers({ ...plan.answers }),
     trip,
-    /** Read from Google Maps again; null when it does not answer. */
+    /** Read from Google Maps or Tripadvisor again; null when it does not answer. */
     start: start?.place ?? null,
     googlePlaceId: plan.googlePlaceId,
     stops: withDistances(places, trip?.point ?? start?.point ?? null),
@@ -483,7 +522,7 @@ export async function deletePlan(db: Executor, actor: Actor, id: string) {
 /** REC-06: "I would like this trip", once per member and search. */
 export async function wantTrip(
   db: Executor,
-  deps: Pick<ServiceDeps, 'google'>,
+  deps: Outside,
   actor: Actor,
   answers: PlannerAnswers,
   locale: Locale,

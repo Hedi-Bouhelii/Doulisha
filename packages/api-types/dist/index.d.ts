@@ -3083,8 +3083,18 @@ type PlannerIntent = Intent | 'surprise';
 /** Answers a question can set. */
 declare const ANSWER_FIELDS: readonly ["activity", "when", "who", "level", "budget", "area"];
 type AnswerField = (typeof ANSWER_FIELDS)[number];
-/** `google` is a place of Google Maps, by its place id: the one thing of theirs we may keep. */
-type AnchorKind = 'place' | 'trip' | 'google';
+/** `google` and `tripadvisor` are places of theirs, by their id: the one thing of theirs we may keep. */
+type AnchorKind = 'place' | 'trip' | 'google' | 'tripadvisor';
+
+/** Filters of Travel Advisor: only one value of each is applied, and a `type` needs its category. */
+type TripadvisorList = {
+    of: 'attraction';
+    category: string;
+    type?: string;
+} | {
+    of: 'restaurant';
+    meal?: string;
+};
 
 /** Languages supported by Doulisha (specification section 8). */
 declare const locales: readonly ["ar", "fr", "en"];
@@ -9342,6 +9352,85 @@ declare const googleCalls: drizzle_orm_pg_core.PgTableWithColumns<{
     };
     dialect: "pg";
 }>;
+/**
+ * Requests to Travel Advisor (ADR 0034), per month in Tunisia, against its
+ * monthly quota. A count only: no visitor, no search, no place.
+ */
+declare const tripadvisorCalls: drizzle_orm_pg_core.PgTableWithColumns<{
+    name: "tripadvisor_calls";
+    schema: undefined;
+    columns: {
+        month: drizzle_orm_pg_core.PgColumn<{
+            name: "month";
+            tableName: "tripadvisor_calls";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: true;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        count: drizzle_orm_pg_core.PgColumn<{
+            name: "count";
+            tableName: "tripadvisor_calls";
+            dataType: "number";
+            columnType: "PgInteger";
+            data: number;
+            driverParam: string | number;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        remaining: drizzle_orm_pg_core.PgColumn<{
+            name: "remaining";
+            tableName: "tripadvisor_calls";
+            dataType: "number";
+            columnType: "PgInteger";
+            data: number;
+            driverParam: string | number;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        resetsAt: drizzle_orm_pg_core.PgColumn<{
+            name: "resetsAt";
+            tableName: "tripadvisor_calls";
+            dataType: "date";
+            columnType: "PgTimestamp";
+            data: Date;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+    };
+    dialect: "pg";
+}>;
 /** PLC-01: one row per import, to see when the catalog was last refreshed and what changed. */
 declare const placeImports: drizzle_orm_pg_core.PgTableWithColumns<{
     name: "place_imports";
@@ -10014,6 +10103,23 @@ declare const plans: drizzle_orm_pg_core.PgTableWithColumns<{
         }>;
         googlePlaceId: drizzle_orm_pg_core.PgColumn<{
             name: "googlePlaceId";
+            tableName: "plans";
+            dataType: "string";
+            columnType: "PgText";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        tripadvisorPlaceId: drizzle_orm_pg_core.PgColumn<{
+            name: "tripadvisorPlaceId";
             tableName: "plans";
             dataType: "string";
             columnType: "PgText";
@@ -12528,6 +12634,7 @@ declare const schema_ticketTypes: typeof ticketTypes;
 declare const schema_ticketTypesRelations: typeof ticketTypesRelations;
 declare const schema_timestamps: typeof timestamps;
 declare const schema_tripInvites: typeof tripInvites;
+declare const schema_tripadvisorCalls: typeof tripadvisorCalls;
 declare const schema_updatedAt: typeof updatedAt;
 declare const schema_userRole: typeof userRole;
 declare const schema_userRoles: typeof userRoles;
@@ -12540,7 +12647,7 @@ declare const schema_whatsappInbound: typeof whatsappInbound;
 declare const schema_whatsappLinks: typeof whatsappLinks;
 declare const schema_whatsappMessages: typeof whatsappMessages;
 declare namespace schema {
-  export { schema_accounts as accounts, schema_aiCalls as aiCalls, schema_attendees as attendees, schema_attendeesRelations as attendeesRelations, schema_authTokens as authTokens, schema_blocks as blocks, schema_bookingQuestions as bookingQuestions, schema_bookingStatus as bookingStatus, schema_bookings as bookings, schema_bookingsRelations as bookingsRelations, schema_broadcasts as broadcasts, schema_cancellationPolicy as cancellationPolicy, schema_categories as categories, schema_categoriesRelations as categoriesRelations, schema_checklists as checklists, schema_comments as comments, schema_conversationKind as conversationKind, schema_conversationReads as conversationReads, schema_conversations as conversations, schema_createdAt as createdAt, schema_deletedAt as deletedAt, schema_demandAlerts as demandAlerts, schema_discountKind as discountKind, schema_eventModel as eventModel, schema_eventStaff as eventStaff, schema_eventStatus as eventStatus, schema_eventVisibility as eventVisibility, schema_events as events, schema_eventsRelations as eventsRelations, schema_favorites as favorites, schema_feedback as feedback, schema_feedbackKind as feedbackKind, schema_feedbackStatus as feedbackStatus, schema_followNotices as followNotices, schema_followTarget as followTarget, schema_follows as follows, schema_friendshipStatus as friendshipStatus, schema_friendships as friendships, schema_geographyPoint as geographyPoint, schema_googleCalls as googleCalls, schema_id as id, schema_invitationChannel as invitationChannel, schema_invitations as invitations, schema_invitationsRelations as invitationsRelations, schema_inviteAudience as inviteAudience, schema_invoices as invoices, schema_itinerarySteps as itinerarySteps, schema_ledgerDirection as ledgerDirection, schema_ledgerEntries as ledgerEntries, schema_legalStatus as legalStatus, schema_locale as locale, schema_media as media, schema_mediaKind as mediaKind, schema_mediaProvider as mediaProvider, schema_mediaPurpose as mediaPurpose, schema_meetingPoints as meetingPoints, schema_meetingPointsRelations as meetingPointsRelations, schema_messages as messages, schema_notificationChannel as notificationChannel, schema_notificationLog as notificationLog, schema_notificationPreferences as notificationPreferences, schema_occurrences as occurrences, schema_orderKind as orderKind, schema_orderSource as orderSource, schema_orderStatus as orderStatus, schema_orders as orders, schema_ordersRelations as ordersRelations, schema_organizerAgreements as organizerAgreements, schema_organizerContacts as organizerContacts, schema_organizerPhotos as organizerPhotos, schema_organizerPhotosRelations as organizerPhotosRelations, schema_organizerProfiles as organizerProfiles, schema_organizerProfilesRelations as organizerProfilesRelations, schema_osmType as osmType, schema_parseEwkbPoint as parseEwkbPoint, schema_paymentMethod as paymentMethod, schema_paymentProofs as paymentProofs, schema_paymentProvider as paymentProvider, schema_paymentStatus as paymentStatus, schema_payments as payments, schema_paymentsRelations as paymentsRelations, schema_payoutStatus as payoutStatus, schema_payouts as payouts, schema_placeCategory as placeCategory, schema_placeDetails as placeDetails, schema_placeImports as placeImports, schema_placeStatus as placeStatus, schema_places as places, schema_plannerQuestions as plannerQuestions, schema_plannerSearches as plannerSearches, schema_plannerSteps as plannerSteps, schema_plans as plans, schema_posts as posts, schema_profileSensitive as profileSensitive, schema_profileVisibility as profileVisibility, schema_profiles as profiles, schema_profilesRelations as profilesRelations, schema_promoCodes as promoCodes, schema_providerProfiles as providerProfiles, schema_providerType as providerType, schema_questionType as questionType, schema_reactionKind as reactionKind, schema_reactionTarget as reactionTarget, schema_reactions as reactions, schema_refundStatus as refundStatus, schema_refunds as refunds, schema_registrationType as registrationType, schema_reportStatus as reportStatus, schema_reportTarget as reportTarget, schema_reports as reports, schema_reviewStatus as reviewStatus, schema_reviews as reviews, schema_rsvpStatus as rsvpStatus, schema_rsvps as rsvps, schema_rsvpsRelations as rsvpsRelations, schema_sessions as sessions, schema_storageBucket as storageBucket, schema_subscriptionPlan as subscriptionPlan, schema_subscriptionStatus as subscriptionStatus, schema_subscriptions as subscriptions, schema_templates as templates, schema_templatesRelations as templatesRelations, schema_ticketKind as ticketKind, schema_ticketTypes as ticketTypes, schema_ticketTypesRelations as ticketTypesRelations, schema_timestamps as timestamps, schema_tripInvites as tripInvites, schema_updatedAt as updatedAt, schema_userRole as userRole, schema_userRoles as userRoles, schema_userRolesRelations as userRolesRelations, schema_users as users, schema_usersRelations as usersRelations, schema_verificationDocument as verificationDocument, schema_verifications as verifications, schema_whatsappInbound as whatsappInbound, schema_whatsappLinks as whatsappLinks, schema_whatsappMessages as whatsappMessages };
+  export { schema_accounts as accounts, schema_aiCalls as aiCalls, schema_attendees as attendees, schema_attendeesRelations as attendeesRelations, schema_authTokens as authTokens, schema_blocks as blocks, schema_bookingQuestions as bookingQuestions, schema_bookingStatus as bookingStatus, schema_bookings as bookings, schema_bookingsRelations as bookingsRelations, schema_broadcasts as broadcasts, schema_cancellationPolicy as cancellationPolicy, schema_categories as categories, schema_categoriesRelations as categoriesRelations, schema_checklists as checklists, schema_comments as comments, schema_conversationKind as conversationKind, schema_conversationReads as conversationReads, schema_conversations as conversations, schema_createdAt as createdAt, schema_deletedAt as deletedAt, schema_demandAlerts as demandAlerts, schema_discountKind as discountKind, schema_eventModel as eventModel, schema_eventStaff as eventStaff, schema_eventStatus as eventStatus, schema_eventVisibility as eventVisibility, schema_events as events, schema_eventsRelations as eventsRelations, schema_favorites as favorites, schema_feedback as feedback, schema_feedbackKind as feedbackKind, schema_feedbackStatus as feedbackStatus, schema_followNotices as followNotices, schema_followTarget as followTarget, schema_follows as follows, schema_friendshipStatus as friendshipStatus, schema_friendships as friendships, schema_geographyPoint as geographyPoint, schema_googleCalls as googleCalls, schema_id as id, schema_invitationChannel as invitationChannel, schema_invitations as invitations, schema_invitationsRelations as invitationsRelations, schema_inviteAudience as inviteAudience, schema_invoices as invoices, schema_itinerarySteps as itinerarySteps, schema_ledgerDirection as ledgerDirection, schema_ledgerEntries as ledgerEntries, schema_legalStatus as legalStatus, schema_locale as locale, schema_media as media, schema_mediaKind as mediaKind, schema_mediaProvider as mediaProvider, schema_mediaPurpose as mediaPurpose, schema_meetingPoints as meetingPoints, schema_meetingPointsRelations as meetingPointsRelations, schema_messages as messages, schema_notificationChannel as notificationChannel, schema_notificationLog as notificationLog, schema_notificationPreferences as notificationPreferences, schema_occurrences as occurrences, schema_orderKind as orderKind, schema_orderSource as orderSource, schema_orderStatus as orderStatus, schema_orders as orders, schema_ordersRelations as ordersRelations, schema_organizerAgreements as organizerAgreements, schema_organizerContacts as organizerContacts, schema_organizerPhotos as organizerPhotos, schema_organizerPhotosRelations as organizerPhotosRelations, schema_organizerProfiles as organizerProfiles, schema_organizerProfilesRelations as organizerProfilesRelations, schema_osmType as osmType, schema_parseEwkbPoint as parseEwkbPoint, schema_paymentMethod as paymentMethod, schema_paymentProofs as paymentProofs, schema_paymentProvider as paymentProvider, schema_paymentStatus as paymentStatus, schema_payments as payments, schema_paymentsRelations as paymentsRelations, schema_payoutStatus as payoutStatus, schema_payouts as payouts, schema_placeCategory as placeCategory, schema_placeDetails as placeDetails, schema_placeImports as placeImports, schema_placeStatus as placeStatus, schema_places as places, schema_plannerQuestions as plannerQuestions, schema_plannerSearches as plannerSearches, schema_plannerSteps as plannerSteps, schema_plans as plans, schema_posts as posts, schema_profileSensitive as profileSensitive, schema_profileVisibility as profileVisibility, schema_profiles as profiles, schema_profilesRelations as profilesRelations, schema_promoCodes as promoCodes, schema_providerProfiles as providerProfiles, schema_providerType as providerType, schema_questionType as questionType, schema_reactionKind as reactionKind, schema_reactionTarget as reactionTarget, schema_reactions as reactions, schema_refundStatus as refundStatus, schema_refunds as refunds, schema_registrationType as registrationType, schema_reportStatus as reportStatus, schema_reportTarget as reportTarget, schema_reports as reports, schema_reviewStatus as reviewStatus, schema_reviews as reviews, schema_rsvpStatus as rsvpStatus, schema_rsvps as rsvps, schema_rsvpsRelations as rsvpsRelations, schema_sessions as sessions, schema_storageBucket as storageBucket, schema_subscriptionPlan as subscriptionPlan, schema_subscriptionStatus as subscriptionStatus, schema_subscriptions as subscriptions, schema_templates as templates, schema_templatesRelations as templatesRelations, schema_ticketKind as ticketKind, schema_ticketTypes as ticketTypes, schema_ticketTypesRelations as ticketTypesRelations, schema_timestamps as timestamps, schema_tripInvites as tripInvites, schema_tripadvisorCalls as tripadvisorCalls, schema_updatedAt as updatedAt, schema_userRole as userRole, schema_userRoles as userRoles, schema_userRolesRelations as userRolesRelations, schema_users as users, schema_usersRelations as usersRelations, schema_verificationDocument as verificationDocument, schema_verifications as verifications, schema_whatsappInbound as whatsappInbound, schema_whatsappLinks as whatsappLinks, schema_whatsappMessages as whatsappMessages };
   export type { schema_AnnouncedEvent as AnnouncedEvent, schema_GeoPoint as GeoPoint, LocalizedText$1 as LocalizedText, schema_MediaCropData as MediaCropData, schema_Utm as Utm };
 }
 
@@ -14181,6 +14288,88 @@ type WhatsAppAnswer =
     }[];
 };
 
+interface Point {
+    lat: number;
+    lng: number;
+}
+/** A line of facts under a card; the site translates it. */
+type Reason = {
+    code: 'distance';
+    km: number;
+} | {
+    code: 'free';
+} | {
+    code: 'withinBudget';
+} | {
+    code: 'level';
+    level: Level;
+} | {
+    code: 'placesLeft';
+    count: number;
+} | {
+    code: 'verified';
+} | {
+    code: 'rated';
+    average: number;
+    count: number;
+} | {
+    code: 'famous';
+} | {
+    code: 'family';
+} | {
+    code: 'indoor';
+} | {
+    code: 'scenic';
+};
+/** What had to be relaxed to find something, said on the page. */
+type Widened = 'distance' | 'dates' | 'activity';
+
+/**
+ * Travel Advisor (RapidAPI): data of Tripadvisor sold by a third party, called
+ * from our server with its own key (ADR 0034). Every request counts against a
+ * small monthly quota. Only place ids are stored; reviews are never read,
+ * because they hold travellers' names; nothing from here is drawn on Google's
+ * map.
+ */
+interface TravelAdvisor {
+    /** One request, up to 30 places. Their positions are not in it. */
+    list: (list: TripadvisorList, area: TripadvisorArea) => Promise<TripadvisorPlace[]>;
+    /** One request: the places closest to one of theirs, itself included, with their positions. */
+    nearby: (id: string, locale: Locale) => Promise<TripadvisorPlace[]>;
+    /** One request: address, contacts and exact link; a position for restaurants only. */
+    details: (id: string, locale: Locale) => Promise<TripadvisorPlace | null>;
+    /** What its last answer said of the quota. */
+    quota: () => {
+        remaining: number;
+        resetsAt: Date;
+    } | null;
+    /** Requests a month before our own catalog takes over. */
+    monthlyLimit: number;
+}
+interface TripadvisorArea {
+    center: Point;
+    /** Half the side of a square: the service takes no circle. */
+    radiusKm: number;
+    locale: Locale;
+}
+interface TripadvisorPlace {
+    /** `restaurant-123`: its number and what it takes to read it again. */
+    id: string;
+    name: string;
+    /** "Musées d'art", in the reader's language. */
+    kind: string | null;
+    /** Null when they do not know it: never guessed. */
+    point: Point | null;
+    address: string | null;
+    rating: number | null;
+    ratings: number;
+    phone: string | null;
+    website: string | null;
+    photo: string | null;
+    /** Its page on Tripadvisor. */
+    url: string;
+}
+
 /**
  * Infrastructure the services need, injected by the app so the API package
  * never reads environment variables (and tests can pass fakes).
@@ -14228,6 +14417,8 @@ interface ServiceDeps {
     ai?: AiOptions | undefined;
     /** Places, addresses and towns from Google Maps. Absent without a key: our catalog answers. */
     google?: GoogleMaps | undefined;
+    /** Places of Tripadvisor, when Google does not answer (ADR 0034). Absent while it is off. */
+    tripadvisor?: TravelAdvisor | undefined;
     /** Channels that really reach people. Absent: both. */
     channels?: {
         sms: boolean;
@@ -14627,61 +14818,28 @@ interface ReportedItem {
     removable: boolean;
 }
 
-interface Point {
-    lat: number;
-    lng: number;
-}
-/** A line of facts under a card; the site translates it. */
-type Reason = {
-    code: 'distance';
-    km: number;
-} | {
-    code: 'free';
-} | {
-    code: 'withinBudget';
-} | {
-    code: 'level';
-    level: Level;
-} | {
-    code: 'placesLeft';
-    count: number;
-} | {
-    code: 'verified';
-} | {
-    code: 'rated';
-    average: number;
-    count: number;
-} | {
-    code: 'famous';
-} | {
-    code: 'family';
-} | {
-    code: 'indoor';
-} | {
-    code: 'scenic';
-};
-/** What had to be relaxed to find something, said on the page. */
-type Widened = 'distance' | 'dates' | 'activity';
-
-/** A place to look at before choosing, from Google Maps or from our own catalog. */
+/** A place to look at before choosing, from Google Maps, Tripadvisor or our own catalog. */
 interface DiscoveredPlace {
-    /** What the answers keep: `google:…` or `place:…`. */
+    /** What the answers keep: `google:…`, `tripadvisor:…` or `place:…`. */
     ref: string;
     /** Null when OpenStreetMap has no name: show its kind. */
     name: string | null;
-    /** A kind of our catalog, translated by the site; null for Google. */
+    /** A kind of our catalog, translated by the site; null for the others. */
     kind: string | null;
-    /** What Google calls it, already in the reader's language. */
+    /** What Google or Tripadvisor calls it, already in the reader's language. */
     kindText: string | null;
     address: string | null;
-    point: Point;
+    /** Null when Tripadvisor does not know it: said on screen, never guessed. */
+    point: Point | null;
     km: number | null;
-    /** Reviews of Google Maps; null when unknown. */
+    /** Reviews of Google Maps or Tripadvisor; null when unknown. */
     rating: number | null;
     ratings: number;
     phone: string | null;
     website: string | null;
     mapsUrl: string | null;
+    /** Its page on Tripadvisor, due wherever it shows. */
+    tripadvisorUrl: string | null;
     photo: {
         from: 'google';
         url: string;
@@ -14689,6 +14847,9 @@ interface DiscoveredPlace {
             name: string;
             url: string | null;
         }[];
+    } | {
+        from: 'tripadvisor';
+        url: string;
     } | {
         from: 'team';
         media: MediaRef;
@@ -14699,7 +14860,7 @@ interface DiscoveredPlace {
 }
 interface Discovery {
     /** Decides the map and the credits: Google's places may only be drawn on theirs. */
-    source: 'google' | 'catalog';
+    source: 'google' | 'tripadvisor' | 'catalog';
     center: Point | null;
     places: DiscoveredPlace[];
     /** Nothing of this kind close by: these are the closest. */
@@ -14776,7 +14937,7 @@ interface PlannerResults {
         reasons: Reason[];
     })[];
     placesWidened: Widened | null;
-    /** The place chosen on the map, when Google Maps knows it and our catalog does not. */
+    /** The place chosen on the map, when Google Maps or Tripadvisor knows it and not our catalog. */
     chosen: Omit<DiscoveredPlace, 'readyPlan'> | null;
     /** One combination to start from: the first choice, then things close to it. */
     plan: {
@@ -14794,8 +14955,9 @@ interface Anchor {
     /** Null for a place without a name: show its kind. */
     name: string | null;
     placeKind: string | null;
-    point: Point;
-    /** For a place of Google Maps, all that its card shows. */
+    /** Null for some places of Tripadvisor. */
+    point: Point | null;
+    /** For a place of Google Maps or Tripadvisor, all that its card shows. */
     place?: Omit<DiscoveredPlace, 'readyPlan'>;
 }
 
@@ -19498,7 +19660,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 categorySlug?: string | undefined;
                 query?: string | undefined;
                 city?: string | undefined;
-                when?: "today" | "weekend" | "tonight" | "week" | "month" | undefined;
+                when?: "today" | "weekend" | "month" | "tonight" | "week" | undefined;
                 price?: "paid" | "free" | undefined;
                 maxPriceMillimes?: number | undefined;
                 audience?: ("kids" | "couple" | "friends" | "solo" | "family")[] | undefined;
@@ -21282,6 +21444,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 answers: Record<string, unknown>;
                 placeIds: string[];
                 googlePlaceId?: string | null | undefined;
+                tripadvisorPlaceId?: string | null | undefined;
                 eventId?: string | null | undefined;
                 share?: boolean | undefined;
             };
@@ -21450,7 +21613,7 @@ declare const appRouter: _trpc_server.TRPCBuiltRouter<{
                 query: string;
             };
             output: {
-                source: Discovery["source"];
+                source: "google" | "catalog";
                 places: PlaceSuggestion[];
             };
             meta: object;

@@ -71,6 +71,19 @@ export const googleCalls = pgTable(
   (t) => [primaryKey({ columns: [t.day, t.kind] })],
 );
 
+/**
+ * Requests to Travel Advisor (ADR 0034), per month in Tunisia, against its
+ * monthly quota. A count only: no visitor, no search, no place.
+ */
+export const tripadvisorCalls = pgTable('tripadvisor_calls', {
+  /** "2026-12" */
+  month: text().primaryKey(),
+  count: integer().notNull().default(0),
+  /** What the provider last said is left, and when it starts again: its month is not ours. */
+  remaining: integer(),
+  resetsAt: timestamp({ withTimezone: true }),
+});
+
 /** PLC-01: one row per import, to see when the catalog was last refreshed and what changed. */
 export const placeImports = pgTable('place_imports', {
   id: id(),

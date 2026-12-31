@@ -72,16 +72,23 @@ export type PlannerAnswers = z.output<typeof plannerAnswersSchema>;
 
 export const HERE = 'here';
 
-/** `google` is a place of Google Maps, by its place id: the one thing of theirs we may keep. */
-export type AnchorKind = 'place' | 'trip' | 'google';
+/** `google` and `tripadvisor` are places of theirs, by their id: the one thing of theirs we may keep. */
+export type AnchorKind = 'place' | 'trip' | 'google' | 'tripadvisor';
 export const GOOGLE_ID = /^[\w-]{10,300}$/;
+/** Its number, after the kind of place it takes to read it again. */
+export const TRIPADVISOR_ID = /^(attraction|restaurant)-(\d{1,12})$/;
+const OUR_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const ID_OF: Record<AnchorKind, RegExp> = {
+  place: OUR_ID,
+  trip: OUR_ID,
+  google: GOOGLE_ID,
+  tripadvisor: TRIPADVISOR_ID,
+};
 
 /** "Plan around this" (DSC-03, DSC-04): an area can also be a place, or a trip of ours. */
 export function anchorOf(area: string | undefined): { kind: AnchorKind; id: string } | null {
-  const [, kind, id = ''] = /^(place|trip|google):(.+)$/.exec(area ?? '') ?? [];
-  const known =
-    kind === 'google' ? GOOGLE_ID.test(id) : /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id);
-  return kind && known ? { kind: kind as AnchorKind, id } : null;
+  const [, kind, id = ''] = /^(place|trip|google|tripadvisor):(.+)$/.exec(area ?? '') ?? [];
+  return kind && ID_OF[kind as AnchorKind].test(id) ? { kind: kind as AnchorKind, id } : null;
 }
 export const anchorArea = (kind: AnchorKind, id: string) => `${kind}:${id}`;
 

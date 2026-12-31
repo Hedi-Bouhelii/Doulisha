@@ -3,7 +3,7 @@
 import { cityName, cityNames, formatNumber, type Locale } from '@doulisha/i18n';
 import { answersToQuery, answerWith, HERE, type PlannerAnswers } from '@doulisha/templates';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { ArrowRight, Check, Globe, MapPin, Phone, Route, Search } from 'lucide-react';
+import { ArrowRight, Check, Globe, MapPin, MapPinOff, Phone, Route, Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 
@@ -17,6 +17,7 @@ import { OsmAttribution } from '@/components/doulisha/osm-attribution';
 import { PlaceIcon } from '@/components/doulisha/planner-icons';
 import { RatingLine } from '@/components/doulisha/rating';
 import { ResultsMap } from '@/components/doulisha/results-map';
+import { TripadvisorLink, TripadvisorSource } from '@/components/doulisha/tripadvisor-source';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -33,6 +34,9 @@ type Town = NonNullable<RouterOutputs['places']['town']>;
 
 /** The town around the last position, kept like the position itself: while the tab is open. */
 let lastTown: Town | null = null;
+
+/** Each source allows its own map; ours is drawn on either. */
+const MAP_OF = { google: 'google', tripadvisor: 'free', catalog: undefined } as const;
 
 const cardId = (ref: string) => `where-${ref}`;
 
@@ -120,14 +124,20 @@ export function WhereExplorer({
 
   const pins = useMemo(
     (): Pin[] =>
-      (data?.places ?? []).map((place, i) => ({
-        id: place.ref,
-        number: i + 1,
-        label: place.name ?? tKinds(place.kind as 'beach'),
-        point: place.point,
-        tone: 'place',
-        far: false,
-      })),
+      (data?.places ?? []).flatMap((place, i) =>
+        place.point
+          ? [
+              {
+                id: place.ref,
+                number: i + 1,
+                label: place.name ?? tKinds(place.kind as 'beach'),
+                point: place.point,
+                tone: 'place' as const,
+                far: false,
+              },
+            ]
+          : [],
+      ),
     [data, tKinds],
   );
 
@@ -232,12 +242,18 @@ export function WhereExplorer({
                 center={data.center}
                 selectedId={selected}
                 onSelect={showCard}
-                fromGoogle={data.source === 'google'}
+                only={MAP_OF[data.source]}
                 className="lg:h-[39rem]"
               />
             </div>
           </div>
-          {data.source === 'google' ? <GoogleSource /> : <OsmAttribution />}
+          {data.source === 'google' ? (
+            <GoogleSource />
+          ) : data.source === 'tripadvisor' ? (
+            <TripadvisorSource />
+          ) : (
+            <OsmAttribution />
+          )}
         </>
       ) : data ? (
         <EmptyState
@@ -347,6 +363,15 @@ function PlaceCard({
             <bdi>{place.address}</bdi>
           </p>
         ) : null}
+        {place.point ? null : (
+          <p
+            className="flex items-start gap-1.5 text-sm text-muted-foreground"
+            data-testid="no-position"
+          >
+            <MapPinOff className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            {t('noPosition')}
+          </p>
+        )}
         <div className="flex flex-wrap items-center gap-x-4">
           {place.phone ? (
             <a href={`tel:${place.phone.replace(/[^\d+]/g, '')}`} className={link}>
@@ -360,6 +385,7 @@ function PlaceCard({
               {t('website')}
             </a>
           ) : null}
+          {place.tripadvisorUrl ? <TripadvisorLink url={place.tripadvisorUrl} /> : null}
         </div>
         {place.ref.startsWith('google:') && place.ratings > 0 ? (
           <GoogleReviews googleId={place.ref.slice('google:'.length)} />
@@ -397,15 +423,20 @@ function PlacePhoto({ place }: { place: Place }) {
   }
   return (
     <figure className="relative h-40 bg-muted">
-      {/* eslint-disable-next-line @next/next/no-img-element -- Google forbids storing its photos, so no optimizer of ours may */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- neither Google nor Tripadvisor lets us store its photos, so no optimizer of ours may */}
       <img
         src={photo.url}
         alt=""
         loading="lazy"
         onError={() => setBroken(true)}
+        referrerPolicy="no-referrer"
         className="size-full object-cover"
       />
-      {photo.authors.length > 0 ? (
+      {photo.from === 'tripadvisor' ? (
+        <PhotoCredit>
+          <span translate="no">Tripadvisor</span>
+        </PhotoCredit>
+      ) : photo.authors.length > 0 ? (
         <PhotoCredit>
           {t('photoBy')}{' '}
           {photo.authors.map(({ name, url }, i) => (

@@ -92,6 +92,76 @@ test('places follow the activity', async ({ page }) => {
   }
 });
 
+/** ADR 0034. The service is never called: our own answer is given its shape. */
+test('a place of Tripadvisor without a position is listed, credited and not on the map', async ({
+  page,
+}) => {
+  await quietMap(page);
+  const link = 'https://www.tripadvisor.com/1';
+  interface Card {
+    ref: string;
+    name: string;
+    point: unknown;
+    rating: number;
+    ratings: number;
+    tripadvisorUrl: string;
+  }
+  const dress = (card: Card, id: string): Card => ({
+    ...card,
+    ref: `tripadvisor:${id}`,
+    rating: 4.5,
+    ratings: 12,
+    tripadvisorUrl: link,
+  });
+  type Answer = { result: { data: { json: Record<string, unknown> } } }[];
+  let without: Card | undefined;
+  await page.route('**/api/trpc/planner.discover*', async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as Answer;
+    const found = body[0]!.result.data.json;
+    const places = (found.places as Card[])
+      .slice(0, 4)
+      .map((card, i) => dress(card, `restaurant-${i + 1}`));
+    without = { ...places[3]!, name: 'Dar Essai', point: null };
+    Object.assign(found, { source: 'tripadvisor', places: [...places.slice(0, 3), without] });
+    await route.fulfill({ response, json: body });
+  });
+  await page.route('**/api/trpc/planner.results*', async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as Answer;
+    Object.assign(body[0]!.result.data.json, { chosen: without });
+    await route.fulfill({ response, json: body });
+  });
+
+  await page.goto('/ar/plan?do=food&act=restaurant&when=weekend&skip=who,budget&near=Tunis');
+  await expect(places(page)).toHaveCount(4);
+  await expect(page.getByTestId('map-pin')).toHaveCount(3);
+  await expect(page.getByTestId('tripadvisor-link').first()).toHaveAttribute('href', link);
+  await expect(page.getByTestId('no-position')).toHaveCount(1);
+  await expect(places(page).nth(3).getByTestId('no-position')).toBeVisible();
+  const overflow = () =>
+    page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(await overflow()).toBeLessThanOrEqual(0);
+
+  await places(page).nth(3).getByTestId('where-choose').click();
+  await expect(page).toHaveURL(/area=tripadvisor(:|%3A)restaurant-4&near=Tunis/);
+  const chosen = page.getByTestId('planner-chosen');
+  await expect(chosen).toContainText('Dar Essai');
+  await expect(page.getByTestId('chosen-no-position')).toBeVisible();
+  // It would keep the name and address of a place we may only link to.
+  await expect(chosen.locator('a[href*="/host/new"]')).toHaveCount(0);
+  expect(await overflow()).toBeLessThanOrEqual(0);
+});
+
+test('a chosen place of Tripadvisor that cannot be read leaves the results', async ({ page }) => {
+  await quietMap(page);
+  await page.goto(
+    '/fr/plan?do=food&act=restaurant&when=weekend&skip=who,budget&area=tripadvisor:restaurant-1&near=Tunis',
+  );
+  await expect(page.getByTestId('tripadvisor-gone')).toBeVisible();
+  await expect(page.getByTestId('planner-place').first()).toBeVisible();
+});
+
 test('the picture beside the questions follows the choice', async ({ page, isMobile }) => {
   await page.goto('/fr/plan?do=sport');
   const visual = page.getByTestId('planner-visual');

@@ -75,6 +75,7 @@ pnpm --filter @doulisha/db exec drizzle-kit check   # CI: migrations consistent 
 - `0027_event_staff.sql`, additive: table `event_staff` (helpers at the door). To roll back, drop it: helpers lose access, check-ins stay.
 - `0028_past_people.sql` (PRT-06), additive: tables `organizer_contacts` (who agreed to be invited) and `trip_invites` (who was). To roll back, drop both; the consents are lost and cannot be guessed again.
 - `0029_places_discovery_roles.sql` (D12, ACC-05), additive: values `food` and `entertainment` in `place_category`, table `google_calls`, columns `events.google_place_id` and `plans.google_place_id`. It also gives the `organizer` role to everyone who owns an organizer profile or created an event that is not a private invitation, and adds the new activities to the Planner's questions. To roll back, drop the table and the columns; the values can stay, and so can the roles, which older code does not check. Run the places import afterwards: it brings the new kinds.
+- `0030_travel_advisor.sql` (D13, ADR 0034), additive: table `tripadvisor_calls`, column `plans.tripadvisor_place_id`. To roll back, drop both.
 - Never run `drizzle-kit push` against production.
 - **Production migrates itself** (ADR 0020): the web build starts with `pnpm --filter @doulisha/db db:deploy`, which, on a Vercel production deployment only, applies the migrations and adds missing categories and templates (`ensureReferenceData`, also used by the seed). Keep migrations backward compatible: the new schema is live a few minutes before the new code.
 
@@ -203,6 +204,7 @@ erDiagram
 | `ledger_entries`                                      | Double-entry ledger; entries sharing a `transaction_id` must balance.                                                |
 | `notification_log`                                    | One row per reminder already sent, so the daily job never repeats one (ADR 0028).                                    |
 | `google_calls`                                        | Calls to Google Maps by day and kind, for the daily budget (ADR 0033).                                               |
+| `tripadvisor_calls`                                   | Requests to Travel Advisor by month, for its monthly quota (ADR 0034).                                               |
 | `broadcasts`                                          | COM-02 messages from an organizer to everyone with a place, with how many people were reached.                       |
 | `payouts`, `subscriptions`, `promo_codes`, `invoices` | PAY-06, ORG-02 and the trial, TKT-06, PAY-08 (VAT 19%). Flows arrive in later phases.                                |
 
